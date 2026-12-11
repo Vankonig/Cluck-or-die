@@ -82,7 +82,7 @@ bundle = "com.vankonig.cluckordie"
 print("SMOKE: lanzando la app...")
 started = time.time()
 proc = subprocess.Popen(
-    ["xcrun", "simctl", "launch", "--console-pty", udid, bundle],
+    ["xcrun", "simctl", "launch", "--console-pty", udid, bundle, "--cluck-smoke"],
     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 crashed = False
 console = ""

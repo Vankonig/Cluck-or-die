@@ -58,6 +58,7 @@ enum FontLoader {
         if didRegister { return }
         didRegister = true
         for name in ["PressStart2P-Regular", "VT323-Regular"] {
+            if UIFont(name: name, size: 12) != nil { continue }  // UIAppFonts ya la puso
             let url = Bundle.main.url(forResource: name, withExtension: "ttf",
                                       subdirectory: "Fonts")
                 ?? Bundle.main.url(forResource: name, withExtension: "ttf")
@@ -640,6 +641,12 @@ final class GameScene: SKScene {
     override func didMove(to view: SKView) {
         super.didMove(to: view)
         if didSetup { return }
+        // Red de seguridad del crash de Alpha 2: jamas construir pantallas
+        // con una escena de tamano cero (los anchos derivados salen
+        // negativos y SpriteKit lanza NSInvalidArgumentException).
+        if size.width < 100 || size.height < 100 {
+            size = UIScreen.main.bounds.size
+        }
         FontLoader.registerOnce()
         backgroundColor = Palette.night
         anchorPoint = CGPoint(x: 0.5, y: 0.5)
@@ -681,6 +688,28 @@ final class GameScene: SKScene {
         layoutHUD()
         didSetup = true
         showSplash()
+        if ProcessInfo.processInfo.arguments.contains("--cluck-smoke") {
+            // Solo CI (tools/smoke-test.sh): tras el splash y el titulo,
+            // empieza una partida con guns para que el simulador pruebe
+            // tambien mundo, colision, armas y hordas, no solo el menu.
+            run(SKAction.sequence([
+                SKAction.wait(forDuration: 2.4),
+                SKAction.run { [weak self] in
+                    guard let self = self else { return }
+                    self.startGame()
+                    self.weapons[.escopeta] = 3
+                    self.weapons[.minigun] = 2
+                    self.weapons[.huevos] = 2
+                    self.refreshWeaponIcons()
+                    print("SMOKE-APP: partida arrancada con guns")
+                },
+                SKAction.wait(forDuration: 6.0),
+                SKAction.run { [weak self] in
+                    guard let self = self else { return }
+                    print("SMOKE-APP: viva en partida, enemigos \(self.enemies.count), props \(self.props.count), hp \(self.hp)")
+                }
+            ]))
+        }
 
         // Si la app pasa a segundo plano en mitad de una oleada, pausa sola.
         NotificationCenter.default.addObserver(
@@ -700,6 +729,7 @@ final class GameScene: SKScene {
     override func didChangeSize(_ oldSize: CGSize) {
         super.didChangeSize(oldSize)
         if !didSetup { return }
+        if size.width < 100 || size.height < 100 { return }
         rebuildGroundTiles()
         layoutHUD()
         // Los menús se redibujan al tamaño nuevo (rotación no hay, pero el
@@ -729,7 +759,7 @@ final class GameScene: SKScene {
 
     private func makeSprite(_ name: String, width: CGFloat, height: CGFloat) -> SKSpriteNode {
         let sprite = SKSpriteNode(texture: tex(name))
-        sprite.size = CGSize(width: width, height: height)
+        sprite.size = CGSize(width: max(1, width), height: max(1, height))
         return sprite
     }
 
@@ -738,7 +768,7 @@ final class GameScene: SKScene {
     }
 
     private func makeShadow(width: CGFloat) -> SKShapeNode {
-        let shadow = SKShapeNode(ellipseOf: CGSize(width: width, height: width * 0.30))
+        let shadow = SKShapeNode(ellipseOf: CGSize(width: max(2, width), height: max(1, width * 0.30)))
         shadow.fillColor = SKColor(white: 0.0, alpha: 0.38)
         shadow.strokeColor = SKColor.clear
         shadow.zPosition = -2
@@ -775,7 +805,7 @@ final class GameScene: SKScene {
                            fill: SKColor = Palette.panel,
                            stroke: SKColor = Palette.goldDark,
                            radius: CGFloat = 18, lineWidth: CGFloat = 2) -> SKShapeNode {
-        let panel = SKShapeNode(rectOf: CGSize(width: width, height: height), cornerRadius: radius)
+        let panel = SKShapeNode(rectOf: CGSize(width: max(10, width), height: max(10, height)), cornerRadius: radius)
         panel.fillColor = fill
         panel.strokeColor = stroke
         panel.lineWidth = lineWidth
@@ -814,9 +844,9 @@ final class GameScene: SKScene {
     private func setBar(_ back: SKSpriteNode, _ fill: SKSpriteNode,
                         x: CGFloat, y: CGFloat, width: CGFloat) {
         back.position = CGPoint(x: x - 2, y: y)
-        back.size = CGSize(width: width + 4, height: back.size.height)
+        back.size = CGSize(width: max(2, width + 4), height: back.size.height)
         fill.position = CGPoint(x: x, y: y)
-        fill.size = CGSize(width: width, height: fill.size.height)
+        fill.size = CGSize(width: max(1, width), height: fill.size.height)
     }
 
     private func fillBar(_ fill: SKSpriteNode, width: CGFloat, fraction: Double) {
@@ -922,7 +952,7 @@ final class GameScene: SKScene {
         let top = h / 2 - max(safeTop, 14)
         let bottom = -h / 2 + max(safeBottom, 14)
 
-        xpBarWidth = w - 24
+        xpBarWidth = max(40, w - 24)
         setBar(xpBack, xpFill, x: -xpBarWidth / 2, y: top - 6, width: xpBarWidth)
 
         hpBarWidth = min(140, w * 0.36)
@@ -938,7 +968,7 @@ final class GameScene: SKScene {
         killsLabel.position = CGPoint(x: w / 2 - 16, y: top - 78)
         killsIcon.position = CGPoint(x: w / 2 - 16 - 44, y: top - 78)
 
-        bossBarWidth = w - 56
+        bossBarWidth = max(40, w - 56)
         bossBarNode.position = CGPoint(x: 0, y: bottom + 152)   // sobre el dash, sin taparlo
         setBar(bossBack, bossFill, x: -bossBarWidth / 2, y: 0, width: bossBarWidth)
         bossNameLabel.position = CGPoint(x: 0, y: 22)
@@ -1098,7 +1128,7 @@ final class GameScene: SKScene {
         let studios = makeLabel("S T U D I O S", size: 24, color: Palette.lantern)
         studios.position = CGPoint(x: 0, y: -18)
         group.addChild(studios)
-        let rule = SKSpriteNode(color: Palette.goldDark, size: CGSize(width: min(240, w - 90), height: 3))
+        let rule = SKSpriteNode(color: Palette.goldDark, size: CGSize(width: max(40, min(240, w - 90)), height: 3))
         rule.position = CGPoint(x: 0, y: -48)
         group.addChild(rule)
         let tagline = makeLabel("presenta", size: 17, color: Palette.dimText, font: Fonts.demi)
@@ -1227,7 +1257,7 @@ final class GameScene: SKScene {
         mute.zPosition = 3
         overlayNode.addChild(mute)
 
-        let version = makeLabel("Alpha 2 · 0.2.0 · Vankonig Studios", size: 13,
+        let version = makeLabel("Alpha 2.1 · 0.2.1 · Vankonig Studios", size: 13,
                                 color: Palette.dimText, font: Fonts.demi)
         version.position = CGPoint(x: 0, y: -h / 2 + max(safeBottom, 16) + 20)
         overlayNode.addChild(version)
