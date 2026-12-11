@@ -26,6 +26,7 @@ final class SoundEngine {
 
     private var sounds: [String: Data] = [:]
     private var players: [AVAudioPlayer] = []
+    private var pool: [String: [AVAudioPlayer]] = [:]
     private var lastPlayed: [String: Double] = [:]
     var muted: Bool = false
 
@@ -50,11 +51,25 @@ final class SoundEngine {
 
         players = players.filter { $0.isPlaying }
         if players.count >= 16 { return }
-        guard let player = try? AVAudioPlayer(data: data) else { return }
+        // Alpha 2.2: los reproductores se reciclan por sonido. Antes cada
+        // disparo creaba un AVAudioPlayer y re-decodificaba su WAV — con
+        // minigun, maíz y picotazos eso eran decenas de decodificaciones
+        // por segundo en el hilo principal, tirones incluidos.
+        let player: AVAudioPlayer
+        if let reused = pool[name]?.first(where: { !$0.isPlaying }) {
+            player = reused
+            player.currentTime = 0
+        } else {
+            guard let fresh = try? AVAudioPlayer(data: data) else { return }
+            player = fresh
+            if (pool[name]?.count ?? 0) < 6 { pool[name, default: []].append(fresh) }
+        }
         player.volume = volume
         if varyPitch {
             player.enableRate = true
             player.rate = Float.random(in: 0.92...1.10)
+        } else if player.enableRate {
+            player.rate = 1.0   // un reproductor reciclado no hereda el tono
         }
         player.prepareToPlay()
         player.play()

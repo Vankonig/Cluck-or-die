@@ -3,8 +3,12 @@
 # Alpha 2 compilaba en verde pero se cerraba al instante en el iPhone de
 # William: compilar no basta, hay que ABRIR la app. Este script corre como
 # postBuildScript del build de iphoneos, compila una copia para simulador,
-# la instala, la lanza con consola y comprueba que sigue viva a los 12 s
-# (splash 1,6 s + título). Si se cae, imprime la consola y el crash report
+# la instala, la lanza con consola y comprueba que sigue viva a los 18 s
+# (splash + titulo + partida CARGADA de ~15 s: minuto 7, ~95 enemigos,
+# guns, pollitos y tornado). La app imprime lineas CLUCK_PERF cada 2 s
+# (fps, peor frame, tiempo de update, entidades) y este script las saca
+# aparte para que se vean en el log de CI aunque la consola se recorte.
+# Si se cae, imprime la consola y el crash report
 # y falla el build a propósito: así el log llega a ci-output/error-log.txt.
 if [ "$CLUCK_SMOKE_INNER" = "1" ]; then exit 0; fi
 if [ "$PLATFORM_NAME" != "iphoneos" ]; then exit 0; fi
@@ -77,7 +81,7 @@ if inst.returncode != 0:
     print(inst.stdout[-2000:], inst.stderr[-2000:])
     sys.exit(1)
 
-# 4) Lanzar con consola. Si el proceso sale solo antes de 12 s, es el crash.
+# 4) Lanzar con consola. Si el proceso sale solo antes de 18 s, es el crash.
 bundle = "com.vankonig.cluckordie"
 print("SMOKE: lanzando la app...")
 started = time.time()
@@ -87,7 +91,7 @@ proc = subprocess.Popen(
 crashed = False
 console = ""
 try:
-    console, _ = proc.communicate(timeout=14)
+    console, _ = proc.communicate(timeout=18)
     crashed = True
     print(f"SMOKE: la app SALIO sola a los {time.time()-started:.1f} s (rc {proc.returncode})")
 except subprocess.TimeoutExpired:
@@ -96,11 +100,25 @@ except subprocess.TimeoutExpired:
         console, _ = proc.communicate(timeout=10)
     except Exception:
         console = ""
-    print("SMOKE: la app seguia viva a los 14 s")
+    print("SMOKE: la app seguia viva a los 18 s")
 
 print("----- CONSOLA DE LA APP -----")
 print((console or "(sin salida)")[-5000:])
 print("----- FIN CONSOLA -----")
+perf = [l for l in (console or "").splitlines() if "CLUCK_PERF" in l or "SMOKE-APP" in l]
+print("----- RENDIMIENTO (CLUCK_PERF, simulador: regresion, no el iPhone) -----")
+print("\n".join(perf) if perf else "(sin lineas CLUCK_PERF: la partida cargada no llego a medir)")
+print("----- FIN RENDIMIENTO -----")
+# El workflow no publica build.log en exito: dejar las lineas CLUCK_PERF en
+# ci-output/ para que el paso de publicacion las commitee con el IPA.
+try:
+    os.makedirs("ci-output", exist_ok=True)
+    with open("ci-output/cluck-perf.txt", "w") as f:
+        f.write("smoke test Alpha 2.2: simulador, partida cargada (regresion, no el iPhone)\n")
+        f.write("\n".join(perf) if perf else "(sin lineas CLUCK_PERF)")
+        f.write("\n")
+except Exception as e:
+    print("SMOKE: no se pudo escribir ci-output/cluck-perf.txt:", e)
 
 # 5) Crash reports recientes y log del sistema si se cayo.
 reports = sorted(

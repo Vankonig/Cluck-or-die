@@ -2,7 +2,7 @@ import SwiftUI
 import SpriteKit
 import UIKit
 
-// Cluck or Die — Alpha 2.1 (0.2.1)
+// Cluck or Die — Alpha 2.2 (0.2.2)
 // Horde survivor nocturno: eres el último pollo de la granja.
 //
 // La app es SwiftUI, pero la vista del juego se monta una sola vez con un
@@ -61,7 +61,16 @@ final class GameViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = UIColor(red: 0.05, green: 0.07, blue: 0.14, alpha: 1.0)
         guard let skView = view as? SKView else { return }
-        skView.ignoresSiblingOrder = false
+        // Alpha 2.2, rendimiento: con ignoresSiblingOrder en false SpriteKit
+        // respeta el orden de inserción y NO puede agrupar sprites de la
+        // misma textura en lotes; cada sombra, maíz y bala era su propio draw
+        // call. Auditadas todas las zPosition (suelo -100, botín 5-8,
+        // profundidad del campo 14-46, proyectiles 58-70, efectos 60-84,
+        // tinte 500, joystick 900, HUD 1000, pantallas 2000, y dentro de
+        // cada nodo sombra -2 / cuerpo 0 / barras 4-5): el orden lo sostiene
+        // la Z, no el orden de los hermanos.
+        skView.ignoresSiblingOrder = true
+        skView.preferredFramesPerSecond = 60
         skView.isMultipleTouchEnabled = true   // joystick con un dedo, dash con el otro
         skView.shouldCullNonVisibleNodes = true
 
