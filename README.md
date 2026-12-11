@@ -1,6 +1,6 @@
 # Cluck or Die 🐔🌙
 
-**Alpha 2 · 0.2.0** — horde survivor nocturno para iPhone, en Swift + SpriteKit
+**Alpha 3 · 0.3.0** — horde survivor nocturno para iPhone, en Swift + SpriteKit
 nativo, sin dependencias.
 
 Eres el último pollo de la granja. La noche dura **10 minutos** y cada minuto
@@ -8,6 +8,24 @@ aprieta más: ratas en avalancha, zorros rápidos, murciélagos en zigzag y
 mapaches tanque. Recoge maíz dorado, sube de nivel, arma tu corral… y a las
 **8:30 llega El Chef**. Derróbalo y amanece; si el reloj pasa de 10:00
 peleando, la pelea sigue hasta que uno caiga. Nadie pierde por un cronómetro.
+
+## Novedades Alpha 3 (0.3.0)
+
+- **Rebalanceo de verdad** (`tools/balance-alpha3.md`): en 2.2 los élites
+  soltaban ~95 cofres por corrida y el DPS borraba la pantalla. Ahora el
+  contacto escala con la horda (+18 % por atacante extra), el área baja, las
+  guns suben, tope de 85 enemigos, corazones más raros y El Chef pasa de
+  7.200 a 24.000 HP (~60 s de pelea, con enojo al 35 %).
+- **3 mini-jefes, 3 cofres** (los únicos del juego): Zorro Alfa 3:15
+  (embistida telegrafiada), Mapache Blindado 5:40 (blindado, se enoja y
+  pisotea) y Murciélago Mayor 7:35 (picado y adds). Uno a la vez: si queda
+  uno en pie, el siguiente —y El Chef— esperan a que caiga.
+- **Slots 4 armas + 4 pasivas**, visibles en el HUD; las cartas los respetan.
+- **Sin dash** (se esquiva andando, pollo a 228 pt/s), estampidas 2:30 y
+  6:30, luna de sangre sin maíz doble, y rendimiento: atlas en runtime,
+  capas Z fijas, topes de nodos, colas de spawn y calidad adaptativa.
+- Resultados con nivel, kills, mini-jefes y cuándo cayó El Chef, para
+  recalibrar con partidas reales.
 
 ## Novedades Alpha 2 (0.2.0)
 
@@ -22,16 +40,17 @@ peleando, la pelea sigue hasta que uno caiga. Nadie pierde por un cronómetro.
   además de las 6 armas de pollo de la Alpha 1.
 - **Pajares destructibles** (incluido el dorado) que sueltan **pickups y buffs**:
   corazones, estrella, imán, escudo, chile, café, bomba, huevo dorado y cofres.
-- **Dash** para esquivar, **estampidas** a las 2:30 y 6:00 y **luna de sangre**
-  de 4:30 a 5:30. 12 sonidos sintetizados nuevos.
+- **Dash** para esquivar (quitado en Alpha 3), **estampidas** y **luna de
+  sangre** de 4:30 a 5:30. 12 sonidos sintetizados nuevos.
 
 ## Cómo se juega
 
 - **Joystick flotante**: arrastra el dedo donde quieras; el pollo ataca solo.
-- Al subir de nivel el juego pausa y eliges **1 de 3 cartas**.
+- Al subir de nivel el juego pausa y eliges **1 de 3 cartas** (4 armas +
+  4 pasivas como máximo; los cofres solo los dejan los mini-jefes).
 - Botón de pausa arriba a la derecha. Si la app pasa a segundo plano, pausa sola.
 
-### Las 6 armas (niveles 1–5)
+### Las armas de pollo (niveles 1–5; más las 4 guns, 4 slots en total)
 
 1. **Picotazo Relámpago** — la inicial: pica a los más cercanos sin descansar.
 2. **Huevos Explosivos** — explotan en área y rebotan de enemigo en enemigo.
@@ -40,14 +59,15 @@ peleando, la pelea sigue hasta que uno caiga. Nadie pierde por un cronómetro.
 5. **Pollitos Valientes** — aliados que orbitan contigo y disparan maíz.
 6. **Tornado de Plumas** — deambula a tu alrededor, daña continuo y succiona.
 
-### Las 5 pasivas (niveles 1–5)
+### Las 5 pasivas (niveles 1–5; 4 slots)
 
 Patas Ligeras (velocidad) · Corazón de Gallina (vida máxima + curación) ·
 Imán de Maíz · Cáscara Dura (armadura) · Trébol del Corral (críticos x2 y
 más corazones que curan).
 
-Extras: enemigos élite dorados, oleadas con aviso (nubes de murciélagos,
-avalancha de ratas), El Chef con embestida telegrafiada y ratas de cocina,
+Extras: enemigos élite dorados (maíz grande y corazón, sin cofre), nubes de
+murciélagos a las 2:00 y 7:00, El Chef con embestida telegrafiada, ratas de
+cocina sin XP y enojo al 35 %,
 récords guardados (tiempo, derrotados, victorias, puntos) y sonidos
 sintetizados 100 % por código.
 

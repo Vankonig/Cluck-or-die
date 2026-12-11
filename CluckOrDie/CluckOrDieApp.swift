@@ -2,7 +2,7 @@ import SwiftUI
 import SpriteKit
 import UIKit
 
-// Cluck or Die — Alpha 2.2 (0.2.2)
+// Cluck or Die — Alpha 3 (0.3.0)
 // Horde survivor nocturno: eres el último pollo de la granja.
 //
 // La app es SwiftUI, pero la vista del juego se monta una sola vez con un
@@ -34,6 +34,7 @@ struct GameContainerView: UIViewControllerRepresentable {
 final class GameViewController: UIViewController {
 
     private var didPresentScene = false
+    private weak var gameScene: GameScene?
 
     override func loadView() {
         // OJO (crash de Alpha 2): un SKView sin frame nace con bounds CERO, y
@@ -66,12 +67,14 @@ final class GameViewController: UIViewController {
         // misma textura en lotes; cada sombra, maíz y bala era su propio draw
         // call. Auditadas todas las zPosition (suelo -100, botín 5-8,
         // profundidad del campo 14-46, proyectiles 58-70, efectos 60-84,
-        // tinte 500, joystick 900, HUD 1000, pantallas 2000, y dentro de
-        // cada nodo sombra -2 / cuerpo 0 / barras 4-5): el orden lo sostiene
+        // tinte 500, joystick 900, HUD 1000, pantallas 2000; y en Alpha 3
+        // sombras 12 / halos 47 / barras 48 en capas fijas): manda
         // la Z, no el orden de los hermanos.
         skView.ignoresSiblingOrder = true
         skView.preferredFramesPerSecond = 60
-        skView.isMultipleTouchEnabled = true   // joystick con un dedo, dash con el otro
+        skView.isMultipleTouchEnabled = true   // joystick con un dedo, pausa con el otro
+        skView.allowsTransparency = false
+        skView.isOpaque = true
         skView.shouldCullNonVisibleNodes = true
 
         // La escena se diseña en PUNTOS reales de la pantalla y usa
@@ -85,6 +88,26 @@ final class GameViewController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         presentGameIfNeeded()
+        gameScene?.applySafeAreaInsets(effectiveSafeAreaInsets())   // idempotente
+    }
+
+    // Alpha 3, el reloj bajo la Dynamic Island: la escena se presenta en
+    // viewDidLoad, ANTES de que la vista esté en una ventana, así que su
+    // safeAreaInsets valía cero y nada remaquetaba cuando el de verdad
+    // (~59 pt de isla, ~47 de notch) aparecía. Ahora el controlador avisa
+    // en cuanto cambia, y mira también la ventana por si el
+    // .ignoresSafeArea() de SwiftUI deja los insets de la vista a cero.
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        gameScene?.applySafeAreaInsets(effectiveSafeAreaInsets())
+    }
+
+    private func effectiveSafeAreaInsets() -> UIEdgeInsets {
+        let v = view.safeAreaInsets
+        let w = view.window?.safeAreaInsets ?? .zero
+        return UIEdgeInsets(top: max(v.top, w.top), left: max(v.left, w.left),
+                            bottom: max(v.bottom, w.bottom),
+                            right: max(v.right, w.right))
     }
 
     private func presentGameIfNeeded() {
@@ -95,6 +118,9 @@ final class GameViewController: UIViewController {
         didPresentScene = true
         let scene = GameScene(size: bounds)
         scene.scaleMode = .resizeFill
+        gameScene = scene
         skView.presentScene(scene)
+        // Y si la ventana ya existía, insets reales desde el primer frame.
+        scene.applySafeAreaInsets(effectiveSafeAreaInsets())
     }
 }

@@ -3,10 +3,19 @@
 # Alpha 2 compilaba en verde pero se cerraba al instante en el iPhone de
 # William: compilar no basta, hay que ABRIR la app. Este script corre como
 # postBuildScript del build de iphoneos, compila una copia para simulador,
-# la instala, la lanza con consola y comprueba que sigue viva a los 18 s
-# (splash + titulo + partida CARGADA de ~15 s: minuto 7, ~95 enemigos,
-# guns, pollitos y tornado). La app imprime lineas CLUCK_PERF cada 2 s
-# (fps, peor frame, tiempo de update, entidades) y este script las saca
+# la instala, la lanza con consola y comprueba que sigue viva a los 45 s.
+# Alpha 3: arranque rapido (0,3 s de splash) y medicion A/B en la MISMA
+# corrida -- fase A legacy (sin atlas, capas/numeros de 2.2, niebla 6,
+# chunks +-2) y fase B alpha3, 2 s de calentamiento + 12 s medidos cada
+# una, build 4+4 al maximo, horda al tope de 85 con maiz pre-sembrado y
+# Mapache Blindado enojado dentro de la ventana en AMBAS fases; antes de
+# medir, cada fase ejercita mini-jefe+adds+muerte+cofre+cartas con slots
+# llenos (lineas SMOKE-APP). 28 s de app + el
+# arranque en frio del simulador caben en 45; la compilacion domina el CI,
+# asi que medir de verdad sale casi gratis. La app imprime CLUCK_PERF por
+# ventana de 2 s (p50/p95/peor/slow, tiempos por seccion, nodos recursivos,
+# estado), CLUCK_PERF_RESUMEN por fase, CLUCK_ATLAS y CLUCK_SAFE, y este
+# script las saca
 # aparte para que se vean en el log de CI aunque la consola se recorte.
 # Si se cae, imprime la consola y el crash report
 # y falla el build a propósito: así el log llega a ci-output/error-log.txt.
@@ -81,7 +90,7 @@ if inst.returncode != 0:
     print(inst.stdout[-2000:], inst.stderr[-2000:])
     sys.exit(1)
 
-# 4) Lanzar con consola. Si el proceso sale solo antes de 18 s, es el crash.
+# 4) Lanzar con consola. Si el proceso sale solo antes de 45 s, es el crash.
 bundle = "com.vankonig.cluckordie"
 print("SMOKE: lanzando la app...")
 started = time.time()
@@ -91,7 +100,7 @@ proc = subprocess.Popen(
 crashed = False
 console = ""
 try:
-    console, _ = proc.communicate(timeout=18)
+    console, _ = proc.communicate(timeout=45)
     crashed = True
     print(f"SMOKE: la app SALIO sola a los {time.time()-started:.1f} s (rc {proc.returncode})")
 except subprocess.TimeoutExpired:
@@ -100,12 +109,23 @@ except subprocess.TimeoutExpired:
         console, _ = proc.communicate(timeout=10)
     except Exception:
         console = ""
-    print("SMOKE: la app seguia viva a los 18 s")
+    print("SMOKE: la app seguia viva a los 45 s")
 
 print("----- CONSOLA DE LA APP -----")
 print((console or "(sin salida)")[-5000:])
 print("----- FIN CONSOLA -----")
-perf = [l for l in (console or "").splitlines() if "CLUCK_PERF" in l or "SMOKE-APP" in l]
+perf = [l for l in (console or "").splitlines()
+        if any(k in l for k in ("CLUCK_PERF", "CLUCK_ATLAS", "CLUCK_SAFE", "SMOKE-APP"))]
+perf.insert(0, f"simulador: {name} ({runtime})")
+# Avisos que no tumban el build pero hay que ver en el informe: atlas caido
+# a texturas sueltas, reloj bajo la isla, o una fase que no llego a medir.
+for aviso, marca in (("ATLAS NO OK", "CLUCK_ATLAS ok"),
+                     ("SIN RESUMEN A", "CLUCK_PERF_RESUMEN fase=A"),
+                     ("SIN RESUMEN B", "CLUCK_PERF_RESUMEN fase=B")):
+    if not any(marca in l for l in perf):
+        perf.append(f"SMOKE AVISO: {aviso} (falta '{marca}')")
+if any("CLUCK_SAFE" in l and "FALLO" in l for l in perf):
+    perf.append("SMOKE AVISO: CLUCK_SAFE FALLO (la pill del reloj pisa el safe area)")
 print("----- RENDIMIENTO (CLUCK_PERF, simulador: regresion, no el iPhone) -----")
 print("\n".join(perf) if perf else "(sin lineas CLUCK_PERF: la partida cargada no llego a medir)")
 print("----- FIN RENDIMIENTO -----")
@@ -114,7 +134,7 @@ print("----- FIN RENDIMIENTO -----")
 try:
     os.makedirs("ci-output", exist_ok=True)
     with open("ci-output/cluck-perf.txt", "w") as f:
-        f.write("smoke test Alpha 2.2: simulador, partida cargada (regresion, no el iPhone)\n")
+        f.write("smoke test Alpha 3: simulador, A/B legacy vs alpha3 (regresion relativa, no el iPhone; la CPU no conmutable va en ambas fases, el A/B subestima la mejora)\n")
         f.write("\n".join(perf) if perf else "(sin lineas CLUCK_PERF)")
         f.write("\n")
 except Exception as e:

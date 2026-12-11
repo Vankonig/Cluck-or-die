@@ -49,8 +49,11 @@ final class SoundEngine {
         if let last = lastPlayed[name], now - last < minInterval { return }
         lastPlayed[name] = now
 
-        players = players.filter { $0.isPlaying }
-        if players.count >= 16 { return }
+        // 10 voces (Alpha 3) y la lista solo se limpia cuando puede estar
+        // llena: en 2.2 cada llamada que pasaba el intervalo filtraba el
+        // array entero en el hilo principal.
+        if players.count >= 10 { players = players.filter { $0.isPlaying } }
+        if players.count >= 10 { return }
         // Alpha 2.2: los reproductores se reciclan por sonido. Antes cada
         // disparo creaba un AVAudioPlayer y re-decodificaba su WAV — con
         // minigun, maíz y picotazos eso eran decenas de decodificaciones
@@ -61,6 +64,7 @@ final class SoundEngine {
             player.currentTime = 0
         } else {
             guard let fresh = try? AVAudioPlayer(data: data) else { return }
+            fresh.prepareToPlay()   // solo al crear, no en cada reciclado
             player = fresh
             if (pool[name]?.count ?? 0) < 6 { pool[name, default: []].append(fresh) }
         }
@@ -71,9 +75,19 @@ final class SoundEngine {
         } else if player.enableRate {
             player.rate = 1.0   // un reproductor reciclado no hereda el tono
         }
-        player.prepareToPlay()
         player.play()
-        players.append(player)
+        if !players.contains(where: { $0 === player }) { players.append(player) }
+    }
+
+    /// Un reproductor decodificado por sonido, en el splash: que la primera
+    /// explosión no pague su WAV en mitad de la horda (Alpha 3).
+    func prewarm() {
+        for (name, data) in sounds where pool[name] == nil {
+            if let player = try? AVAudioPlayer(data: data) {
+                player.prepareToPlay()
+                pool[name] = [player]
+            }
+        }
     }
 
     // MARK: - Catálogo de sonidos
@@ -202,11 +216,6 @@ final class SoundEngine {
             note(70, end: 28, dur: 0.80, vol: 0.90, wave: .sine),
             note(0, dur: 0.65, vol: 0.65, wave: .noise),
             note(0, at: 0.08, dur: 0.40, vol: 0.35, wave: .noise)
-        ])
-        // Dash: soplo de plumas.
-        sounds["dash"] = render([
-            note(500, end: 1600, dur: 0.16, vol: 0.20, wave: .sine),
-            note(0, dur: 0.14, vol: 0.22, wave: .noise)
         ])
         // Pickup bueno: dos blips dorados.
         sounds["pickup"] = render([
