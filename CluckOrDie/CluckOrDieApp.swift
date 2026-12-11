@@ -2,7 +2,7 @@ import SwiftUI
 import SpriteKit
 import UIKit
 
-// Cluck or Die — Alpha 1 (0.1.0)
+// Cluck or Die — Alpha 2 (0.2.0)
 // Horde survivor nocturno: eres el último pollo de la granja.
 //
 // La app es SwiftUI, pero la vista del juego se monta una sola vez con un
@@ -54,6 +54,7 @@ final class GameViewController: UIViewController {
         view.backgroundColor = UIColor(red: 0.05, green: 0.07, blue: 0.14, alpha: 1.0)
         guard let skView = view as? SKView else { return }
         skView.ignoresSiblingOrder = false
+        skView.isMultipleTouchEnabled = true   // joystick con un dedo, dash con el otro
         skView.shouldCullNonVisibleNodes = true
 
         // La escena se diseña en PUNTOS reales de la pantalla y usa

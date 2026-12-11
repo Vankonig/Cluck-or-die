@@ -49,7 +49,7 @@ final class SoundEngine {
         lastPlayed[name] = now
 
         players = players.filter { $0.isPlaying }
-        if players.count >= 12 { return }
+        if players.count >= 16 { return }
         guard let player = try? AVAudioPlayer(data: data) else { return }
         player.volume = volume
         if varyPitch {
@@ -145,6 +145,76 @@ final class SoundEngine {
             note(370, at: 0.30, dur: 0.30, vol: 0.42, wave: .triangle),
             note(311, at: 0.60, dur: 0.80, vol: 0.45, wave: .triangle),
             note(156, at: 0.60, dur: 0.80, vol: 0.30, wave: .sine)
+        ])
+        // ---- Alpha 2 ----
+        // Cacareo de estudio (splash): el gallo entero, con orgullo.
+        sounds["gallo"] = render([
+            note(660, end: 540, dur: 0.09, vol: 0.36, wave: .square),
+            note(660, end: 540, at: 0.12, dur: 0.09, vol: 0.36, wave: .square),
+            note(880, end: 1320, at: 0.24, dur: 0.34, vol: 0.42, wave: .square),
+            note(440, end: 660, at: 0.24, dur: 0.34, vol: 0.20, wave: .triangle),
+            note(0, at: 0.24, dur: 0.10, vol: 0.08, wave: .noise)
+        ])
+        // Escopeta de maíz: fogonazo grave y ancho.
+        sounds["escopeta"] = render([
+            note(0, dur: 0.20, vol: 0.72, wave: .noise),
+            note(120, end: 48, dur: 0.22, vol: 0.70, wave: .sine),
+            note(0, at: 0.13, dur: 0.05, vol: 0.20, wave: .noise)
+        ])
+        // Rifle de huevos: chasquido seco y preciso.
+        sounds["rifle"] = render([
+            note(0, dur: 0.09, vol: 0.55, wave: .noise),
+            note(210, end: 80, dur: 0.11, vol: 0.55, wave: .sine),
+            note(2400, end: 1400, dur: 0.05, vol: 0.16, wave: .square)
+        ])
+        // Minigun de plumas: tic-tic-tic, corto para no cansar a 12/s.
+        sounds["minigun"] = render([
+            note(0, dur: 0.045, vol: 0.34, wave: .noise),
+            note(340, end: 160, dur: 0.05, vol: 0.32, wave: .triangle)
+        ])
+        // Granada saliendo: "tump" hueco que sube.
+        sounds["granada"] = render([
+            note(180, end: 420, dur: 0.16, vol: 0.50, wave: .sine),
+            note(0, dur: 0.07, vol: 0.22, wave: .noise)
+        ])
+        // Explosión de granada.
+        sounds["explosion"] = render([
+            note(95, end: 38, dur: 0.38, vol: 0.80, wave: .sine),
+            note(0, dur: 0.30, vol: 0.55, wave: .noise)
+        ])
+        // Bomba de pajar: la grande.
+        sounds["bomba"] = render([
+            note(70, end: 28, dur: 0.80, vol: 0.90, wave: .sine),
+            note(0, dur: 0.65, vol: 0.65, wave: .noise),
+            note(0, at: 0.08, dur: 0.40, vol: 0.35, wave: .noise)
+        ])
+        // Dash: soplo de plumas.
+        sounds["dash"] = render([
+            note(500, end: 1600, dur: 0.16, vol: 0.20, wave: .sine),
+            note(0, dur: 0.14, vol: 0.22, wave: .noise)
+        ])
+        // Pickup bueno: dos blips dorados.
+        sounds["pickup"] = render([
+            note(1047, dur: 0.10, vol: 0.36, wave: .triangle),
+            note(1568, at: 0.07, dur: 0.20, vol: 0.38, wave: .triangle)
+        ])
+        // Cofre / huevo de oro: arpegio de tesoro.
+        sounds["cofre"] = render([
+            note(784, dur: 0.12, vol: 0.38, wave: .triangle),
+            note(988, at: 0.08, dur: 0.12, vol: 0.38, wave: .triangle),
+            note(1319, at: 0.16, dur: 0.30, vol: 0.44, wave: .triangle),
+            note(2637, at: 0.16, dur: 0.30, vol: 0.14, wave: .sine)
+        ])
+        // Pajar rompiéndose: paja seca.
+        sounds["pajar"] = render([
+            note(0, dur: 0.22, vol: 0.48, wave: .noise),
+            note(240, end: 90, dur: 0.14, vol: 0.34, wave: .triangle)
+        ])
+        // Escudo: campanita metálica.
+        sounds["escudo"] = render([
+            note(1568, dur: 0.26, vol: 0.32, wave: .sine),
+            note(2093, dur: 0.20, vol: 0.18, wave: .sine),
+            note(784, dur: 0.26, vol: 0.16, wave: .triangle)
         ])
         // Botón de menú.
         sounds["tap"] = render([

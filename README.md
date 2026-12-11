@@ -1,6 +1,6 @@
 # Cluck or Die 🐔🌙
 
-**Alpha 1 · 0.1.0** — horde survivor nocturno para iPhone, en Swift + SpriteKit
+**Alpha 2 · 0.2.0** — horde survivor nocturno para iPhone, en Swift + SpriteKit
 nativo, sin dependencias.
 
 Eres el último pollo de la granja. La noche dura **10 minutos** y cada minuto
@@ -8,6 +8,22 @@ aprieta más: ratas en avalancha, zorros rápidos, murciélagos en zigzag y
 mapaches tanque. Recoge maíz dorado, sube de nivel, arma tu corral… y a las
 **8:30 llega El Chef**. Derróbalo y amanece; si el reloj pasa de 10:00
 peleando, la pelea sigue hasta que uno caiga. Nadie pierde por un cronómetro.
+
+## Novedades Alpha 2 (0.2.0)
+
+- **Arte nuevo western oscuro** completo (45 texturas + icono): pollo pistolero,
+  enemigos con animación de 2 frames, granja nocturna con granero, tractor,
+  pozo, faroles y vallas.
+- **Splash Vankonig Studios** e intro con **PRESS START**; fuentes pixel
+  Press Start 2P y VT323 (SIL OFL 1.1, licencias en `CluckOrDie/Fonts/`).
+- **Colisión con el entorno** por chunks: el granero, las vallas, los árboles
+  y compañía ya bloquean de verdad.
+- **4 armas de fuego** como habilidades: escopeta, rifle, minigun y lanzagranadas,
+  además de las 6 armas de pollo de la Alpha 1.
+- **Pajares destructibles** (incluido el dorado) que sueltan **pickups y buffs**:
+  corazones, estrella, imán, escudo, chile, café, bomba, huevo dorado y cofres.
+- **Dash** para esquivar, **estampidas** a las 2:30 y 6:00 y **luna de sangre**
+  de 4:30 a 5:30. 12 sonidos sintetizados nuevos.
 
 ## Cómo se juega
 
@@ -45,9 +61,8 @@ CluckOrDie/
   CluckOrDieApp.swift             SwiftUI App + SKView
   GameScene.swift                 Todo el juego (balance en enum Balance)
   SoundEngine.swift               Sonidos sintetizados (WAV en memoria)
-  Assets.xcassets/                chicken1/2, chick, fox, rat, raccoon,
-                                  bat1/2, chef, corn, egg, feather, heart,
-                                  hay, fence, tree, barn, ground, intro
+  Fonts/                          Press Start 2P + VT323 (OFL 1.1)
+  Assets.xcassets/                45 texturas western + icono (Alpha 2)
 ```
 
 La escena se diseña en **puntos reales** con `.resizeFill`: en cualquier
