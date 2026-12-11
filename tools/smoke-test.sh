@@ -4,6 +4,12 @@
 # William: compilar no basta, hay que ABRIR la app. Este script corre como
 # postBuildScript del build de iphoneos, compila una copia para simulador,
 # la instala, la lanza con consola y comprueba que sigue viva a los 90 s.
+# Alpha 3.1: ejercicios A31 (menu/intro/selector, rangos cerca si y
+# lejos no en las 4 guns + punto ciego + bala que muere en la tabla,
+# especiales/topes/placa/manada, reroll, flechas y configuracion Luna)
+# ANTES de medir, y el build FALLA si falta un marcador ok o hay FALLO.
+# Fase A legacy normal, fase B LUNA DE SANGRE al tope de 85 (peor caso),
+# mismas 2+12 s por fase: el timeout de 90 s no se mueve.
 # Alpha 3: arranque rapido (0,3 s de splash) y medicion A/B en la MISMA
 # corrida -- fase A legacy (sin atlas, capas/numeros de 2.2, niebla 6,
 # chunks +-2) y fase B alpha3, 2 s de calentamiento + 12 s medidos cada
@@ -127,6 +133,16 @@ for aviso, marca in (("ATLAS NO OK", "CLUCK_ATLAS ok"),
         perf.append(f"SMOKE AVISO: {aviso} (falta '{marca}')")
 if any("CLUCK_SAFE" in l and "FALLO" in l for l in perf):
     perf.append("SMOKE AVISO: CLUCK_SAFE FALLO (la pill del reloj pisa el safe area)")
+# Alpha 3.1: estos SI tumban el build. Un sistema nuevo que deja de
+# ejercitarse en silencio, o un rango que vuelve a mentir, no sale en IPA.
+a31_faltan = [m for m in ("A31 menu ok", "A31 rangos ok", "A31 especiales ok",
+                          "A31 reroll ok", "A31 flechas ok", "A31 luna ok")
+              if not any(m in l for l in perf)]
+a31_fallos = [l for l in perf if "A31" in l and "FALLO" in l]
+for m in a31_faltan:
+    perf.append(f"SMOKE FALLO A31: falta el marcador '{m}'")
+for l in a31_fallos:
+    perf.append(f"SMOKE FALLO A31: {l}")
 print("----- RENDIMIENTO (CLUCK_PERF, simulador: regresion, no el iPhone) -----")
 print("\n".join(perf) if perf else "(sin lineas CLUCK_PERF: la partida cargada no llego a medir)")
 print("----- FIN RENDIMIENTO -----")
@@ -135,7 +151,7 @@ print("----- FIN RENDIMIENTO -----")
 try:
     os.makedirs("ci-output", exist_ok=True)
     with open("ci-output/cluck-perf.txt", "w") as f:
-        f.write("smoke test Alpha 3: simulador, A/B legacy vs alpha3 (regresion relativa, no el iPhone; la CPU no conmutable va en ambas fases, el A/B subestima la mejora)\n")
+        f.write("smoke test Alpha 3.1: simulador, A legacy normal vs B LUNA DE SANGRE al tope (peor caso; no es un A/B limpio de rendimiento) (regresion relativa, no el iPhone; la CPU no conmutable va en ambas fases, el A/B subestima la mejora)\n")
         f.write("\n".join(perf) if perf else "(sin lineas CLUCK_PERF)")
         f.write("\n")
 except Exception as e:
@@ -156,6 +172,10 @@ if recent:
         except Exception as e:
             print("no se pudo leer:", e)
         print("----- FIN CRASH REPORT -----")
+
+if a31_faltan or a31_fallos:
+    print("SMOKE RESULTADO: FALLO ALPHA 3.1 (marcadores A31, ver arriba)")
+    sys.exit(1)
 
 if crashed:
     log = run(["xcrun", "simctl", "spawn", udid, "log", "show", "--last", "3m",

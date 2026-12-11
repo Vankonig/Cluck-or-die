@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """
-Cluck or Die — modelo de balance Alpha 2.2 (antes) vs Alpha 3 (propuesta).
+Cluck or Die — modelo de balance. Por defecto Alpha 3.1: Alpha 3 (0.3.0)
+recalibrado con el dato humano (William: "sigue muy facil") vs Alpha 3.1
+normal vs modo Luna de Sangre cruel. Informe: tools/balance-alpha31.md.
 
-Uso:  python3 balance-model.py [--build mixta|guns|area]
+Uso:  python3 balance-model.py [--build mixta|guns|area] [--legacy]
+      --legacy = el informe viejo Alpha 2.2 vs Alpha 3, intacto.
 
 Simulacion determinista por pasos de 10 s de una corrida de 10 min:
   spawn (tabla + eventos + tope) -> HP de horda -> DPS efectivo de la build
@@ -52,7 +55,62 @@ SUPUESTOS = dict(
     # Buffs de pajar (cafe +38 % cadencia 8 s, estrella, bomba...): empujon
     # medio al DPS, ya descontado que no siempre caen cuando hacen falta.
     buffs_dps=1.04,
+    # Factores de objetivo unico / utilidades (Alpha 3.1 los mueve por config):
+    huevos_jefe=1.35, granada_jefe=0.80, escopeta_jefe=0.55,
+    tornado_jefe=0.35, minigun_horda=0.92, minigun_jefe=0.86,
+    plumas_jefe_n=2.5, plumas_jefe_cortes=1.6, pollitos_jefe=1.0,
 )
+
+# --------------------------------------------------------------------------
+# RECALIBRACION HUMANA Alpha 3.1. El unico dato de William sobre 0.3.0 es
+# cualitativo ("sigue muy facil; debuff de TODAS las armas y limitar el
+# rango de las pistolas"), sin telemetria: NO se inventan kills ni tiempos.
+# Lo que si se puede auditar es por que el modelo Alpha 3 subestimo el DPS
+# real, leyendo GameScene.swift 0.3.0:
+#  1) Ningun cooldown se gasta sin blanco: sin objetivo reintentan a los
+#     0,07-0,18 s (updatePeck/Eggs/Feathers/Cluck/Shotgun/Rifle/Minigun/
+#     Launcher). El 0,34-0,52 de eficiencia castigaba disparos al aire
+#     que en el codigo no existen.
+#  2) Todo apunta solo al mas cercano y huevos/semillas son homing; las
+#     areas pegan a radio+radio del enemigo (cacareo: radio+30) sobre una
+#     horda que converge y se apelotona (separacion solo 0,82 de radios).
+#     2,4 bichos en una explosion de 118+20 pt era conservador de mas.
+#  3) Alcances reales 0.3.0 (pantalla ~390x844, semiancho 195, semialto
+#     422): rifle adquiere a 640 y la bala viaja 1020*0,85=867 pt (+40 de
+#     boca); minigun 540 / 612; lanzahuevos 580 sin minimo; huevos buscan
+#     a 540 y rebotan a 400; plumas se disparan a 480; pollitos a 360 desde
+#     una orbita de 72. Se mataba fuera de pantalla: la presion de contacto
+#     que el modelo suponia no llegaba nunca a formarse.
+#  4) Knockback por todas partes (cacareo 400, granada 300, huevos 170,
+#     picotazo 130, rifle 150) + empuje al recibir golpe: lo que llegaba,
+#     no se quedaba.
+# Calibracion adoptada: eficiencia densa 0,52->0,74 y areas +30-45 % de
+# objetivos para 0.3.0. Para 3.1 la eficiencia densa baja solo a 0,68 (con
+# la horda encima el autoapuntado sigue aterrizando; lo que el rango corto
+# quita es SEGURIDAD y DPS a distancia, no DPS rodeado) y los objetivos por
+# area caen con los radios nuevos.
+SUPUESTOS_30_HUMANO = dict(
+    SUPUESTOS, eficiencia_min=0.50, eficiencia_max=0.74,
+    huevos_por_explosion=3.4, granada_objetivos=4.6, cacareo_objetivos=10.0,
+    tornado_objetivos=4.2, pluma_impactos=2.3, escopeta_acierto=0.88,
+    rifle_penetracion_util=0.80, maiz_recogido_base=0.84,
+    pajares_por_min=1.8, foco_jefe=0.60, foco_minijefe=0.68, buffs_dps=1.05,
+)
+SUPUESTOS_31 = dict(
+    SUPUESTOS_30_HUMANO, eficiencia_min=0.40, eficiencia_max=0.68,
+    huevos_por_explosion=2.3, granada_objetivos=3.2, cacareo_objetivos=6.0,
+    tornado_objetivos=2.8, pluma_impactos=1.6, escopeta_acierto=0.80,
+    rifle_penetracion_util=0.75, pajares_por_min=1.4,
+    # Rangos cortos = el jefe se pelea cerca, con la horda metiendose en
+    # medio del autoapuntado: menos foco que en 0.3.0, mas que el modelo viejo.
+    foco_jefe=0.52, foco_minijefe=0.62, buffs_dps=1.04,
+    huevos_jefe=1.15, granada_jefe=0.70, escopeta_jefe=0.70,
+    tornado_jefe=0.30, minigun_horda=0.82, minigun_jefe=0.85,
+    plumas_jefe_n=2.0, plumas_jefe_cortes=1.3, pollitos_jefe=0.90,
+)
+
+def sup(cfg):
+    return cfg.get("supuestos", SUPUESTOS)
 
 DT = 10.0            # paso de simulacion (s)
 RUN = 600.0          # 10:00
@@ -106,42 +164,77 @@ def armas_30():
                             n=[1, 1, 2, 2, 3])
     return a
 
-def dps_arma(tablas, nombre, nivel, modo):
+def armas_31():
+    """Alpha 3.1: nerf serio de las 10 + alcances reales (tablas completas,
+    rangos y constantes Swift en balance-alpha31.md). Resumen de identidad:
+    escopeta casi encima (122-160 pt, falloff), minigun media con dispersion
+    (225-272), rifle UNICO largo (405-465) pero lento y pierce con decay,
+    lanzahuevos con punto ciego de 165 pt, areas/empuje/rebotes contenidos,
+    pollitos en patrulla corta. Aqui solo lo que el DPS necesita."""
+    return {
+        "picotazo":    dict(dmg=[12, 16, 21, 28, 36], cd=[.70, .66, .62, .58, .52],
+                            n=[1, 1, 2, 2, 3]),
+        "huevos":      dict(dmg=[15, 20, 27, 36, 48], cd=[2.00, 1.92, 1.82, 1.72, 1.58],
+                            n=[1, 1, 2, 2, 2], rebotes=[0, 1, 1, 2, 2], decay_rebote=0.78),
+        "plumas":      dict(dmg=[11, 15, 20, 27, 36], cd=[2.60, 2.45, 2.30, 2.12, 1.92],
+                            n=[2, 2, 3, 3, 4]),
+        "cacareo":     dict(dmg=[11, 16, 22, 30, 40], cd=[3.80, 3.60, 3.40, 3.10, 2.80]),
+        "pollitos":    dict(dmg=[9, 13, 18, 25, 34], cd=[1.00, .94, .88, .80, .70],
+                            n=[1, 2, 2, 3, 3]),
+        "tornado":     dict(dps=[13, 18, 24, 32, 44], n=[1, 1, 2, 2, 2]),
+        "escopeta":    dict(dmg=[7, 10, 14, 19, 25], cd=[1.32, 1.24, 1.16, 1.07, .97],
+                            n=[5, 6, 7, 8, 9], falloff_medio=0.85),
+        "rifle":       dict(dmg=[32, 43, 58, 78, 104], cd=[1.05, .97, .90, .84, .76],
+                            pierce=[0, 1, 1, 2, 2], decay_pierce=0.60),
+        "minigun":     dict(dmg=[4.5, 6.5, 9, 12, 16], cd=[.175, .16, .145, .13, .112]),
+        "lanzahuevos": dict(dmg=[28, 37, 49, 65, 86], cd=[2.45, 2.32, 2.18, 2.02, 1.88],
+                            n=[1, 1, 1, 2, 2]),
+    }
+
+def dps_arma(tablas, nombre, nivel, modo, s=None):
     """DPS teorico. modo='horda' cuenta areas; 'jefe' = objetivo unico grande
     (la escopeta le mete ~55 % de perdigones, el tornado lo roza 35 % del
     tiempo, los huevos rebotan a la horda y solo a veces vuelven, etc.)."""
     if nivel <= 0:
         return 0.0
-    t, i, s = tablas[nombre], nivel - 1, SUPUESTOS
+    t, i = tablas[nombre], nivel - 1
+    s = s or SUPUESTOS
     horda = modo == "horda"
     if nombre == "picotazo":
         return t["dmg"][i] * (t["n"][i] if horda else 1) / t["cd"][i]
     if nombre == "huevos":
-        expl = 1 + t["rebotes"][i]
+        d = t.get("decay_rebote", 1.0)   # 3.1: cada rebote pega el 78 % del anterior
+        expl = sum(d ** k for k in range(1 + t["rebotes"][i]))
         if horda:
             return t["dmg"][i] * t["n"][i] * expl * s["huevos_por_explosion"] / t["cd"][i]
-        return t["dmg"][i] * t["n"][i] * 1.35 / t["cd"][i]
+        return t["dmg"][i] * t["n"][i] * s["huevos_jefe"] / t["cd"][i]
     if nombre == "plumas":
         if horda:
             return t["dmg"][i] * t["n"][i] * 2 * s["pluma_impactos"] / t["cd"][i]
-        return t["dmg"][i] * min(t["n"][i], 2.5) * 1.6 / t["cd"][i]
+        return t["dmg"][i] * min(t["n"][i], s["plumas_jefe_n"]) * s["plumas_jefe_cortes"] / t["cd"][i]
     if nombre == "cacareo":
         return t["dmg"][i] * (s["cacareo_objetivos"] if horda else 1) / t["cd"][i]
     if nombre == "pollitos":
-        return t["dmg"][i] * t["n"][i] / t["cd"][i]
+        return t["dmg"][i] * t["n"][i] / t["cd"][i] * (1.0 if horda else s["pollitos_jefe"])
     if nombre == "tornado":
-        return t["dps"][i] * t["n"][i] * (s["tornado_objetivos"] if horda else 0.35)
+        return t["dps"][i] * t["n"][i] * (s["tornado_objetivos"] if horda else s["tornado_jefe"])
     if nombre == "escopeta":
-        return t["dmg"][i] * t["n"][i] * (s["escopeta_acierto"] if horda else 0.55) / t["cd"][i]
+        # 3.1: falloff de perdigon (100 % hasta el 55 % del alcance, 45 % al
+        # final) promedia ~0,85 en horda; al jefe se le dispara de cerca.
+        return (t["dmg"][i] * t["n"][i] / t["cd"][i]
+                * (s["escopeta_acierto"] * t.get("falloff_medio", 1.0) if horda
+                   else s["escopeta_jefe"]))
     if nombre == "rifle":
-        extra = 1 + t["pierce"][i] * s["rifle_penetracion_util"] if horda else 1
+        d = t.get("decay_pierce", 1.0)   # 3.1: atraviesa pegando el 60 % cada vez
+        extra = (1 + sum(s["rifle_penetracion_util"] ** k * d ** k
+                         for k in range(1, t["pierce"][i] + 1))) if horda else 1
         return t["dmg"][i] * extra / t["cd"][i]
     if nombre == "minigun":
-        return t["dmg"][i] / t["cd"][i] * (0.92 if horda else 0.86)
+        return t["dmg"][i] / t["cd"][i] * (s["minigun_horda"] if horda else s["minigun_jefe"])
     if nombre == "lanzahuevos":
         if horda:
             return t["dmg"][i] * t["n"][i] * s["granada_objetivos"] / t["cd"][i]
-        return t["dmg"][i] * t["n"][i] * 0.80 / t["cd"][i]
+        return t["dmg"][i] * t["n"][i] * s["granada_jefe"] / t["cd"][i]
     raise KeyError(nombre)
 
 # --------------------------------------------------------------------------
@@ -230,6 +323,56 @@ DESPUES = dict(
 )
 
 # --------------------------------------------------------------------------
+# ALPHA 3.1: 0.3.0 recalibrado, normal y Luna de Sangre cruel.
+# Enemigos base SIN tocar (el nerf es de armas/alcance; la presion nueva
+# viene de pelear cerca y de los comportamientos). Unico factor de HP: el
+# blindaje frontal del mapache vale ~x1,30 de HP efectivo medio en el
+# modelo (en Swift su HP sigue siendo 122; ver balance-alpha31.md §5).
+# Jefes a la baja porque el DPS cae a la mitad: 24.000 con las armas 3.1
+# seria una esponja de 2+ minutos, no dificultad.
+# --------------------------------------------------------------------------
+A30_HUMANO = dict(DESPUES, nombre="ALPHA 3.0 (humano)", supuestos=SUPUESTOS_30_HUMANO)
+
+A31 = dict(
+    DESPUES, nombre="ALPHA 3.1 normal", armas=armas_31(), supuestos=SUPUESTOS_31,
+    hp_factor={"mapache": 1.30},
+    chef_hp=13800,
+    minijefes=[
+        (195, "Zorro Alfa",       1900, 22, 178, 18),
+        (340, "Mapache Blindado", 4300, 30,  88, 24),
+        (455, "Murcielago Mayor", 6400, 26, 196, 30),
+    ],
+)
+
+def _luna():
+    """Modo Luna de Sangre (corrida entera, cruel): spawn x1,28, HP x1,22,
+    dano x1,28, velocidad x1,09, elites 2,2 %, eventos mas gordos y uno
+    extra, jefes +22-25 %, curacion -40 %, maiz +20 % (sin eso es
+    matematicamente imposible, no cruel), puntuacion x2,5 (fuera del modelo).
+    Tope 85 intacto: es presupuesto de rendimiento, no de balance."""
+    c = dict(A31, nombre="ALPHA 3.1 LUNA")
+    c["spawn"] = [round(r * 1.28, 2) for r in A31["spawn"]]
+    base_hp = A31["hp_mult"]
+    c["hp_mult"] = lambda m: base_hp(m) * 1.22
+    c["enemigos"] = {k: dict(e, dmg=round(e["dmg"] * 1.28, 1),
+                             vel=round(e["vel"] * 1.09))
+                     for k, e in A31["enemigos"].items()}
+    c["elite_p"], c["elite_desde"] = 0.022, 2
+    c["xp_mult"] = 1.20
+    c["luna"] = (0, 0)            # la luna ES la corrida; sin doble multiplicador
+    c["estampidas"] = [(150, 22), (390, 30)]
+    c["oleadas"] = [(120, "murcielago", 24), (300, "rata", 30), (420, "murcielago", 34)]
+    c["contacto_extra"], c["contacto_tope"], c["iframes"] = 0.24, 2.0, 0.55
+    c["corazon_cura"] = 11
+    c["boss_rate"], c["prorroga_rate"] = 3.4, 3.2
+    c["chef_hp"], c["chef_dmg"], c["chef_vel"] = 16800, 36, 120
+    c["minijefes"] = [(t, n, round(hp * 1.25), round(d * 1.2), v, xp)
+                      for t, n, hp, d, v, xp in A31["minijefes"]]
+    return c
+
+LUNA = _luna()
+
+# --------------------------------------------------------------------------
 # BUILDS: orden de elecciones sensatas (la 1a carta util, subir lo tuyo,
 # gun garantizada temprano como ya hace rollChoices). 'p:' = pasiva.
 # --------------------------------------------------------------------------
@@ -293,8 +436,8 @@ class Build:
         return 1 + 0.05 + 0.06 * self.pasivas.get("suerte", 0)
 
     def dps(self, modo):
-        base = sum(dps_arma(self.cfg["armas"], a, n, modo) for a, n in self.armas.items())
-        return base * self.crit() * SUPUESTOS["buffs_dps"]
+        base = sum(dps_arma(self.cfg["armas"], a, n, modo, sup(self.cfg)) for a, n in self.armas.items())
+        return base * self.crit() * sup(self.cfg)["buffs_dps"]
 
     def max_hp(self):
         return self.cfg["player_hp"] + self.pasivas.get("corazon", 0) * self.cfg["corazon_hp"]
@@ -315,16 +458,17 @@ def medias(cfg, minuto):
     elites incluidos en la media."""
     m = min(minuto, 9)
     mezcla = cfg["mezcla"](m)
-    hp = sum(p * cfg["enemigos"][k]["hp"] for k, p in mezcla.items()) * cfg["hp_mult"](m)
-    xp = sum(p * cfg["enemigos"][k]["xp"] for k, p in mezcla.items())
+    hp = sum(p * cfg["enemigos"][k]["hp"] * cfg.get("hp_factor", {}).get(k, 1.0)
+             for k, p in mezcla.items()) * cfg["hp_mult"](m)
+    xp = sum(p * cfg["enemigos"][k]["xp"] for k, p in mezcla.items()) * cfg.get("xp_mult", 1.0)
     if m >= cfg["elite_desde"]:
         e = cfg["elite_p"]
         hp *= 1 + e * (cfg["elite_hp"] - 1)
         xp *= 1 + e * (cfg["elite_xp"] - 1)
     return hp, xp
 
-def eficiencia(vivos):
-    s = SUPUESTOS
+def eficiencia(vivos, s=None):
+    s = s or SUPUESTOS
     return s["eficiencia_min"] + (s["eficiencia_max"] - s["eficiencia_min"]) * min(1.0, vivos / 40.0)
 
 def simular(cfg, build_nombre="mixta", quieto=False, hasta=RUN):
@@ -369,11 +513,11 @@ def simular(cfg, build_nombre="mixta", quieto=False, hasta=RUN):
             if t <= tt < t + DT and mini_pendiente is None:
                 nom, hp, xpv = minis.pop(tt)
                 mini_pendiente = [nom, float(hp), xpv, tt]
-        dps_horda = b.dps("horda") * eficiencia(vivos)
+        dps_horda = b.dps("horda") * eficiencia(vivos, sup(cfg))
         dano = dps_horda * DT
         if mini_pendiente:
             al_mini = min(mini_pendiente[1],
-                          b.dps("jefe") * SUPUESTOS["foco_minijefe"] * DT)
+                          b.dps("jefe") * sup(cfg)["foco_minijefe"] * DT)
             mini_pendiente[1] -= al_mini
             dano = max(0.0, dano - al_mini * 1.6)   # enfocarlo cuesta horda
             if mini_pendiente[1] <= 0:
@@ -394,12 +538,12 @@ def simular(cfg, build_nombre="mixta", quieto=False, hasta=RUN):
             for _ in range(int(cofres) - int(cofres - nuevos_cofres)):
                 b.elegir()
         # --- XP
-        recogido = (SUPUESTOS["maiz_quieto"] if quieto else
-                    min(0.95, SUPUESTOS["maiz_recogido_base"]
+        recogido = (sup(cfg)["maiz_quieto"] if quieto else
+                    min(0.95, sup(cfg)["maiz_recogido_base"]
                         + 0.035 * b.pasivas.get("iman", 0)))
         ganado = muertos * xp_medio * (cfg["luna_xp"] if luna else 1.0) * recogido
         if not quieto:
-            pajares = SUPUESTOS["pajares_por_min"] * DT / 60
+            pajares = sup(cfg)["pajares_por_min"] * DT / 60
             ganado += pajares * cfg["hay_xp_esperado"]
             cofres_hay = pajares * cfg["hay_cofre_p"]
             if cofres_hay:
@@ -422,13 +566,13 @@ def simular(cfg, build_nombre="mixta", quieto=False, hasta=RUN):
                 min=int(t // 60), nivel=nivel, vivos=vivos, vivos_max=acum["vivos_max"],
                 spawn=acum["spawn"], kills=acum["kills"], xp=acum["xp"],
                 hp_entra_s=acum["hp_entra"] / 60, dps=acum["dano"] / 60,
-                dps_jefe=b.dps("jefe") * SUPUESTOS["foco_jefe"], cofres=cofres,
+                dps_jefe=b.dps("jefe") * sup(cfg)["foco_jefe"], cofres=cofres,
                 build=b.resumen(), max_hp=b.max_hp(), armadura=b.armadura()))
             acum = dict(spawn=0.0, hp_entra=0.0, dano=0.0, kills=0.0, xp=0.0, vivos_max=vivos)
         for marca in (195, 340, 455, 510):
             if marca not in fotos and t >= marca:
                 fotos[marca] = dict(nivel=nivel, dps_jefe=b.dps("jefe"),
-                                    dps_horda=b.dps("horda") * eficiencia(max(vivos, 25)),
+                                    dps_horda=b.dps("horda") * eficiencia(max(vivos, 25), sup(cfg)),
                                     build=b.resumen(), max_hp=b.max_hp(),
                                     armadura=b.armadura(), vivos=vivos)
     return dict(cfg=cfg, build=b, nivel=nivel, xp_total=xp_total, kills=kills,
@@ -583,5 +727,99 @@ def main():
               f" = {r['build'].elecciones} elecciones para {huecos} huecos de build")
     return 0
 
+
+# --------------------------------------------------------------------------
+# INFORME ALPHA 3.1 (por defecto; --legacy corre el de Alpha 3)
+# --------------------------------------------------------------------------
+def main31(build_nombre):
+    print("Cluck or Die — Alpha 3.1: 0.3.0 recalibrado con el dato humano"
+          " vs 3.1 normal vs Luna de Sangre cruel.")
+    for cfg in (A30_HUMANO, A31):
+        print(f"SUPUESTOS {cfg['nombre']}: " +
+              ", ".join(f"{k}={v}" for k, v in sup(cfg).items()
+                        if SUPUESTOS.get(k) != v))
+    corridas = {}
+    for cfg in (A30_HUMANO, A31, LUNA):
+        r = simular(cfg, build_nombre)
+        corridas[cfg["nombre"]] = r
+        tabla_corrida(r)
+        for nom, t0, t1 in r["minis"]:
+            print(f"  mini-jefe {nom}: entra {mmss(t0)}, cae ~{mmss(t1)} ({t1-t0:.0f} s)")
+        if r["mini_vivo"]:
+            print(f"  !! mini-jefe sin matar: {r['mini_vivo'][0]}"
+                  f" (le quedan {r['mini_vivo'][1]:.0f} HP)")
+
+    print("\n=== LAS 3 BUILDS ===")
+    print(" config              build  nivel kills cofres bloqueados DPS horda 8:30  DPS jefe 8:30  Chef(s)")
+    for cfg in (A30_HUMANO, A31, LUNA):
+        for nombre in BUILDS:
+            r = simular(cfg, nombre)
+            f = r["fotos"].get(510, {})
+            dps_j = f.get("dps_jefe", 0) * sup(cfg)["foco_jefe"]
+            print(f" {cfg['nombre']:19s} {nombre:6s} {r['nivel']:4d}  {r['kills']:5.0f}"
+                  f"  {r['cofres']:5.1f}    {r['bloqueados']:6.0f}        {f.get('dps_horda',0):6.0f}"
+                  f"        {dps_j:6.0f}     {cfg['chef_hp']/dps_j if dps_j else 0:5.0f}"
+                  f"   minis {len(r['minis'])}/3  {f.get('build','')}")
+
+    print("\n=== DPS TEORICO POR ARMA Y NIVEL (horda / objetivo unico),"
+          " supuestos de cada config ===")
+    for cfg in (A30_HUMANO, A31):
+        print(f" -- {cfg['nombre']}")
+        for a in cfg["armas"]:
+            h = "/".join(f"{dps_arma(cfg['armas'], a, n, 'horda', sup(cfg)):.0f}" for n in range(1, 6))
+            j = "/".join(f"{dps_arma(cfg['armas'], a, n, 'jefe', sup(cfg)):.0f}" for n in range(1, 6))
+            print(f"    {a:13s} horda {h:30s} jefe {j}")
+    print(" -- nerf N5 (horda / jefe), 0.3.0 humano -> 3.1")
+    for a in A31["armas"]:
+        vals = []
+        for modo in ("horda", "jefe"):
+            o = dps_arma(A30_HUMANO["armas"], a, 5, modo, sup(A30_HUMANO))
+            n = dps_arma(A31["armas"], a, 5, modo, sup(A31))
+            vals.append(f"{o:.0f}->{n:.0f} ({100*(n/o-1):+.0f} %)")
+        print(f"    {a:13s} horda {vals[0]:22s} jefe {vals[1]}")
+
+    print(f"\n=== JEFES con el DPS esperado al llegar (build {build_nombre}) ===")
+    for cfg in (A30_HUMANO, A31, LUNA):
+        r = corridas[cfg["nombre"]]
+        for t, nom, hp, dmg, vel, _xp in cfg["minijefes"]:
+            f = r["fotos"].get(t, {})
+            dps = f.get("dps_jefe", 0) * sup(cfg)["foco_minijefe"]
+            print(f" {cfg['nombre']:19s} {mmss(t)} {nom:18s} HP {hp:6.0f} dano {dmg} vel {vel}"
+                  f" · nivel ~{f.get('nivel')} · DPS al jefe {dps:.0f} -> {hp/dps if dps else 0:.0f} s")
+        f = r["fotos"].get(510, {})
+        dps = f.get("dps_jefe", 0) * sup(cfg)["foco_jefe"]
+        print(f" {cfg['nombre']:19s} 8:30 El Chef            HP {cfg['chef_hp']:6.0f}"
+              f" dano {cfg['chef_dmg']} vel {cfg['chef_vel']} · nivel ~{f.get('nivel')}"
+              f" · DPS al jefe {dps:.0f} -> {cfg['chef_hp']/dps if dps else 0:.0f} s de pelea")
+
+    print("\n=== PAJARES 3.1 (45 HP / dorado 85; en 0.3.0 60/110) ===")
+    a = A31["armas"]
+    print(f" picotazo N1 {a['picotazo']['dmg'][0]:.0f}/golpe: {math.ceil(45/a['picotazo']['dmg'][0])} picotazos"
+          f" (~{math.ceil(45/a['picotazo']['dmg'][0])*a['picotazo']['cd'][0]:.1f} s pegado al pajar);"
+          f" N3 {math.ceil(45/a['picotazo']['dmg'][2])} golpes")
+    print(f" escopeta N1 de cerca: {a['escopeta']['n'][0]} perdigones x {a['escopeta']['dmg'][0]:.0f}"
+          f" = {a['escopeta']['n'][0]*a['escopeta']['dmg'][0]:.0f} si entran todos (2 descargas reales);"
+          f" rifle N2 {a['rifle']['dmg'][1]:.0f}/tiro = 2 tiros; minigun N2"
+          f" {a['minigun']['dmg'][1]/a['minigun']['cd'][1]:.0f} DPS = ~{45/(a['minigun']['dmg'][1]/a['minigun']['cd'][1]):.1f} s;"
+          f" lanzahuevos N3 {a['lanzahuevos']['dmg'][2]:.0f} = 1 granada (desde fuera del punto ciego)")
+    print(f" dorado 85: picotazo N3 {math.ceil(85/a['picotazo']['dmg'][2])} golpes, o granada N4"
+          f" ({a['lanzahuevos']['dmg'][3]:.0f}) + un picotazo. Rompible a proposito, no de paso.")
+
+    print("\n=== CONTACTO (sin cambios de base en 3.1; la presion es el rango) ===")
+    for cfg in (A31, LUNA):
+        r = corridas[cfg["nombre"]]
+        for m, at in ((1, 4), (4, 6), (7, 7)):
+            fila = r["por_minuto"][min(m, len(r["por_minuto"]) - 1)]
+            hp, arm = fila["max_hp"], fila["armadura"]
+            print(f" {cfg['nombre']:19s} min {m}: golpe rodeado "
+                  f"{dps_contacto(cfg, m, at, arm)*cfg['iframes']:.0f} cada {cfg['iframes']} s"
+                  f" -> {dps_contacto(cfg, m, at, arm):.0f} DPS bruto; vida {hp:.0f}")
+    return 0
+
 if __name__ == "__main__":
-    sys.exit(main())
+    if "--legacy" in sys.argv:
+        sys.argv.remove("--legacy")
+        sys.exit(main())
+    _ap = argparse.ArgumentParser()
+    _ap.add_argument("--build", default="mixta", choices=list(BUILDS))
+    sys.exit(main31(_ap.parse_args().build))

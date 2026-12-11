@@ -1,6 +1,6 @@
 # Cluck or Die 🐔🌙
 
-**Alpha 3 · 0.3.0** — horde survivor nocturno para iPhone, en Swift + SpriteKit
+**Alpha 3.1 · 0.3.1** — horde survivor nocturno para iPhone, en Swift + SpriteKit
 nativo, sin dependencias.
 
 Eres el último pollo de la granja. La noche dura **10 minutos** y cada minuto
@@ -8,6 +8,23 @@ aprieta más: ratas en avalancha, zorros rápidos, murciélagos en zigzag y
 mapaches tanque. Recoge maíz dorado, sube de nivel, arma tu corral… y a las
 **8:30 llega El Chef**. Derróbalo y amanece; si el reloj pasa de 10:00
 peleando, la pelea sigue hasta que uno caiga. Nadie pierde por un cronómetro.
+
+## Novedades Alpha 3.1 (0.3.1)
+
+- **Debuff de las 10 armas y rangos reales** (`tools/balance-alpha31.md`):
+  nada muere fuera de pantalla. Escopeta casi encima (122-160, con falloff),
+  minigun media con dispersión (225-272), rifle el único largo (405-465)
+  pero lento, lanzahuevos con punto ciego de 165. Pajares 45/85, mini-jefes
+  1.900/4.300/6.400 y El Chef 13.800 (más pelea que los 24.000 de antes,
+  porque el DPS cayó a la mitad).
+- **Comportamientos**: zorro que salta telegrafiado, murciélago que pica en
+  recta, mapache con placa frontal que se flanquea y se rompe, ratas en
+  manada en media luna. Topes de especiales y todo esquivable andando.
+- **Otra mano x2** por corrida (niveles y cofres), **flechas de borde** para
+  jefes y cofres, y **modo Luna de Sangre** entero: spawn x1,28, más aguante
+  y daño, menos cura, maíz x1,20, puntos x2,5 y récord aparte.
+- **Intro nueva** (pollo en el pajar, luna gigante) sin velos de borde duro,
+  selector de modo y récord del modo en píldora.
 
 ## Novedades Alpha 3 (0.3.0)
 
