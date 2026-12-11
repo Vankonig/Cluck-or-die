@@ -3,7 +3,7 @@
 # Alpha 2 compilaba en verde pero se cerraba al instante en el iPhone de
 # William: compilar no basta, hay que ABRIR la app. Este script corre como
 # postBuildScript del build de iphoneos, compila una copia para simulador,
-# la instala, la lanza con consola y comprueba que sigue viva a los 45 s.
+# la instala, la lanza con consola y comprueba que sigue viva a los 90 s.
 # Alpha 3: arranque rapido (0,3 s de splash) y medicion A/B en la MISMA
 # corrida -- fase A legacy (sin atlas, capas/numeros de 2.2, niebla 6,
 # chunks +-2) y fase B alpha3, 2 s de calentamiento + 12 s medidos cada
@@ -11,7 +11,8 @@
 # Mapache Blindado enojado dentro de la ventana en AMBAS fases; antes de
 # medir, cada fase ejercita mini-jefe+adds+muerte+cofre+cartas con slots
 # llenos (lineas SMOKE-APP). 28 s de app + el
-# arranque en frio del simulador caben en 45; la compilacion domina el CI,
+# arranque en frio del simulador NO cupieron en 45 (run 12: la fase B se
+# corto en t=6,1 sin resumen), asi que el timeout es 90; la compilacion domina el CI,
 # asi que medir de verdad sale casi gratis. La app imprime CLUCK_PERF por
 # ventana de 2 s (p50/p95/peor/slow, tiempos por seccion, nodos recursivos,
 # estado), CLUCK_PERF_RESUMEN por fase, CLUCK_ATLAS y CLUCK_SAFE, y este
@@ -90,7 +91,7 @@ if inst.returncode != 0:
     print(inst.stdout[-2000:], inst.stderr[-2000:])
     sys.exit(1)
 
-# 4) Lanzar con consola. Si el proceso sale solo antes de 45 s, es el crash.
+# 4) Lanzar con consola. Si el proceso sale solo antes de 90 s, es el crash.
 bundle = "com.vankonig.cluckordie"
 print("SMOKE: lanzando la app...")
 started = time.time()
@@ -100,7 +101,7 @@ proc = subprocess.Popen(
 crashed = False
 console = ""
 try:
-    console, _ = proc.communicate(timeout=45)
+    console, _ = proc.communicate(timeout=90)
     crashed = True
     print(f"SMOKE: la app SALIO sola a los {time.time()-started:.1f} s (rc {proc.returncode})")
 except subprocess.TimeoutExpired:
@@ -109,7 +110,7 @@ except subprocess.TimeoutExpired:
         console, _ = proc.communicate(timeout=10)
     except Exception:
         console = ""
-    print("SMOKE: la app seguia viva a los 45 s")
+    print("SMOKE: la app seguia viva a los 90 s")
 
 print("----- CONSOLA DE LA APP -----")
 print((console or "(sin salida)")[-5000:])
