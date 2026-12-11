@@ -1,4 +1,25 @@
-smoke test Alpha 2.2: simulador, partida cargada (regresion, no el iPhone)
-SMOKE-APP: partida cargada, enemigos 95, props 96
-CLUCK_PERF t=2.0s frames=100 fps=49.6 frameWorst=50.0ms slow20=19 slow33=15 updateMean=7.15ms updateWorst=41.22ms enemies=89 props=96 projectiles=1 drops=12 fx=41 worldChildren=316
-CLUCK_PERF t=4.0s frames=203 fps=50.3 frameWorst=73.6ms slow20=31 slow33=25 updateMean=6.67ms updateWorst=68.43ms enemies=95 props=96 projectiles=0 drops=20 fx=6 worldChildren=284
+smoke test Alpha 3: simulador, A/B legacy vs alpha3 (regresion relativa, no el iPhone; la CPU no conmutable va en ambas fases, el A/B subestima la mejora)
+simulador: iPhone SE (3rd generation) (com.apple.CoreSimulator.SimRuntime.iOS-26-2)
+CLUCK_ATLAS ok sprites=58 size=4096x1412
+SMOKE-APP: arranque, estado=splash tamano=375x667
+CLUCK_ATLAS ok sprites=58 size=4096x1412
+CLUCK_SAFE size=375x667 insets t=0 b=0 pillTopDesdeBorde=29
+SMOKE-APP: cartas slots llenos=3 [Minigun de Plumas, Tornado de Plumas, Corazón de Gallina]
+SMOKE-APP: mini-jefe adds=4 derrotados=1 cofre=true activo=false
+SMOKE-APP: cofre abierto y elegido, estado=playing, armas=4, pasivas=4
+SMOKE-APP: fase A-legacy, enemigos 85, props 96, chunks 25, maiz 120, nodos 968, estado=playing
+CLUCK_PERF fase=A-legacy t=2.0 frames=96 fps=47.0 frameMed=21.3 p50=16.7 p95=44.3 peor=144.2 slow20=16 slow33=13 upd=8.60 ene=0.13 arm=5.61 pro=2.23 dro=0.57 env=0.03 hud=0.03 act=0.06 fin=0.00 enemigos=85 props=90 chunks=25 proy=7 maiz=64 drops=69 fx=15 etiq=25 nodos=974 calidad=0 estado=playing
+CLUCK_PERF fase=A-legacy t=4.1 frames=62 fps=30.1 frameMed=33.2 p50=16.7 p95=88.6 peor=227.9 slow20=21 slow33=17 upd=14.89 ene=0.14 arm=7.30 pro=4.90 dro=2.46 env=0.04 hud=0.04 act=0.09 fin=0.00 enemigos=85 props=77 chunks=22 proy=6 maiz=68 drops=77 fx=19 etiq=8 nodos=927 calidad=0 estado=playing
+CLUCK_PERF fase=A-legacy t=6.1 frames=57 fps=27.7 frameMed=36.0 p50=16.7 p95=66.4 peor=434.1 slow20=26 slow33=20 upd=15.51 ene=0.13 arm=8.78 pro=3.72 dro=2.80 env=0.02 hud=0.04 act=0.10 fin=0.00 enemigos=85 props=91 chunks=25 proy=5 maiz=77 drops=88 fx=23 etiq=11 nodos=984 calidad=0 estado=playing
+CLUCK_PERF fase=A-legacy t=8.1 frames=78 fps=38.9 frameMed=25.7 p50=16.7 p95=57.7 peor=66.5 slow20=31 slow33=22 upd=14.44 ene=0.13 arm=7.92 pro=4.22 dro=2.10 env=0.02 hud=0.03 act=0.08 fin=0.00 enemigos=85 props=98 chunks=25 proy=3 maiz=83 drops=94 fx=9 etiq=18 nodos=999 calidad=0 estado=playing
+CLUCK_PERF fase=A-legacy t=10.1 frames=72 fps=35.9 frameMed=27.9 p50=16.7 p95=61.9 peor=97.5 slow20=29 slow33=22 upd=16.20 ene=0.12 arm=7.93 pro=5.40 dro=2.68 env=0.03 hud=0.03 act=0.07 fin=0.00 enemigos=85 props=94 chunks=25 proy=7 maiz=87 drops=99 fx=36 etiq=15 nodos=1026 calidad=0 estado=playing
+CLUCK_PERF fase=A-legacy t=12.0 frames=78 fps=42.0 frameMed=23.8 p50=16.7 p95=62.4 peor=86.5 slow20=21 slow33=16 upd=12.82 ene=0.14 arm=7.76 pro=2.40 dro=2.45 env=0.03 hud=0.03 act=0.08 fin=0.00 enemigos=85 props=101 chunks=25 proy=4 maiz=83 drops=95 fx=33 etiq=25 nodos=1037 calidad=0 estado=playing
+CLUCK_PERF_RESUMEN fase=A-legacy t=12.0 frames=443 fps=36.8 frameMed=27.1 p50=16.7 p95=61.9 peor=434.1 slow20=144 slow33=110 upd=13.38 ene=0.13 arm=7.42 pro=3.69 dro=2.06 env=0.03 hud=0.03 act=0.08 fin=0.00 enemigos=85 props=101 chunks=25 proy=4 maiz=83 drops=95 fx=33 etiq=25 nodos=1037 calidad=0 estado=playing
+SMOKE-APP: cartas slots llenos=3 [Minigun de Plumas, Corazón de Gallina, Imán de Maíz]
+SMOKE-APP: mini-jefe adds=4 derrotados=1 cofre=true activo=false
+SMOKE-APP: cofre abierto y elegido, estado=playing, armas=4, pasivas=4
+SMOKE-APP: fase B-alpha3, enemigos 85, props 64, chunks 16, maiz 120, nodos 865, estado=playing
+CLUCK_PERF fase=B-alpha3 t=2.0 frames=64 fps=32.0 frameMed=31.2 p50=16.7 p95=63.0 peor=352.6 slow20=23 slow33=17 upd=15.68 ene=0.11 arm=7.86 pro=2.77 dro=4.88 env=0.02 hud=0.04 act=0.06 fin=0.00 enemigos=84 props=48 chunks=12 proy=3 maiz=62 drops=63 fx=5 etiq=12 nodos=802 calidad=0 estado=playing
+CLUCK_PERF fase=B-alpha3 t=4.0 frames=72 fps=34.6 frameMed=28.9 p50=16.7 p95=53.4 peor=295.5 slow20=27 slow33=21 upd=13.55 ene=0.11 arm=7.42 pro=3.31 dro=2.66 env=0.02 hud=0.02 act=0.06 fin=0.00 enemigos=85 props=55 chunks=16 proy=4 maiz=57 drops=60 fx=30 etiq=12 nodos=854 calidad=0 estado=playing
+CLUCK_PERF fase=B-alpha3 t=6.1 frames=64 fps=31.9 frameMed=31.3 p50=16.7 p95=52.9 peor=386.7 slow20=11 slow33=8 upd=7.81 ene=0.12 arm=4.73 pro=1.67 dro=1.24 env=0.02 hud=0.02 act=0.05 fin=0.00 enemigos=85 props=41 chunks=12 proy=8 maiz=59 drops=62 fx=2 etiq=5 nodos=774 calidad=0 estado=playing
+SMOKE AVISO: SIN RESUMEN B (falta 'CLUCK_PERF_RESUMEN fase=B')
