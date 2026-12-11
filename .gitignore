@@ -1,0 +1,17 @@
+# Generado por XcodeGen / xcodebuild
+CluckOrDie.xcodeproj/
+CluckOrDie/Info.plist
+build/
+DerivedData/
+Payload/
+*.ipa
+build.log
+
+# macOS / Xcode
+.DS_Store
+xcuserdata/
+*.xcuserstate
+
+# OJO: ci-output/ NO se ignora a propósito.
+# El workflow commitea ahí el estado del build, el log de errores
+# y el IPA partido en trozos base64.
