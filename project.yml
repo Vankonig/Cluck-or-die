@@ -16,6 +16,8 @@ targets:
       path: CluckOrDie/Info.plist
       properties:
         CFBundleDisplayName: Cluck or Die
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
