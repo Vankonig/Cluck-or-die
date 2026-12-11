@@ -25,10 +25,69 @@ final class SoundEngine {
     }
 
     private var sounds: [String: Data] = [:]
-    private var players: [AVAudioPlayer] = []
-    private var pool: [String: [AVAudioPlayer]] = [:]
-    private var lastPlayed: [String: Double] = [:]
+    private var lastPlayed: [String: Double] = [:]   // solo hilo principal
     var muted: Bool = false
+
+    // RONDA 2 de rendimiento (Alpha 3): la medición de CI delataba al audio.
+    // Con 85 enemigos, "enemigos" costaba 0,12 ms/frame pero armas 6,27,
+    // proyectiles 2,70 y drops 2,50 — y el único trabajo que esas tres
+    // secciones tienen y enemigos no es AVAudioPlayer. La cuenta cuadra a
+    // ~7-11 ms por sonido que pasaba el intervalo en el simulador de CI:
+    // play() en el hilo principal, y encima, en cuanto la lista de voces
+    // llegaba a 10, CADA sonido la filtraba preguntando isPlaying a los 10
+    // reproductores (10 consultas a CoreAudio por picotazo, bala o maíz).
+    // En un iPhone play() es mucho más barato, pero sigue siendo trabajo
+    // síncrono de CoreAudio en mitad del frame, decenas de veces por segundo
+    // con minigun + maíz + críticos: exactamente la clase de tirón que
+    // William nota. Ahora:
+    //  · Todo AVAudioPlayer vive en UNA cola serial propia; el hilo
+    //    principal solo pasa la puerta de intervalos y encola (microsegundos).
+    //  · Cero isPlaying: cada voz recuerda hasta cuándo suena (duración del
+    //    WAV / tono), así que el tope de voces y el reciclado son comparaciones
+    //    de Double, no IPC.
+    //  · Si la cola se atrasa (simulador lento), un sonido frecuente que
+    //    llega >0,15 s tarde se descarta en vez de sonar descolgado; los
+    //    importantes (minInterval 0: victoria, cofre, nivel) nunca se tiran.
+    //  · Pool con tope de verdad: antes, con 6 reproductores ocupados, cada
+    //    llamada creaba y decodificaba un AVAudioPlayer nuevo que ni entraba
+    //    al pool. Ahora se roba la voz que antes termina.
+    //  · enableRate se enciende al CREAR, antes de prepareToPlay (como pide
+    //    Apple); antes se tocaba en cada play con pitch, sobre un reproductor
+    //    ya preparado.
+    private let queue = DispatchQueue(label: "cluck.sound", qos: .userInitiated)
+
+    private final class Voice {
+        let player: AVAudioPlayer
+        var until: Double = 0      // systemUptime en que deja de sonar
+        init(_ player: AVAudioPlayer) { self.player = player }
+    }
+    private var pool: [String: [Voice]] = [:]        // solo la cola
+    private var allVoices: [Voice] = []               // solo la cola
+
+    // Contadores para CLUCK_PERF: cuánto bloquea CoreAudio de verdad, medido
+    // dentro de la cola. Si el próximo CI enseña sndMs alto y arm/pro/dro
+    // desplomados, la causa raíz queda demostrada, no opinada.
+    private let statsLock = NSLock()
+    private var statPlays = 0
+    private var statSeconds = 0.0
+    private var statMax = 0.0
+    private var statCreated = 0
+    private var statDropped = 0
+
+    func resetStats() {
+        statsLock.lock()
+        statPlays = 0; statSeconds = 0; statMax = 0
+        statCreated = 0; statDropped = 0
+        statsLock.unlock()
+    }
+
+    /// (sonidos, ms medios por sonido en la cola, peor en ms, creados, tirados)
+    func stats() -> (plays: Int, meanMs: Double, maxMs: Double, created: Int, dropped: Int) {
+        statsLock.lock()
+        defer { statsLock.unlock() }
+        let mean = statPlays > 0 ? statSeconds / Double(statPlays) * 1000 : 0
+        return (statPlays, mean, statMax * 1000, statCreated, statDropped)
+    }
 
     init() {
         // Ambient: respeta el interruptor de silencio y no corta la música
@@ -42,50 +101,87 @@ final class SoundEngine {
 
     /// Reproduce un sonido por nombre. `minInterval` evita ametralladoras de
     /// sonidos repetidos (maíz, picotazos) cuando hay 100 enemigos.
+    /// Se llama desde el hilo principal y vuelve enseguida: la puerta de
+    /// intervalos se decide aquí (para que el ritmo sea el del juego, no el
+    /// de la cola) y CoreAudio trabaja en su cola serial.
     func play(_ name: String, minInterval: Double = 0.06, volume: Float = 1.0, varyPitch: Bool = false) {
         if muted { return }
         guard let data = sounds[name] else { return }
         let now = ProcessInfo.processInfo.systemUptime
         if let last = lastPlayed[name], now - last < minInterval { return }
         lastPlayed[name] = now
+        let droppable = minInterval > 0
+        queue.async { [weak self] in
+            self?.playOnQueue(name: name, data: data, enqueuedAt: now,
+                              droppable: droppable, volume: volume,
+                              varyPitch: varyPitch)
+        }
+    }
 
-        // 10 voces (Alpha 3) y la lista solo se limpia cuando puede estar
-        // llena: en 2.2 cada llamada que pasaba el intervalo filtraba el
-        // array entero en el hilo principal.
-        if players.count >= 10 { players = players.filter { $0.isPlaying } }
-        if players.count >= 10 { return }
-        // Alpha 2.2: los reproductores se reciclan por sonido. Antes cada
-        // disparo creaba un AVAudioPlayer y re-decodificaba su WAV — con
-        // minigun, maíz y picotazos eso eran decenas de decodificaciones
-        // por segundo en el hilo principal, tirones incluidos.
-        let player: AVAudioPlayer
-        if let reused = pool[name]?.first(where: { !$0.isPlaying }) {
-            player = reused
-            player.currentTime = 0
+    /// Solo en la cola de sonido. Sin isPlaying y sin crear reproductores
+    /// salvo que el pool de ese sonido aún no tenga sus 4 voces.
+    private func playOnQueue(name: String, data: Data, enqueuedAt: Double,
+                             droppable: Bool, volume: Float, varyPitch: Bool) {
+        let start = ProcessInfo.processInfo.systemUptime
+        if droppable && start - enqueuedAt > 0.15 {
+            statsLock.lock(); statDropped += 1; statsLock.unlock()
+            return   // llegó tarde: un picotazo de hace 0,2 s solo despista
+        }
+        // 10 voces sonando como mucho, contadas por reloj propio.
+        var active = 0
+        for voice in allVoices where voice.until > start { active += 1 }
+        if active >= 10 { return }
+
+        let voices = pool[name] ?? []
+        let voice: Voice
+        if let idle = voices.first(where: { $0.until <= start }) {
+            voice = idle
+        } else if voices.count < 4, let fresh = makeVoice(data) {
+            voice = fresh
+            pool[name, default: []].append(fresh)
+            allVoices.append(fresh)
+        } else if let oldest = voices.min(by: { $0.until < $1.until }) {
+            voice = oldest   // robar la que antes termina, no decodificar otro WAV
         } else {
-            guard let fresh = try? AVAudioPlayer(data: data) else { return }
-            fresh.prepareToPlay()   // solo al crear, no en cada reciclado
-            player = fresh
-            if (pool[name]?.count ?? 0) < 6 { pool[name, default: []].append(fresh) }
+            return
         }
+
+        let player = voice.player
+        player.currentTime = 0
         player.volume = volume
-        if varyPitch {
-            player.enableRate = true
-            player.rate = Float.random(in: 0.92...1.10)
-        } else if player.enableRate {
-            player.rate = 1.0   // un reproductor reciclado no hereda el tono
-        }
+        let rate: Float = varyPitch ? Float.random(in: 0.92...1.10) : 1.0
+        player.rate = rate
         player.play()
-        if !players.contains(where: { $0 === player }) { players.append(player) }
+        voice.until = start + player.duration / Double(max(0.5, rate)) + 0.02
+
+        let spent = ProcessInfo.processInfo.systemUptime - start
+        statsLock.lock()
+        statPlays += 1
+        statSeconds += spent
+        statMax = max(statMax, spent)
+        statsLock.unlock()
+    }
+
+    private func makeVoice(_ data: Data) -> Voice? {
+        guard let player = try? AVAudioPlayer(data: data) else { return nil }
+        player.enableRate = true    // antes de preparar, como pide Apple
+        player.prepareToPlay()
+        statsLock.lock(); statCreated += 1; statsLock.unlock()
+        return Voice(player)
     }
 
     /// Un reproductor decodificado por sonido, en el splash: que la primera
-    /// explosión no pague su WAV en mitad de la horda (Alpha 3).
+    /// explosión no pague su WAV en mitad de la horda (Alpha 3). En la cola,
+    /// para que el pool tenga un solo dueño.
     func prewarm() {
-        for (name, data) in sounds where pool[name] == nil {
-            if let player = try? AVAudioPlayer(data: data) {
-                player.prepareToPlay()
-                pool[name] = [player]
+        let catalog = sounds
+        queue.async { [weak self] in
+            guard let self = self else { return }
+            for (name, data) in catalog where self.pool[name] == nil {
+                if let voice = self.makeVoice(data) {
+                    self.pool[name] = [voice]
+                    self.allVoices.append(voice)
+                }
             }
         }
     }

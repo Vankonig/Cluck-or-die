@@ -3898,8 +3898,13 @@ final class GameScene: SKScene {
             sound.play("crit", minInterval: 0.15, volume: 0.8)
         }
         enemy.hp -= dealt
-        enemy.sprite.color = SKColor.white
-        enemy.sprite.colorBlendFactor = 0.85
+        // El blanco solo se escribe al ENCENDER el destello: el tornado pega
+        // al mismo bicho varias veces por segundo y reescribir color/blend
+        // de un sprite ya blanco es trabajo de SpriteKit para nada.
+        if enemy.flashTimer <= 0 {
+            enemy.sprite.color = SKColor.white
+            enemy.sprite.colorBlendFactor = 0.85
+        }
         enemy.flashTimer = 0.08
 
         enemy.knockback = vAdd(enemy.knockback, vScale(knockback, knockbackMass(enemy)))
@@ -3912,7 +3917,10 @@ final class GameScene: SKScene {
         // 12 números/s sobre El Chef y la minigun uno por bala.
         let wantsNumber = legacyPerfMode || numbers == .normal
             || (numbers == .critOnly && isCrit)
-        if wantsNumber {
+        // Presupuesto ANTES de interpolar el texto: en la horda casi todos
+        // los golpes normales se quedan sin número, y fabricar el string
+        // para tirarlo era allocation por golpe.
+        if wantsNumber && damageNumberAllowed(big: isCrit, priority: important) {
             spawnDamageNumber(
                 at: CGPoint(x: enemy.position.x + randF(-12, 12),
                             y: enemy.position.y + enemy.radius + 16),
@@ -3926,6 +3934,21 @@ final class GameScene: SKScene {
         }
     }
 
+    /// ¿Cabe un número más? Sin efectos: el token se gasta solo si nace.
+    private func damageNumberAllowed(big: Bool, priority: Bool) -> Bool {
+        if legacyPerfMode {
+            if damageNumbersAlive > 24 && !big { return false }
+            return damageNumbersAlive <= 38
+        }
+        if damageNumbersAlive >= Perf.damageNumbersTotal { return false }
+        if !big && !priority {
+            if qualityLevel >= 1 { return false }
+            if normalDamageNumbersAlive >= Perf.damageNumbersNormal { return false }
+            if damageNumberTokens < 1 { return false }
+        }
+        return true
+    }
+
     private func spawnDamageNumber(at position: CGPoint, text: String,
                                    color: SKColor, big: Bool,
                                    priority: Bool = false) {
@@ -3937,19 +3960,9 @@ final class GameScene: SKScene {
         // jefes/élites y textos de pickup (big/priority) saltan el bucket,
         // no el tope duro. Calidad 1+: solo esos.
         if !nearScreen(position, margin: 40) { return }
+        if !damageNumberAllowed(big: big, priority: priority) { return }
         let normal = !big && !priority
-        if legacyPerfMode {
-            if damageNumbersAlive > 24 && !big { return }
-            if damageNumbersAlive > 38 { return }
-        } else {
-            if damageNumbersAlive >= Perf.damageNumbersTotal { return }
-            if normal {
-                if qualityLevel >= 1 { return }
-                if normalDamageNumbersAlive >= Perf.damageNumbersNormal { return }
-                if damageNumberTokens < 1 { return }
-                damageNumberTokens -= 1
-            }
-        }
+        if normal && !legacyPerfMode { damageNumberTokens -= 1 }
         damageNumbersAlive += 1
         if normal { normalDamageNumbersAlive += 1 }
         let label: SKLabelNode
@@ -4186,12 +4199,17 @@ final class GameScene: SKScene {
         ]))
         if vDist(center, playerNode.position) < 240 { shake(3.5) }
 
-        for enemy in enemies where !enemy.dead {
+        // Rejilla, no la horda entera por explosión (una cadena de huevos
+        // son ~10 explosiones/s). +80 cubre el radio mayor (Chef, 42) y la
+        // deriva de la separación desde que se construyó la rejilla; el
+        // alcance exacto se comprueba igual que antes, bicho a bicho.
+        forEachEnemy(near: center, radius: egg.explosionRadius + 80) { enemy in
             let reach = egg.explosionRadius + enemy.radius
             if vDistSq(enemy.position, center) <= reach * reach {
                 let away = vNorm(vSub(enemy.position, center))
                 applyDamage(enemy, egg.damage, knockback: vScale(away, 170))
             }
+            return true
         }
 
         damageHayInRadius(center: center, radius: egg.explosionRadius, amount: egg.damage)
@@ -4427,7 +4445,10 @@ final class GameScene: SKScene {
                 unit.tickTimer = 0.25
                 let tick = tableValue(Balance.tornadoDPS, level) * 0.25
                 damageHayInRadius(center: unit.node.position, radius: radius, amount: tick)
-                for enemy in enemies where !enemy.dead {
+                // Rejilla: 3 tornados x 4 ticks/s escaneaban la horda entera
+                // 12 veces/s para pegar a los de al lado. +80 como en los
+                // huevos; el alcance exacto no cambia ni un punto.
+                forEachEnemy(near: unit.node.position, radius: radius + 80) { enemy in
                     let reach = radius + enemy.radius
                     if vDistSq(enemy.position, unit.node.position) <= reach * reach {
                         // Succión suave hacia el ojo del tornado.
@@ -4435,6 +4456,7 @@ final class GameScene: SKScene {
                         applyDamage(enemy, tick, knockback: vScale(inward, 55),
                                     numbers: .never)
                     }
+                    return true
                 }
             }
         }
@@ -4632,17 +4654,21 @@ final class GameScene: SKScene {
                 }
             }
         }
+        var anyDead = false
         for projectile in projectiles where projectile.dead {
             projectile.node.removeFromParent()
+            anyDead = true
         }
-        projectiles.removeAll { $0.dead }
+        if anyDead { projectiles.removeAll { $0.dead } }
     }
 
     // MARK: Muertes, maíz y corazones
 
     private func cleanupDead() {
         var chefFell = false
+        var anyDead = false
         for enemy in enemies where enemy.dead {
+            anyDead = true
             enemy.node.removeFromParent()
             enemy.stompRing?.removeFromParent()   // murió avisando el pisotón
             enemy.stompRing = nil
@@ -4689,7 +4715,7 @@ final class GameScene: SKScene {
                 dropHeart(at: vAdd(enemy.position, CGPoint(x: randF(-26, 26), y: randF(-10, 26))))
             }
         }
-        enemies.removeAll { $0.dead }
+        if anyDead { enemies.removeAll { $0.dead } }
         if chefFell {
             boss = nil
             // Si el reloj pasó de 10:00 peleando, igual cuenta: nadie pierde
@@ -4759,13 +4785,14 @@ final class GameScene: SKScene {
     private func updateDrops(dt: Double) {
         let player = playerNode.position
         let magnet = magnetRadius   // propiedad calculada: una vez, no por drop
+        var anyDead = false
         for drop in drops where !drop.dead {
             drop.age += dt
             let distSq = vDistSq(drop.node.position, player)
             // Quieto y a más de 900 pt: su update solo importa si vuelves
             // (el imán total lo magnetiza y entonces sí va cada frame).
             if distSq > 900 * 900 && !drop.magnetized
-                && vLength(drop.velocity) <= 2 && frameCount % 10 != 0 {
+                && vDistSq(drop.velocity, CGPoint.zero) <= 4 && frameCount % 10 != 0 {
                 continue
             }
 
@@ -4779,7 +4806,7 @@ final class GameScene: SKScene {
                 let turn = CGFloat(min(1.0, dt * 8.0))
                 drop.velocity = vAdd(drop.velocity, vScale(vSub(desired, drop.velocity), turn))
                 drop.node.position = vAdd(drop.node.position, vScale(drop.velocity, CGFloat(dt)))
-            } else if vLength(drop.velocity) > 2 {
+            } else if vDistSq(drop.velocity, CGPoint.zero) > 4 {
                 drop.node.position = vAdd(drop.node.position, vScale(drop.velocity, CGFloat(dt)))
                 drop.velocity = vScale(drop.velocity, CGFloat(max(0.0, 1.0 - dt * 5.0)))
             }
@@ -4793,6 +4820,7 @@ final class GameScene: SKScene {
                 let life = Balance.pickupLife
                 if drop.age > life {
                     drop.dead = true
+                    anyDead = true
                     drop.node.removeFromParent()
                     continue
                 }
@@ -4803,6 +4831,7 @@ final class GameScene: SKScene {
             let collectRadius: CGFloat = drop.kind == .corn ? 36 : 44
             if vDistSq(drop.node.position, player) < collectRadius * collectRadius {
                 drop.dead = true
+                anyDead = true
                 if drop.kind == .corn {
                     cornCount = max(0, cornCount - 1)
                     if cornMother === drop { cornMother = nil }
@@ -4811,7 +4840,7 @@ final class GameScene: SKScene {
                 collectDrop(drop)
             }
         }
-        drops.removeAll { $0.dead }
+        if anyDead { drops.removeAll { $0.dead } }
     }
 
     private func gainXP(_ amount: Int) {
@@ -6048,12 +6077,13 @@ extension GameScene {
         spawnSmoke(at: center, big: true)
         if vDist(center, playerNode.position) < 320 { shake(5.5) }
         throttledHaptic(mediumHaptic)
-        for enemy in enemies where !enemy.dead {
+        forEachEnemy(near: center, radius: grenade.explosionRadius + 80) { enemy in
             let reach = grenade.explosionRadius + enemy.radius
             if vDistSq(enemy.position, center) <= reach * reach {
                 let away = vNorm(vSub(enemy.position, center))
                 applyDamage(enemy, grenade.damage, knockback: vScale(away, 300))
             }
+            return true
         }
         damageHayInRadius(center: center, radius: grenade.explosionRadius,
                           amount: grenade.damage)
@@ -6424,6 +6454,7 @@ extension GameScene {
         perfWindowTime = 0
         perfUpdateEnd = 0
         perfActionsEnd = 0
+        sound.resetStats()   // snd* de CLUCK_PERF: acumulado de ESTA fase
 
         startGame()
         // Peor caso Alpha 3 de verdad, IGUAL en las dos fases (si no, el A/B
@@ -6604,8 +6635,13 @@ extension GameScene {
         func section(_ name: String) -> Double {
             (sections[name] ?? 0) / Double(frames) * 1000
         }
+        // snd*: CoreAudio medido DENTRO de su cola (ronda 2), acumulado de
+        // la fase. Si sndMs/sndMax son grandes y arm/pro/dro ya no, el audio
+        // era la causa y ya no está en el frame; si sndMs es pequeño, la
+        // sospecha era falsa y toca mirar otra cosa. Sin esto, opinar.
+        let snd = sound.stats()
         return String(
-            format: "%@ fase=%@ t=%.1f frames=%ld fps=%.1f frameMed=%.1f p50=%.1f p95=%.1f peor=%.1f slow20=%ld slow33=%ld upd=%.2f ene=%.2f arm=%.2f pro=%.2f dro=%.2f env=%.2f hud=%.2f act=%.2f fin=%.2f enemigos=%ld props=%ld chunks=%ld proy=%ld maiz=%ld drops=%ld fx=%ld etiq=%ld nodos=%ld calidad=%ld estado=%@",
+            format: "%@ fase=%@ t=%.1f frames=%ld fps=%.1f frameMed=%.1f p50=%.1f p95=%.1f peor=%.1f slow20=%ld slow33=%ld upd=%.2f ene=%.2f arm=%.2f pro=%.2f dro=%.2f env=%.2f hud=%.2f act=%.2f fin=%.2f enemigos=%ld props=%ld chunks=%ld proy=%ld maiz=%ld drops=%ld fx=%ld etiq=%ld nodos=%ld calidad=%ld sndN=%ld sndMs=%.2f sndMax=%.1f sndNew=%ld sndDrop=%ld estado=%@",
             prefix, smokePhase == 0 ? "A-legacy" : "B-alpha3", max(0, smokePhaseTime - 2.0), times.count,
             Double(times.count) / total, total / Double(frames) * 1000,
             percentile(0.50), percentile(0.95), (sorted.last ?? 0) * 1000,
@@ -6615,6 +6651,7 @@ extension GameScene {
             section("env"), section("hud"), section("act"), section("fin"),
             enemies.count, props.count, loadedChunks.count, projectiles.count,
             cornCount, drops.count, fxAlive, damageNumbersAlive,
-            recursiveNodeCount(self), qualityLevel, stateName)
+            recursiveNodeCount(self), qualityLevel,
+            snd.plays, snd.meanMs, snd.maxMs, snd.created, snd.dropped, stateName)
     }
 }
