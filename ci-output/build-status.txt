@@ -1,11 +1,11 @@
 result: success
-run_number: 10
-run_id: 48816391682
-commit: 51972f5eefc635dcdf0c869f869ee3b7408dea6a
+run_number: 11
+run_id: 48822464615
+commit: 4c23905b440a083fa24552dbbb261c330bf37c62
 branch: main
 ipa_file: CluckOrDie-unsigned.ipa
-ipa_bytes: 7678151
-ipa_sha256: 4f1259eafa284b0b456c64d4193063bdb64634ed0024975ac563a7d2859bf6e2
-chunks: 57
+ipa_bytes: 4612920
+ipa_sha256: 4becc34d1cb3e676d9d349bfd60a0e4cd8ae47ac3cc3103c8a82eccbd3e0f1e8
+chunks: 35
 chunk_pattern: ci-output/ipa-chunk-*.b64
 rebuild: cat ci-output/ipa-chunk-*.b64 | base64 -d > CluckOrDie.ipa

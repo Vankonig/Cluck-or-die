@@ -1,0 +1,4 @@
+smoke test Alpha 2.2: simulador, partida cargada (regresion, no el iPhone)
+SMOKE-APP: partida cargada, enemigos 95, props 96
+CLUCK_PERF t=2.0s frames=100 fps=49.6 frameWorst=50.0ms slow20=19 slow33=15 updateMean=7.15ms updateWorst=41.22ms enemies=89 props=96 projectiles=1 drops=12 fx=41 worldChildren=316
+CLUCK_PERF t=4.0s frames=203 fps=50.3 frameWorst=73.6ms slow20=31 slow33=25 updateMean=6.67ms updateWorst=68.43ms enemies=95 props=96 projectiles=0 drops=20 fx=6 worldChildren=284
