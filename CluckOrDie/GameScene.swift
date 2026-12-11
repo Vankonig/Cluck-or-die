@@ -757,7 +757,7 @@ final class GameScene: SKScene {
         var adjusted = size
         if font == Fonts.heavy && Fonts.isPixel {
             adjusted = size * 0.68
-            let longest = text.split(separator: "\n").map { $0.count }.max() ?? 0
+            let longest = text.components(separatedBy: "\n").map { $0.count }.max() ?? 0
             if longest > 4 && self.size.width > 10 {
                 adjusted = min(adjusted, (self.size.width - 18) / CGFloat(longest))
             }
