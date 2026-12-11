@@ -40,6 +40,10 @@ targets:
         SWIFT_VERSION: "5.0"
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
+    postBuildScripts:
+      - name: Smoke test de arranque en simulador
+        script: bash "$SRCROOT/tools/smoke-test.sh"
+        basedOnDependencyAnalysis: false
 
 schemes:
   CluckOrDie:
