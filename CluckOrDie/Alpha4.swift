@@ -6,13 +6,16 @@ import UIKit
 // en horda/balance/rendimiento; esto se conecta por hooks explícitos.
 
 enum CharacterID: String, CaseIterable {
-    case pollo, vaca, caballo, caona
+    case pollo, vaca, caballo, caona, cerdo, cabra, perro
     var name: String {
         switch self {
         case .pollo: return "POLLO"
         case .vaca: return "VACA"
         case .caballo: return "CABALLO"
         case .caona: return "CAONA"
+        case .cerdo: return "CERDO"
+        case .cabra: return "CABRA"
+        case .perro: return "PERRO PASTOR"
         }
     }
     var title: String {
@@ -21,6 +24,9 @@ enum CharacterID: String, CaseIterable {
         case .vaca: return "Tanque de la granja"
         case .caballo: return "Relámpago del llano"
         case .caona: return "Guardiana de la Ceiba"
+        case .cerdo: return "Artillería del lodo"
+        case .cabra: return "Reina de las cercas"
+        case .perro: return "Guardián del rebaño"
         }
     }
     var prefix: String {
@@ -29,6 +35,9 @@ enum CharacterID: String, CaseIterable {
         case .vaca: return "cow"
         case .caballo: return "horse"
         case .caona: return "caona"
+        case .cerdo: return "pig"
+        case .cabra: return "goat"
+        case .perro: return "dog"
         }
     }
     var portrait: String {
@@ -37,6 +46,9 @@ enum CharacterID: String, CaseIterable {
         case .vaca: return "portrait_cow"
         case .caballo: return "portrait_horse"
         case .caona: return "portrait_caona"
+        case .cerdo: return "portrait_pig"
+        case .cabra: return "portrait_goat"
+        case .perro: return "portrait_dog"
         }
     }
     var baseHP: Double {
@@ -45,6 +57,9 @@ enum CharacterID: String, CaseIterable {
         case .vaca: return 155
         case .caballo: return 92
         case .caona: return 112
+        case .cerdo: return 128
+        case .cabra: return 98
+        case .perro: return 106
         }
     }
     var baseSpeed: CGFloat {
@@ -53,15 +68,21 @@ enum CharacterID: String, CaseIterable {
         case .vaca: return 196
         case .caballo: return 264
         case .caona: return 238
+        case .cerdo: return 208
+        case .cabra: return 252
+        case .perro: return 244
         }
     }
-    var armor: Double { self == .vaca ? 3.0 : (self == .caona ? 1.0 : 0) }
+    var armor: Double { self == .vaca ? 3.0 : (self == .cerdo ? 2.0 : (self == .caona ? 1.0 : 0)) }
     var displaySize: CGFloat {
         switch self {
         case .pollo: return 64
         case .vaca: return 72
         case .caballo: return 70
         case .caona: return 68
+        case .cerdo: return 66
+        case .cabra: return 64
+        case .perro: return 65
         }
     }
     var startingWeapon: WeaponID {
@@ -70,6 +91,9 @@ enum CharacterID: String, CaseIterable {
         case .vaca: return .campana
         case .caballo: return .lazo
         case .caona: return .macana
+        case .cerdo: return .manzana
+        case .cabra: return .cuerno
+        case .perro: return .silbato
         }
     }
     var innate: String {
@@ -78,6 +102,9 @@ enum CharacterID: String, CaseIterable {
         case .vaca: return "Cuero duro · -3 daño"
         case .caballo: return "Patas de viento"
         case .caona: return "Kukú recoge y ataca"
+        case .cerdo: return "Suerte y lodo"
+        case .cabra: return "Salta cercas"
+        case .perro: return "Marca presas"
         }
     }
     var specialName: String {
@@ -86,14 +113,20 @@ enum CharacterID: String, CaseIterable {
         case .vaca: return "EMBESTIDA SÍSMICA"
         case .caballo: return "ESTAMPIDA"
         case .caona: return "RAÍCES DE LA CEIBA"
+        case .cerdo: return "LLUVIA DE MANZANAS"
+        case .cabra: return "CABEZAZO SÍSMICO"
+        case .perro: return "ESTAMPIDA DE OVEJAS"
         }
     }
     var unlockText: String {
         switch self {
         case .pollo: return "Disponible"
-        case .vaca: return "Derrota un mini-jefe"
+        case .vaca: return "Disponible"
         case .caballo: return "Sobrevive 6:00"
         case .caona: return "Gana Luna de Sangre"
+        case .cerdo: return "Derrota a El Chef"
+        case .cabra: return "Sobrevive 4:00"
+        case .perro: return "Derrota 300 enemigos"
         }
     }
     var allowedWeapons: Set<WeaponID> {
@@ -107,6 +140,12 @@ enum CharacterID: String, CaseIterable {
             return [.lazo, .herradura, .plumas, .tornado, .rifle, .minigun]
         case .caona:
             return [.macana, .raices, .plumas, .tornado]
+        case .cerdo:
+            return [.manzana, .huevos, .cacareo, .tornado, .lanzahuevos, .escopeta]
+        case .cabra:
+            return [.cuerno, .plumas, .cacareo, .pollitos, .rifle, .escopeta]
+        case .perro:
+            return [.silbato, .pollitos, .plumas, .cacareo, .rifle, .minigun]
         }
     }
 }
@@ -148,7 +187,7 @@ extension GameScene {
 
     // MARK: Desbloqueos y migración
     func a4IsUnlocked(_ character: CharacterID) -> Bool {
-        if character == .pollo || a4SmokeUnlockOverride { return true }
+        if character == .pollo || character == .vaca || a4SmokeUnlockOverride { return true }
         let defaults = UserDefaults.standard
         if defaults.bool(forKey: "cluck.unlock.\(character.rawValue)") { return true }
         // Migración Alpha 3.1: el progreso viejo cuenta, nunca se bloquea todo.
@@ -161,6 +200,12 @@ extension GameScene {
             return normal.time >= 360 || blood.time >= 360
         case .caona:
             return blood.victories > 0
+        case .cerdo:
+            return normal.victories > 0 || blood.victories > 0
+        case .cabra:
+            return normal.time >= 240 || blood.time >= 240
+        case .perro:
+            return normal.kills >= 300 || blood.kills >= 300
         case .pollo:
             return true
         }
@@ -283,12 +328,12 @@ extension GameScene {
         }
 
         let gridTop = top - (a4Coop ? 178 : 132)
-        let cardW = min(172, (w - 36) / 2)
-        let cardH = min(238, max(168, (h - (a4Coop ? 390 : 330)) / 2))
+        let cardW = min(118, (w - 36) / 3)
+        let cardH = min(190, max(142, (h - (a4Coop ? 390 : 330)) / 3))
         let selected = a4SelectPlayer == 1 ? a4P1Character : a4P2Character
         for (index, character) in CharacterID.allCases.enumerated() {
-            let col = index % 2, row = index / 2
-            let x = (col == 0 ? -1 : 1) * (cardW / 2 + 5)
+            let col = index % 3, row = index / 3
+            let x = CGFloat(col - 1) * (cardW + 8)
             let y = gridTop - cardH / 2 - CGFloat(row) * (cardH + 10)
             let unlocked = a4IsUnlocked(character)
             let isSelected = selected == character
@@ -318,12 +363,12 @@ extension GameScene {
                 overlayNode.addChild(kuku)
             }
             let name = makeLabel(unlocked ? character.name : "???",
-                                 size: 20, color: unlocked ? Palette.cream : Palette.dimText)
+                                 size: 15, color: unlocked ? Palette.cream : Palette.dimText)
             place(name, at: CGPoint(x: x, y: y - cardH * 0.035)); name.zPosition = 3
             overlayNode.addChild(name)
             let detailText: String
             if unlocked {
-                detailText = "\(character.title)\nVida \(Int(character.baseHP)) · Vel \(Int(character.baseSpeed))\n\(a4WeaponName(character.startingWeapon))\n\(character.specialName)"
+                detailText = "Vida \(Int(character.baseHP)) · Vel \(Int(character.baseSpeed))\n\(a4WeaponName(character.startingWeapon))"
             } else {
                 detailText = "🔒 \(character.unlockText)"
             }
@@ -416,6 +461,9 @@ extension GameScene {
         case .herradura: return "Herraduras"
         case .macana: return "Macana de Caona"
         case .raices: return "Raíces Vivas"
+        case .manzana: return "Manzanas Explosivas"
+        case .cuerno: return "Cuerno de Cabra"
+        case .silbato: return "Silbato Pastor"
         }
     }
 
@@ -640,12 +688,13 @@ extension GameScene {
         // Animación de ataque/especial del P1 sobre el ciclo de caminar.
         if a4P1AttackTimer > 0 && !a4P1Down {
             let frames = animFrames(a4P1Character.prefix)
-            if frames.count > 7 { playerSprite.texture = frames[7] }
+            if frames.count > 13 { playerSprite.texture = frames[13] }
         }
         if a4P1Down {
             playerSprite.zRotation = CGFloat.pi / 2.3
             playerSprite.alpha = 0.65
         }
+        a5Update(dt: dt)
     }
 
     func a4UpdateP2(dt: Double) {
@@ -681,15 +730,15 @@ extension GameScene {
         let travelled = vDist(a4P2Node.position, before)
         let frames = animFrames(a4P2Character.prefix)
         if a4P2AttackTimer > 0, frames.count > 7 {
-            a4P2Sprite.texture = frames[7]
+            a4P2Sprite.texture = frames[13]
         } else if travelled > 0.05 {
-            a4P2WalkPhase += Double(travelled) / 82
+            a4P2WalkPhase += Double(travelled) / 104
             let frame = cycleFrame(a4P2WalkPhase)
             if frame != a4P2Frame && frame < frames.count {
                 a4P2Frame = frame; a4P2Sprite.texture = frames[frame]
             }
         } else if a4P2Frame != 0 {
-            a4P2Frame = 6; a4P2Sprite.texture = frames[6]
+            a4P2Frame = 12; a4P2Sprite.texture = frames[12]
         }
         let stride = sin(a4P2WalkPhase * Double.pi * 2)
         let base = abs(a4P2Sprite.xScale) > 0.01
@@ -697,11 +746,11 @@ extension GameScene {
             : 1
         a4P2Sprite.xScale = base * a4P2Facing
         a4P2Sprite.yScale = base * (travelled > 0.05
-            ? 1 + CGFloat(stride) * 0.035
+            ? 1 + CGFloat(stride) * 0.008
             : 1 + CGFloat(sin(elapsed * 2.2 + 1)) * 0.018)
-        a4P2Sprite.position.y = travelled > 0.05 ? CGFloat(abs(stride)) * 4 : 0
+        a4P2Sprite.position.y = travelled > 0.05 ? CGFloat(abs(stride)) * 0.7 : 0
         a4P2Sprite.zRotation = travelled > 0.05
-            ? CGFloat(stride) * 0.035 * a4P2Facing : 0
+            ? CGFloat(stride) * 0.012 * a4P2Facing : 0
         if a4P2Flash > 0 {
             a4P2Flash -= dt
             a4P2Sprite.color = Palette.red; a4P2Sprite.colorBlendFactor = 0.75
@@ -818,7 +867,7 @@ extension GameScene {
                                    vScale(vSub(target, a4KukuNode.position),
                                           CGFloat(min(1, dt * 7))))
         let frames = animFrames("kuku")
-        let frame = Int(elapsed * 7) % max(1, frames.count)
+        let frame = Int(elapsed * 5) % 8
         if frame < frames.count { a4KukuSprite.texture = frames[frame] }
         // Kukú picotea cerca y ayuda con el maíz sin robar protagonismo.
         if Int(elapsed * 2) != Int((elapsed - dt) * 2) {
@@ -925,6 +974,36 @@ extension GameScene {
                        duration: 0.7, lineWidth: 9, fillAlpha: 0.10)
             hp = min(maxHP, hp + 12)
             if a4Coop { a4P2HP = min(a4P2MaxHP, a4P2HP + 12) }
+        case .cerdo:
+            sound.play("egg", minInterval: 0)
+            for i in 0..<20 {
+                let angle = CGFloat(i) / 20 * CGFloat.pi * 2
+                let point = CGPoint(x: origin.x + cos(angle) * randF(70, 270),
+                                    y: origin.y + sin(angle) * randF(70, 270))
+                a4AreaDamage(center: point, radius: 74, damage: 54, knock: 150, source: origin)
+                spawnRing(at: point, radius: 74, color: Palette.red, duration: 0.35, lineWidth: 5, fillAlpha: 0.14)
+            }
+            a4AddZone(center: origin, radius: 170, dps: 16, life: 3.5, kind: "mud")
+        case .cabra:
+            sound.play("horn", minInterval: 0)
+            let direction = player == 1 ? lastMoveDirection : a4P2LastDirection
+            for step in 0..<6 {
+                let center = vAdd(origin, vScale(direction, CGFloat(step) * 58))
+                a4AreaDamage(center: center, radius: 96, damage: 66, knock: 360, source: origin)
+                spawnRing(at: center, radius: 96, color: Palette.gold, duration: 0.4, lineWidth: 7, fillAlpha: 0.12)
+            }
+        case .perro:
+            sound.play("horn", minInterval: 0)
+            let direction = player == 1 ? lastMoveDirection : a4P2LastDirection
+            for lane in -2...2 {
+                let start = CGPoint(x: origin.x - direction.x * 320 - direction.y * CGFloat(lane) * 64,
+                                    y: origin.y - direction.y * 320 + direction.x * CGFloat(lane) * 64)
+                for step in 0..<7 {
+                    let center = vAdd(start, vScale(direction, CGFloat(step) * 92))
+                    a4AreaDamage(center: center, radius: 70, damage: 42, knock: 240, source: origin)
+                }
+                spawnRing(at: vAdd(origin, vScale(direction, 120)), radius: 150, color: Palette.cream, duration: 0.5, lineWidth: 6, fillAlpha: 0.10)
+            }
         }
     }
 
@@ -949,6 +1028,7 @@ extension GameScene {
         a4P2HPBack.isHidden = !show || !a4Coop
         a4P2HPFill.isHidden = !show || !a4Coop
         a4P2HPLabel.isHidden = !show || !a4Coop
+        a5RefreshVisuals()
         guard show else { return }
         a4SpecialFill1.alpha = 0.12 + CGFloat(a4P1Special / 100) * 0.55
         a4SpecialFill1.setScale(0.45 + CGFloat(a4P1Special / 100) * 0.55)
@@ -1016,6 +1096,12 @@ extension GameScene {
         case .raices:
             return ("Raíces Vivas",
                     "Raíces que agarran y dañan en zona. Daño \(10 + next * 6)/s, alcance 285.\(evo)")
+        case .manzana:
+            return ("Manzanas Explosivas", "Manzanas en arco que explotan y dejan lodo. Daño \(16 + next * 8).\(evo)")
+        case .cuerno:
+            return ("Cuerno de Cabra", "Cabezazo en cono que aparta y aturde. Daño \(18 + next * 9).\(evo)")
+        case .silbato:
+            return ("Silbato Pastor", "Marca enemigos y llama ovejas aliadas. Daño \(12 + next * 6).\(evo)")
         default:
             return (a4WeaponName(id), "")
         }
@@ -1023,10 +1109,10 @@ extension GameScene {
 
     func a4EvolutionRecipe(_ id: WeaponID) -> PassiveID {
         switch id {
-        case .picotazo, .minigun, .herradura: return .patas
-        case .huevos, .pollitos, .rifle, .lazo: return .suerte
+        case .picotazo, .minigun, .herradura, .cuerno: return .patas
+        case .huevos, .pollitos, .rifle, .lazo, .silbato: return .suerte
         case .plumas, .tornado, .raices: return .iman
-        case .cacareo, .leche, .macana: return .corazon
+        case .cacareo, .leche, .macana, .manzana: return .corazon
         case .escopeta, .lanzahuevos, .campana: return .cascara
         }
     }
@@ -1049,6 +1135,9 @@ extension GameScene {
         case .herradura: return "HERRADURAS DEL DESTINO"
         case .macana: return "MACANA DEL CORAZÓN"
         case .raices: return "CEIBA DESPIERTA"
+        case .manzana: return "HUERTO EXPLOSIVO"
+        case .cuerno: return "CUERNO DEL TRUENO"
+        case .silbato: return "SILBATO DEL AMANECER"
         }
     }
 
@@ -1076,6 +1165,9 @@ extension GameScene {
         if weaponLevel(.herradura) > 0 { a4UpdateHorseshoe() }
         if weaponLevel(.macana) > 0 { a4UpdateMacana() }
         if weaponLevel(.raices) > 0 { a4UpdateRoots() }
+        if weaponLevel(.manzana) > 0 { a5UpdateApple() }
+        if weaponLevel(.cuerno) > 0 { a5UpdateHorn() }
+        if weaponLevel(.silbato) > 0 { a5UpdateWhistle() }
     }
 
     func a4Ready(_ id: WeaponID, cooldown: Double) -> Bool {
@@ -1633,10 +1725,20 @@ extension GameScene {
             dummy.hp = 99999; dummy.maxHP = 99999
             a4P1Special = 100
             a4UseSpecial(player: 1)
-            let framesOK = animFrames(character.prefix).count == 8
+            let framesOK = animFrames(character.prefix).count == 14
             ok = ok && framesOK && a4P1Special == 0 && state == .playing
             log.append("\(character.rawValue)=\(framesOK)")
         }
+
+        // Alpha 4.1: ciclo de 12 poses distintas, idle/ataque separados y
+        // sin bounce que haga brincar a los terrestres.
+        var animOK = true
+        for prefix in ["chicken", "cow", "horse", "caona", "fox", "rat", "raccoon", "bat", "chef"] {
+            let indices = Set((0..<12).map { cycleFrame(Double($0) / 12.0) })
+            animOK = animOK && indices.count == 12 && animFrames(prefix).count == 14
+        }
+        animOK = animOK && cycleFrame(0.999) == 11
+        ok = ok && animOK; log.append("anim41=\(animOK)")
 
         // Armas exclusivas/nuevas + evolución.
         a4P1Character = .vaca; a4Coop = false

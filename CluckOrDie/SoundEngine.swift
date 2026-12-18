@@ -27,6 +27,16 @@ final class SoundEngine {
     private var sounds: [String: Data] = [:]
     private var lastPlayed: [String: Double] = [:]   // solo hilo principal
     var muted: Bool = false
+    // Alpha 5: volumen maestro/música persistentes + música en loop.
+    // Todo AVAudioPlayer sigue viviendo en `queue` (fuera del main thread);
+    // el hilo principal solo encola y actualiza estos valores simples.
+    private(set) var masterVolume: Float = 0.85
+    private(set) var musicVolume: Float = 0.55
+    private var musicTracks: [String: Data] = [:]
+    private var musicPlayer: AVAudioPlayer? = nil   // solo la cola
+    private var currentMusic: String = ""           // solo hilo principal
+    private var desiredMusic: String = ""           // para desmutear
+    private var musicDucked = false
 
     // RONDA 2 de rendimiento (Alpha 3): la medición de CI delataba al audio.
     // Con 85 enemigos, "enemigos" costaba 0,12 ms/frame pero armas 6,27,
@@ -94,7 +104,16 @@ final class SoundEngine {
         // que el jugador tenga puesta.
         try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default)
         try? AVAudioSession.sharedInstance().setActive(true)
+        let defaults = UserDefaults.standard
+        muted = defaults.bool(forKey: "cluck.muted")
+        if defaults.object(forKey: "cluck.volume") != nil {
+            masterVolume = min(1, max(0, defaults.float(forKey: "cluck.volume")))
+        }
+        if defaults.object(forKey: "cluck.musicVolume") != nil {
+            musicVolume = min(1, max(0, defaults.float(forKey: "cluck.musicVolume")))
+        }
         buildSounds()
+        buildMusic()
     }
 
     // MARK: - Reproducción
@@ -111,9 +130,10 @@ final class SoundEngine {
         if let last = lastPlayed[name], now - last < minInterval { return }
         lastPlayed[name] = now
         let droppable = minInterval > 0
+        let scaledVolume = volume * masterVolume
         queue.async { [weak self] in
             self?.playOnQueue(name: name, data: data, enqueuedAt: now,
-                              droppable: droppable, volume: volume,
+                              droppable: droppable, volume: scaledVolume,
                               varyPitch: varyPitch)
         }
     }
@@ -168,6 +188,92 @@ final class SoundEngine {
         player.prepareToPlay()
         statsLock.lock(); statCreated += 1; statsLock.unlock()
         return Voice(player)
+    }
+
+    // MARK: - Volumen / mute / música (Alpha 5)
+
+    func setMasterVolume(_ value: Float) {
+        masterVolume = min(1, max(0, value))
+        UserDefaults.standard.set(masterVolume, forKey: "cluck.volume")
+    }
+
+    func setMusicVolume(_ value: Float) {
+        musicVolume = min(1, max(0, value))
+        UserDefaults.standard.set(musicVolume, forKey: "cluck.musicVolume")
+        applyMusicVolumeOnQueue()
+    }
+
+    func setMuted(_ value: Bool) {
+        muted = value
+        UserDefaults.standard.set(value, forKey: "cluck.muted")
+        if value {
+            queue.async { [weak self] in self?.musicPlayer?.pause() }
+        } else if !desiredMusic.isEmpty {
+            let track = desiredMusic
+            currentMusic = ""
+            playMusic(track)
+        }
+    }
+
+    /// El mute legacy de la escena escribe `muted` directo: esto sincroniza.
+    func a5MuteChanged() { setMuted(muted) }
+
+    func setMusicDucked(_ ducked: Bool) {
+        musicDucked = ducked
+        applyMusicVolumeOnQueue()
+    }
+
+    private func applyMusicVolumeOnQueue() {
+        let volume = musicVolume * masterVolume * (musicDucked ? 0.35 : 1.0)
+        queue.async { [weak self] in self?.musicPlayer?.volume = volume }
+    }
+
+    /// Loop corto sintetizado por contexto/personaje/evento. Dedupe por
+    /// nombre; respeta mute (recuerda el deseado) y corre en la cola.
+    func playMusic(_ name: String) {
+        desiredMusic = name
+        if muted { return }
+        if currentMusic == name { return }
+        guard let data = musicTracks[name] else { return }
+        currentMusic = name
+        let volume = musicVolume * masterVolume * (musicDucked ? 0.35 : 1.0)
+        queue.async { [weak self] in
+            guard let self = self else { return }
+            self.musicPlayer?.stop()
+            guard let player = try? AVAudioPlayer(data: data) else { return }
+            player.numberOfLoops = -1
+            player.volume = volume
+            player.prepareToPlay()
+            player.play()
+            self.musicPlayer = player
+        }
+    }
+
+    func stopMusic() {
+        desiredMusic = ""
+        currentMusic = ""
+        queue.async { [weak self] in
+            self?.musicPlayer?.stop()
+            self?.musicPlayer = nil
+        }
+    }
+
+    var currentMusicName: String { currentMusic }
+    var desiredMusicName: String { desiredMusic }
+
+    /// Catálogo para el smoke: nombres, duración (s) y volumen configurado.
+    func a5CatalogReport() -> (sfx: [String: Double], music: [String: Double],
+                               master: Float, musicVolume: Float, muted: Bool) {
+        func durations(_ catalog: [String: Data]) -> [String: Double] {
+            var result: [String: Double] = [:]
+            for (name, data) in catalog {
+                // WAV PCM16 mono 22050: duración desde el tamaño de datos.
+                result[name] = Double(max(0, data.count - 44)) / 2.0 / 22050.0
+            }
+            return result
+        }
+        return (durations(sounds), durations(musicTracks),
+                masterVolume, musicVolume, muted)
     }
 
     /// Un reproductor decodificado por sonido, en el splash: que la primera
@@ -340,6 +446,201 @@ final class SoundEngine {
         sounds["tap"] = render([
             note(880, end: 1175, dur: 0.08, vol: 0.3, wave: .triangle)
         ])
+        // ---- Alpha 5: UI / meta / pickups ----
+        sounds["ui_open"] = render([note(660, end: 990, dur: 0.12, vol: 0.3, wave: .triangle)])
+        sounds["ui_back"] = render([note(660, end: 440, dur: 0.12, vol: 0.3, wave: .triangle)])
+        sounds["coin"] = render([
+            note(1568, dur: 0.08, vol: 0.34), note(2093, at: 0.06, dur: 0.16, vol: 0.34)])
+        sounds["buy"] = render([
+            note(784, dur: 0.1, vol: 0.36, wave: .triangle),
+            note(1047, at: 0.08, dur: 0.1, vol: 0.36, wave: .triangle),
+            note(1568, at: 0.16, dur: 0.22, vol: 0.4, wave: .triangle)])
+        sounds["equip"] = render([note(1047, end: 1319, dur: 0.12, vol: 0.32, wave: .triangle)])
+        sounds["unlock"] = render([
+            note(523, dur: 0.14, vol: 0.4, wave: .triangle),
+            note(784, at: 0.12, dur: 0.14, vol: 0.4, wave: .triangle),
+            note(1047, at: 0.24, dur: 0.3, vol: 0.46, wave: .triangle),
+            note(1568, at: 0.24, dur: 0.3, vol: 0.2)])
+        sounds["mission"] = render([
+            note(880, dur: 0.12, vol: 0.36, wave: .triangle),
+            note(1175, at: 0.1, dur: 0.2, vol: 0.38, wave: .triangle)])
+        sounds["achievement"] = render([
+            note(659, dur: 0.12, vol: 0.38, wave: .triangle),
+            note(880, at: 0.1, dur: 0.12, vol: 0.38, wave: .triangle),
+            note(1319, at: 0.2, dur: 0.32, vol: 0.44, wave: .triangle)])
+        sounds["magnet"] = render([note(440, end: 1320, dur: 0.28, vol: 0.3, wave: .sine)])
+        sounds["star"] = render([
+            note(1319, dur: 0.1, vol: 0.34), note(1760, at: 0.08, dur: 0.18, vol: 0.34)])
+        sounds["chili"] = render([note(520, end: 1560, dur: 0.2, vol: 0.36, wave: .square)])
+        sounds["coffee"] = render([note(880, end: 1760, dur: 0.18, vol: 0.3, wave: .triangle)])
+        sounds["goldenegg"] = render([
+            note(1047, dur: 0.1, vol: 0.38, wave: .triangle),
+            note(1568, at: 0.08, dur: 0.24, vol: 0.4, wave: .triangle)])
+        // ---- Alpha 5: armas (todas) ----
+        sounds["picotazo"] = sounds["peck"]
+        sounds["huevos"] = sounds["egg"]
+        sounds["plumas"] = sounds["feather"]
+        sounds["cacareo"] = sounds["cluck"]
+        sounds["pollitos"] = render([
+            note(1568, end: 2093, dur: 0.08, vol: 0.28, wave: .square),
+            note(1568, end: 2093, at: 0.1, dur: 0.08, vol: 0.28, wave: .square)])
+        sounds["tornado"] = render([note(300, end: 900, dur: 0.34, vol: 0.26, wave: .noise)])
+        sounds["leche"] = render([note(700, end: 420, dur: 0.2, vol: 0.3, wave: .sine),
+                                  note(0, dur: 0.12, vol: 0.14, wave: .noise)])
+        sounds["campana"] = render([
+            note(1568, dur: 0.34, vol: 0.36), note(2093, dur: 0.26, vol: 0.2),
+            note(784, dur: 0.34, vol: 0.18, wave: .triangle)])
+        sounds["lazo"] = render([note(500, end: 1500, dur: 0.18, vol: 0.26, wave: .triangle)])
+        sounds["herradura"] = render([
+            note(2093, dur: 0.16, vol: 0.3), note(2637, at: 0.05, dur: 0.14, vol: 0.22)])
+        sounds["macana"] = render([
+            note(220, end: 90, dur: 0.16, vol: 0.5, wave: .triangle),
+            note(0, dur: 0.08, vol: 0.24, wave: .noise)])
+        sounds["raices"] = render([
+            note(147, end: 98, dur: 0.34, vol: 0.42, wave: .triangle),
+            note(0, at: 0.05, dur: 0.24, vol: 0.2, wave: .noise)])
+        sounds["manzana"] = render([
+            note(880, end: 660, dur: 0.1, vol: 0.32, wave: .triangle),
+            note(0, at: 0.08, dur: 0.14, vol: 0.3, wave: .noise)])
+        sounds["cuerno"] = render([
+            note(392, dur: 0.3, vol: 0.42, wave: .square),
+            note(523, at: 0.12, dur: 0.3, vol: 0.36, wave: .square)])
+        sounds["silbato"] = render([
+            note(2637, dur: 0.1, vol: 0.3), note(2637, at: 0.14, dur: 0.16, vol: 0.3)])
+        sounds["toc"] = render([note(620, end: 380, dur: 0.07, vol: 0.36, wave: .triangle)])
+        sounds["tump"] = render([note(180, end: 80, dur: 0.14, vol: 0.48, wave: .sine)])
+        // ---- Alpha 5: especiales por personaje ----
+        sounds["special_pollo"] = render([
+            note(660, end: 520, dur: 0.08, vol: 0.38, wave: .square),
+            note(990, end: 1568, at: 0.1, dur: 0.26, vol: 0.42, wave: .square)])
+        sounds["special_vaca"] = render([
+            note(165, dur: 0.4, vol: 0.5, wave: .square),
+            note(110, at: 0.08, dur: 0.4, vol: 0.44, wave: .sine)])
+        sounds["special_caballo"] = render([
+            note(587, dur: 0.1, vol: 0.36, wave: .triangle),
+            note(880, at: 0.09, dur: 0.1, vol: 0.36, wave: .triangle),
+            note(1175, at: 0.18, dur: 0.24, vol: 0.4, wave: .triangle)])
+        sounds["special_caona"] = render([
+            note(392, dur: 0.24, vol: 0.4, wave: .triangle),
+            note(523, at: 0.16, dur: 0.24, vol: 0.38, wave: .triangle),
+            note(784, at: 0.32, dur: 0.36, vol: 0.4, wave: .sine)])
+        sounds["special_cerdo"] = render([
+            note(330, end: 220, dur: 0.16, vol: 0.44, wave: .square),
+            note(330, end: 220, at: 0.18, dur: 0.2, vol: 0.44, wave: .square)])
+        sounds["special_cabra"] = render([
+            note(740, end: 1100, dur: 0.2, vol: 0.38, wave: .square),
+            note(1100, end: 740, at: 0.18, dur: 0.2, vol: 0.34, wave: .square)])
+        sounds["special_perro"] = render([
+            note(520, end: 390, dur: 0.09, vol: 0.42, wave: .square),
+            note(520, end: 390, at: 0.13, dur: 0.09, vol: 0.42, wave: .square),
+            note(780, at: 0.26, dur: 0.2, vol: 0.4, wave: .triangle)])
+        // ---- Alpha 5: niveles / jefes / clima ----
+        sounds["crow"] = render([
+            note(880, end: 620, dur: 0.12, vol: 0.34, wave: .square),
+            note(880, end: 620, at: 0.16, dur: 0.14, vol: 0.3, wave: .square)])
+        sounds["scarecrow"] = render([
+            note(0, dur: 0.3, vol: 0.4, wave: .noise),
+            note(196, end: 147, dur: 0.34, vol: 0.4, wave: .triangle)])
+        sounds["saw"] = render([
+            note(1400, end: 2200, dur: 0.4, vol: 0.24, wave: .square),
+            note(0, dur: 0.4, vol: 0.3, wave: .noise)])
+        sounds["cleaver"] = render([
+            note(2400, end: 900, dur: 0.14, vol: 0.36, wave: .square),
+            note(0, at: 0.1, dur: 0.1, vol: 0.3, wave: .noise)])
+        sounds["freezer"] = render([note(120, dur: 0.5, vol: 0.3, wave: .sine),
+                                    note(240, dur: 0.5, vol: 0.14, wave: .sine)])
+        sounds["hook"] = render([note(1760, dur: 0.22, vol: 0.26),
+                                 note(2349, at: 0.06, dur: 0.18, vol: 0.18)])
+        sounds["coqui"] = render([
+            note(2093, dur: 0.07, vol: 0.3), note(2637, at: 0.11, dur: 0.12, vol: 0.32)])
+        sounds["root"] = render([
+            note(98, end: 65, dur: 0.42, vol: 0.5, wave: .triangle),
+            note(0, dur: 0.3, vol: 0.26, wave: .noise)])
+        sounds["heart_tree"] = render([
+            note(523, dur: 0.22, vol: 0.38, wave: .sine),
+            note(784, at: 0.16, dur: 0.34, vol: 0.38, wave: .sine)])
+        sounds["corruption"] = render([
+            note(110, end: 55, dur: 0.9, vol: 0.55, wave: .square),
+            note(117, end: 58, dur: 0.9, vol: 0.4, wave: .square),
+            note(0, dur: 0.7, vol: 0.3, wave: .noise)])
+        sounds["chef_phase"] = render([
+            note(196, dur: 0.3, vol: 0.48, wave: .square),
+            note(185, at: 0.26, dur: 0.44, vol: 0.48, wave: .square)])
+        sounds["weather"] = render([note(0, dur: 0.6, vol: 0.22, wave: .noise),
+                                    note(440, end: 660, dur: 0.4, vol: 0.16, wave: .sine)])
+    }
+
+    // MARK: - Música sintetizada (loops cortos por contexto)
+
+    private func midi(_ value: Int) -> Double {
+        440.0 * pow(2.0, Double(value - 69) / 12.0)
+    }
+
+    /// Secuenciador de 32 pasos: bajo + melodía (0 = silencio), volumen bajo
+    /// para convivir con los SFX. Loop de ~7-9 s según BPM.
+    private func musicLoop(bpm: Double, bass: [Int], lead: [Int],
+                           bassWave: Wave = .triangle,
+                           leadWave: Wave = .triangle) -> Data {
+        let step = 60.0 / bpm / 2.0   // corcheas
+        var notes: [Note] = []
+        for i in 0..<32 {
+            let b = bass[i % bass.count]
+            if b > 0 {
+                notes.append(note(midi(b), at: Double(i) * step,
+                                  dur: step * 1.8, vol: 0.20, wave: bassWave))
+            }
+            let l = lead[i % lead.count]
+            if l > 0 {
+                notes.append(note(midi(l), at: Double(i) * step,
+                                  dur: step * 1.5, vol: 0.15, wave: leadWave))
+                notes.append(note(midi(l) * 2, at: Double(i) * step,
+                                  dur: step, vol: 0.04, wave: .sine))
+            }
+        }
+        return render(notes)
+    }
+
+    private func buildMusic() {
+        // Menú western tranquilo (La menor), granja alegre, maizal folk,
+        // carnicería tensa, Ceiba pentatónica, Luna oscura, mini-jefe,
+        // Chef, Quebrantador y Caona.
+        musicTracks["menu"] = musicLoop(bpm: 92,
+            bass: [45, 0, 52, 0, 43, 0, 50, 0, 41, 0, 48, 0, 40, 0, 47, 0],
+            lead: [69, 0, 72, 0, 76, 0, 72, 0, 67, 0, 71, 0, 64, 0, 0, 0])
+        musicTracks["granja"] = musicLoop(bpm: 118,
+            bass: [48, 0, 55, 0, 45, 0, 52, 0, 43, 0, 50, 0, 47, 0, 55, 0],
+            lead: [72, 76, 79, 76, 74, 72, 69, 72, 71, 74, 79, 74, 72, 0, 67, 0])
+        musicTracks["maizal"] = musicLoop(bpm: 104,
+            bass: [50, 0, 57, 0, 48, 0, 55, 0, 46, 0, 53, 0, 48, 0, 57, 0],
+            lead: [74, 0, 78, 81, 78, 74, 71, 0, 72, 0, 76, 79, 76, 72, 69, 0])
+        musicTracks["carniceria"] = musicLoop(bpm: 126,
+            bass: [40, 40, 0, 46, 40, 40, 0, 51, 39, 39, 0, 45, 38, 0, 50, 0],
+            lead: [64, 0, 63, 0, 70, 0, 63, 0, 62, 0, 68, 0, 75, 0, 70, 0],
+            bassWave: .square, leadWave: .square)
+        musicTracks["ceiba"] = musicLoop(bpm: 88,
+            bass: [43, 0, 50, 0, 45, 0, 52, 0, 41, 0, 48, 0, 43, 0, 0, 0],
+            lead: [67, 0, 72, 0, 76, 0, 79, 76, 72, 0, 69, 0, 67, 0, 0, 0],
+            leadWave: .sine)
+        musicTracks["luna"] = musicLoop(bpm: 112,
+            bass: [38, 0, 38, 45, 36, 0, 36, 43, 34, 0, 41, 0, 38, 0, 44, 0],
+            lead: [62, 0, 65, 0, 69, 65, 62, 0, 60, 0, 64, 0, 68, 0, 0, 0],
+            bassWave: .square)
+        musicTracks["mini"] = musicLoop(bpm: 132,
+            bass: [45, 45, 52, 45, 43, 43, 50, 43, 41, 41, 48, 41, 40, 47, 52, 0],
+            lead: [69, 72, 76, 72, 67, 71, 74, 71, 65, 69, 72, 69, 76, 0, 72, 0],
+            bassWave: .square, leadWave: .square)
+        musicTracks["chef"] = musicLoop(bpm: 138,
+            bass: [40, 0, 47, 40, 39, 0, 46, 39, 38, 0, 45, 38, 37, 44, 51, 0],
+            lead: [64, 67, 70, 67, 63, 66, 69, 66, 62, 65, 68, 65, 75, 0, 70, 0],
+            bassWave: .square, leadWave: .square)
+        musicTracks["quebrantador"] = musicLoop(bpm: 96,
+            bass: [33, 0, 33, 39, 32, 0, 38, 0, 31, 0, 37, 0, 33, 0, 40, 0],
+            lead: [57, 0, 58, 0, 63, 0, 58, 0, 56, 0, 62, 0, 69, 0, 0, 0],
+            bassWave: .square, leadWave: .sine)
+        musicTracks["caona"] = musicLoop(bpm: 100,
+            bass: [45, 0, 52, 0, 48, 0, 55, 0, 43, 0, 50, 0, 45, 0, 0, 0],
+            lead: [69, 0, 76, 0, 79, 76, 72, 0, 74, 0, 79, 0, 81, 0, 76, 0],
+            leadWave: .sine)
     }
 
     // MARK: - Síntesis WAV

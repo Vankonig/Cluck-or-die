@@ -122,7 +122,7 @@ print("----- CONSOLA DE LA APP -----")
 print((console or "(sin salida)")[-5000:])
 print("----- FIN CONSOLA -----")
 perf = [l for l in (console or "").splitlines()
-        if any(k in l for k in ("CLUCK_PERF", "CLUCK_ATLAS", "CLUCK_SAFE", "SMOKE-APP", "CLUCK_A4"))]
+        if any(k in l for k in ("CLUCK_PERF", "CLUCK_ATLAS", "CLUCK_SAFE", "SMOKE-APP", "CLUCK_A4", "CLUCK_A5"))]
 perf.insert(0, f"simulador: {name} ({runtime})")
 # Avisos que no tumban el build pero hay que ver en el informe: atlas caido
 # a texturas sueltas, reloj bajo la isla, o una fase que no llego a medir.
@@ -141,10 +141,16 @@ a31_faltan = [m for m in ("A31 menu ok", "A31 rangos ok", "A31 especiales ok",
 a31_fallos = [l for l in perf if "A31" in l and "FALLO" in l]
 a4_faltan = [] if any("CLUCK_A4_ok" in l for l in perf) else ["CLUCK_A4_ok"]
 a4_fallos = [l for l in perf if "CLUCK_A4" in l and "FALLO" in l]
+a5_faltan = [] if any("CLUCK_A5_ok" in l for l in perf) else ["CLUCK_A5_ok"]
+a5_fallos = [l for l in perf if "CLUCK_A5" in l and "FALLO" in l]
 for m in a4_faltan:
     perf.append(f"SMOKE FALLO A4: falta el marcador '{m}'")
 for l in a4_fallos:
     perf.append(f"SMOKE FALLO A4: {l}")
+for m in a5_faltan:
+    perf.append(f"SMOKE FALLO A5: falta el marcador '{m}'")
+for l in a5_fallos:
+    perf.append(f"SMOKE FALLO A5: {l}")
 for m in a31_faltan:
     perf.append(f"SMOKE FALLO A31: falta el marcador '{m}'")
 for l in a31_fallos:
@@ -179,8 +185,8 @@ if recent:
             print("no se pudo leer:", e)
         print("----- FIN CRASH REPORT -----")
 
-if a31_faltan or a31_fallos or a4_faltan or a4_fallos:
-    print("SMOKE RESULTADO: FALLO ALPHA 4 (marcadores A31/A4, ver arriba)")
+if a31_faltan or a31_fallos or a4_faltan or a4_fallos or a5_faltan or a5_fallos:
+    print("SMOKE RESULTADO: FALLO ALPHA 5 (marcadores A31/A4/A5, ver arriba)")
     sys.exit(1)
 
 if crashed:

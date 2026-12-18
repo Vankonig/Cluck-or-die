@@ -1,0 +1,13 @@
+{
+  "images": [
+    {
+      "filename": "skin_sheriff.png",
+      "idiom": "universal",
+      "scale": "1x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
