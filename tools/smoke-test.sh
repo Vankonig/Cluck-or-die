@@ -122,7 +122,7 @@ print("----- CONSOLA DE LA APP -----")
 print((console or "(sin salida)")[-5000:])
 print("----- FIN CONSOLA -----")
 perf = [l for l in (console or "").splitlines()
-        if any(k in l for k in ("CLUCK_PERF", "CLUCK_ATLAS", "CLUCK_SAFE", "SMOKE-APP"))]
+        if any(k in l for k in ("CLUCK_PERF", "CLUCK_ATLAS", "CLUCK_SAFE", "SMOKE-APP", "CLUCK_A4"))]
 perf.insert(0, f"simulador: {name} ({runtime})")
 # Avisos que no tumban el build pero hay que ver en el informe: atlas caido
 # a texturas sueltas, reloj bajo la isla, o una fase que no llego a medir.
@@ -139,6 +139,12 @@ a31_faltan = [m for m in ("A31 menu ok", "A31 rangos ok", "A31 especiales ok",
                           "A31 reroll ok", "A31 flechas ok", "A31 luna ok")
               if not any(m in l for l in perf)]
 a31_fallos = [l for l in perf if "A31" in l and "FALLO" in l]
+a4_faltan = [] if any("CLUCK_A4_ok" in l for l in perf) else ["CLUCK_A4_ok"]
+a4_fallos = [l for l in perf if "CLUCK_A4" in l and "FALLO" in l]
+for m in a4_faltan:
+    perf.append(f"SMOKE FALLO A4: falta el marcador '{m}'")
+for l in a4_fallos:
+    perf.append(f"SMOKE FALLO A4: {l}")
 for m in a31_faltan:
     perf.append(f"SMOKE FALLO A31: falta el marcador '{m}'")
 for l in a31_fallos:
@@ -151,7 +157,7 @@ print("----- FIN RENDIMIENTO -----")
 try:
     os.makedirs("ci-output", exist_ok=True)
     with open("ci-output/cluck-perf.txt", "w") as f:
-        f.write("smoke test Alpha 3.1: simulador, A legacy normal vs B LUNA DE SANGRE al tope (peor caso; no es un A/B limpio de rendimiento) (regresion relativa, no el iPhone; la CPU no conmutable va en ambas fases, el A/B subestima la mejora)\n")
+        f.write("smoke test Alpha 4: simulador, A legacy normal vs B LUNA DE SANGRE al tope (peor caso; no es un A/B limpio de rendimiento) (regresion relativa, no el iPhone; la CPU no conmutable va en ambas fases, el A/B subestima la mejora)\n")
         f.write("\n".join(perf) if perf else "(sin lineas CLUCK_PERF)")
         f.write("\n")
 except Exception as e:
@@ -173,8 +179,8 @@ if recent:
             print("no se pudo leer:", e)
         print("----- FIN CRASH REPORT -----")
 
-if a31_faltan or a31_fallos:
-    print("SMOKE RESULTADO: FALLO ALPHA 3.1 (marcadores A31, ver arriba)")
+if a31_faltan or a31_fallos or a4_faltan or a4_fallos:
+    print("SMOKE RESULTADO: FALLO ALPHA 4 (marcadores A31/A4, ver arriba)")
     sys.exit(1)
 
 if crashed:

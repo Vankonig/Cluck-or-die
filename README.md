@@ -1,13 +1,22 @@
 # Cluck or Die 🐔🌙
 
-**Alpha 3.1 · 0.3.1** — horde survivor nocturno para iPhone, en Swift + SpriteKit
+**Alpha 4 · 0.4.0** — horde survivor nocturno para iPhone, en Swift + SpriteKit
 nativo, sin dependencias.
 
-Eres el último pollo de la granja. La noche dura **10 minutos** y cada minuto
+La granja entera se defiende: pollo, vaca y caballo humanoides, y una guardiana secreta con Kukú. La noche dura **10 minutos** y cada minuto
 aprieta más: ratas en avalancha, zorros rápidos, murciélagos en zigzag y
 mapaches tanque. Recoge maíz dorado, sube de nivel, arma tu corral… y a las
 **8:30 llega El Chef**. Derróbalo y amanece; si el reloj pasa de 10:00
 peleando, la pelea sigue hasta que uno caiga. Nadie pierde por un cronómetro.
+
+## Novedades Alpha 4 (0.4.0)
+
+- Roster híbrido granja + Caona secreta, selección P1/P2, co-op local 2P
+  mismo iPhone con revive, especiales por personaje y desbloqueos jugando.
+- Armas exclusivas + compartidas, 6 armas nuevas, evoluciones, enemigos
+  humanoides y ranged telegrafiados, brújula y eventos de granja.
+- Personajes/enemigos más pequeños, ciclos 1-6 caminar, 7 idle, 8 ataque.
+- Balance y smoke: `tools/balance-alpha4.md`, marcadores `CLUCK_A4_ok`.
 
 ## Novedades Alpha 3.1 (0.3.1)
 

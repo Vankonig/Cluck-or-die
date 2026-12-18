@@ -2,7 +2,7 @@ import SpriteKit
 import UIKit
 import CoreText
 
-// MARK: - Cluck or Die · Alpha 3.1 (0.3.1)
+// MARK: - Cluck or Die · Alpha 4 (0.4.0)
 //
 // Horde survivor nocturno en SpriteKit puro, sin dependencias.
 // Eres el último pollo de la granja: 10 minutos de zorros, ratas, mapaches
@@ -528,13 +528,15 @@ struct MiniBossSpec {
 enum WeaponID: String, CaseIterable {
     case picotazo, huevos, plumas, cacareo, pollitos, tornado
     case escopeta, rifle, minigun, lanzahuevos
+    case leche, campana, lazo, herradura, macana, raices
 }
 
 extension WeaponID {
     var isGun: Bool {
         switch self {
         case .escopeta, .rifle, .minigun, .lanzahuevos: return true
-        case .picotazo, .huevos, .plumas, .cacareo, .pollitos, .tornado: return false
+        case .picotazo, .huevos, .plumas, .cacareo, .pollitos, .tornado,
+             .leche, .campana, .lazo, .herradura, .macana, .raices: return false
         }
     }
 }
@@ -549,6 +551,7 @@ enum ChoiceKind {
     case heal
     case score
     case vacuum
+    case evolution(WeaponID)
 }
 
 struct LevelChoice {
@@ -626,6 +629,15 @@ final class Enemy {
     var guardNode: SKSpriteNode? = nil
     var packID: Int = 0
     var flankOffset: CGFloat = 0
+    var ranged: Bool = false
+    var rangedCooldown: Double = 2.5
+    var rangedTelegraph: Double = 0
+    var rangedAim: CGPoint = CGPoint.zero
+    var rangedMark: SKSpriteNode? = nil
+    var slowTimer: Double = 0
+    var stunTimer: Double = 0
+    var rootTimer: Double = 0
+    var attackAnimTimer: Double = 0
 
     init(id: Int, kind: EnemyKind, sprite: SKSpriteNode, hp: Double,
          speed: CGFloat, damage: Double, xpValue: Int, radius: CGFloat) {
@@ -806,270 +818,327 @@ final class Prop {
 final class GameScene: SKScene {
 
     // Nodos raíz
-    private let worldNode = SKNode()
-    private let cameraNode = SKCameraNode()
-    private let hudNode = SKNode()
-    private let overlayNode = SKNode()
-    private var groundTiles: [SKSpriteNode] = []
-    private var groundCols: Int = 0
-    private var groundRows: Int = 0
-    private let tileSize: CGFloat = 170
+    let worldNode = SKNode()
+    let cameraNode = SKCameraNode()
+    let hudNode = SKNode()
+    let overlayNode = SKNode()
+    var groundTiles: [SKSpriteNode] = []
+    var groundCols: Int = 0
+    var groundRows: Int = 0
+    let tileSize: CGFloat = 170
 
     // Pollo
-    private let playerNode = SKNode()
-    private var playerSprite = SKSpriteNode()
-    private var playerBaseScaleX: CGFloat = 1
-    private var playerGlow = SKSpriteNode()
-    private var facing: CGFloat = 1
-    private var flipTimer: Double = 0
-    private var isMoving: Bool = false
-    private var walkPhase: Double = 0        // ciclos de zancada, por distancia real
-    private var playerFrame: Int = 0
-    private var peckLunge: CGPoint = CGPoint.zero
-    private var recoilKick: CGPoint = CGPoint.zero
+    let playerNode = SKNode()
+    var playerSprite = SKSpriteNode()
+    var playerBaseScaleX: CGFloat = 1
+    var playerGlow = SKSpriteNode()
+    var facing: CGFloat = 1
+    var flipTimer: Double = 0
+    var isMoving: Bool = false
+    var walkPhase: Double = 0        // ciclos de zancada, por distancia real
+    var playerFrame: Int = 0
+    var peckLunge: CGPoint = CGPoint.zero
+    var recoilKick: CGPoint = CGPoint.zero
 
     // Estado de la corrida
-    private var state: GameState = .menu
-    private var didSetup: Bool = false
-    private var lastUpdateTime: TimeInterval = 0
-    private var elapsed: Double = 0
-    private var kills: Int = 0
-    private var scoreBonus: Int = 0
-    private var level: Int = 1
-    private var xp: Int = 0
-    private var xpNeeded: Int = 6
-    private var pendingLevels: Int = 0
-    private var hp: Double = Balance.playerHP
-    private var invulnTimer: Double = 0
-    private var playerFlashTimer: Double = 0
-    private var weapons: [WeaponID: Int] = [:]
-    private var passives: [PassiveID: Int] = [:]
-    private var cooldowns: [WeaponID: Double] = [:]
-    private var choices: [LevelChoice] = []
-    private var choiceLevelShown: Int = 1
-    private var endedInVictory: Bool = false
-    private var newRecord: Bool = false
+    var state: GameState = .menu
+    var didSetup: Bool = false
+    var lastUpdateTime: TimeInterval = 0
+    var elapsed: Double = 0
+    var kills: Int = 0
+    var scoreBonus: Int = 0
+    var level: Int = 1
+    var xp: Int = 0
+    var xpNeeded: Int = 6
+    var pendingLevels: Int = 0
+    var hp: Double = Balance.playerHP
+    var invulnTimer: Double = 0
+    var playerFlashTimer: Double = 0
+    var weapons: [WeaponID: Int] = [:]
+    var passives: [PassiveID: Int] = [:]
+    var cooldowns: [WeaponID: Double] = [:]
+    var choices: [LevelChoice] = []
+    var choiceLevelShown: Int = 1
+    var endedInVictory: Bool = false
+    var newRecord: Bool = false
     // Alpha 3.1: selección del menú (persiste) != corrida en curso. Salir
     // al menú resetea stats y la selección tiene que sobrevivir.
-    private var selectedMode: RunMode = .normal
-    private var runMode: RunMode = .normal
-    private var isBloodRun: Bool { runMode == .bloodMoon }
-    private var rerollsLeft: Int = Balance.rerollsPerRun
-    private var xpCarry: Double = 0          // fracción del maíz x1,20 de Luna
-    private var ratCredits: Int = 0          // ratas debidas hasta juntar manada
-    private var nextPackID: Int = 1
-    private var ratWaveDone: Bool = false    // 5:00 solo en modo Luna
-    private var specialTokenTimer: Double = 0
-    private var specialsActive: Int = 0      // recalculados por frame, nunca a mano
-    private var foxSpecialsActive: Int = 0
-    private var batSpecialsActive: Int = 0
-    private var edgeArrows: [EdgeArrow] = []
+    var selectedMode: RunMode = .normal
+    var runMode: RunMode = .normal
+    var isBloodRun: Bool { runMode == .bloodMoon }
+    var rerollsLeft: Int = Balance.rerollsPerRun
+    var xpCarry: Double = 0          // fracción del maíz x1,20 de Luna
+    var ratCredits: Int = 0          // ratas debidas hasta juntar manada
+    var nextPackID: Int = 1
+    var ratWaveDone: Bool = false    // 5:00 solo en modo Luna
+    var specialTokenTimer: Double = 0
+    var specialsActive: Int = 0      // recalculados por frame, nunca a mano
+    var foxSpecialsActive: Int = 0
+    var batSpecialsActive: Int = 0
+    var edgeArrows: [EdgeArrow] = []
+    var a4ShowingSelect = false
+    var a4SelectPlayer = 1
+    var a4Coop = false
+    var a4P1Character: CharacterID = .pollo
+    var a4P2Character: CharacterID = .pollo
+    var a4P2Node = SKNode()
+    var a4P2Sprite = SKSpriteNode()
+    var a4P2Glow = SKSpriteNode()
+    var a4KukuNode = SKNode()
+    var a4KukuSprite = SKSpriteNode()
+    var a4P2HP: Double = 100
+    var a4P2Invuln: Double = 0
+    var a4P2Flash: Double = 0
+    var a4P1Down = false
+    var a4P2Down = false
+    var a4P1DownTimer: Double = 0
+    var a4P2DownTimer: Double = 0
+    var a4ReviveProgress: Double = 0
+    var a4P1Special: Double = 0
+    var a4P2Special: Double = 0
+    var a4P1AttackTimer: Double = 0
+    var a4P2AttackTimer: Double = 0
+    var a4P2Facing: CGFloat = -1
+    var a4P2FlipTimer: Double = 0
+    var a4P2WalkPhase: Double = 0
+    var a4P2Frame: Int = 0
+    var a4P2Move = CGPoint.zero
+    var a4P2LastDirection = CGPoint(x: -1, y: 0)
+    var a4Joystick2Touch: UITouch? = nil
+    var a4Joystick2Origin = CGPoint.zero
+    var a4Joystick2Base = SKShapeNode(circleOfRadius: 54)
+    var a4Joystick2Knob = SKShapeNode(circleOfRadius: 24)
+    var a4Evolved: Set<WeaponID> = []
+    var a4EnemyShots: [A4EnemyShot] = []
+    var a4Zones: [A4Zone] = []
+    var a4EventDone: Set<String> = []
+    var a4StormUntil: Double = 0
+    var a4FullMoonUntil: Double = 0
+    var a4FirePoint: CGPoint? = nil
+    var a4FireProgress: Double = 0
+    var a4UnlockNotice = ""
+    var a4SmokeUnlockOverride = false
+    var a4Compass = SKNode()
+    var a4CompassDots: [SKSpriteNode] = []
+    var a4SpecialButton1 = SKNode()
+    var a4SpecialButton2 = SKNode()
+    var a4SpecialFill1 = SKSpriteNode()
+    var a4SpecialFill2 = SKSpriteNode()
+    var a4SpecialLabel1 = SKLabelNode()
+    var a4SpecialLabel2 = SKLabelNode()
+    var a4P2HPBack = SKSpriteNode()
+    var a4P2HPFill = SKSpriteNode()
+    var a4P2HPLabel = SKLabelNode()
+    var a4HUDTimer: Double = 0
 
     // Entidades
-    private var enemies: [Enemy] = []
-    private var projectiles: [Projectile] = []
-    private var drops: [Drop] = []
-    private var chicks: [ChickAlly] = []
-    private var tornados: [TornadoUnit] = []
-    private var props: [Prop] = []
-    private var loadedChunks: Set<ChunkKey> = []
-    private var chunkTimer: Double = 0
-    private var fogNodes: [SKSpriteNode] = []
-    private var fireflies: [SKSpriteNode] = []
+    var enemies: [Enemy] = []
+    var projectiles: [Projectile] = []
+    var drops: [Drop] = []
+    var chicks: [ChickAlly] = []
+    var tornados: [TornadoUnit] = []
+    var props: [Prop] = []
+    var loadedChunks: Set<ChunkKey> = []
+    var chunkTimer: Double = 0
+    var fogNodes: [SKSpriteNode] = []
+    var fireflies: [SKSpriteNode] = []
     // Rejillas espaciales (Alpha 2.2): props por chunk y enemigos por celda
     // de 110 pt. Antes cada enemigo recorría TODOS los props cargados (~200)
     // dos veces por frame y la separación era O(n²) con n=120.
-    private var propsByChunk: [ChunkKey: [Prop]] = [:]
-    private var enemyGrid: [ChunkKey: [Enemy]] = [:]
-    private var frameCache: [String: [SKTexture]] = [:]
-    private var fxAlive: Int = 0
+    var propsByChunk: [ChunkKey: [Prop]] = [:]
+    var enemyGrid: [ChunkKey: [Enemy]] = [:]
+    var frameCache: [String: [SKTexture]] = [:]
+    var fxAlive: Int = 0
     // Pools separados normal/grande: el tamaño de fuente casi nunca cambia
     // al reciclar (cada cambio invalida la textura de la etiqueta).
-    private var damageLabelPool: [SKLabelNode] = []
-    private var damageLabelPoolBig: [SKLabelNode] = []
-    private var ringsAlive: Int = 0
-    private var cornCount: Int = 0
-    private weak var cornMother: Drop? = nil
-    private var spawnQueue: [PendingSpawn] = []
-    private var desiredChunks: Set<ChunkKey> = []
-    private var pendingChunks: [ChunkKey] = []
-    private var frameCount: Int = 0
-    private var damageNumberTokens: Double = 8
-    private var normalDamageNumbersAlive: Int = 0
-    private var lastHapticTime: Double = 0
-    private var cachedOwnedGuns: [WeaponID]? = nil
-    private let allWeaponIDs: [WeaponID] = WeaponID.allCases
-    private var lastHUDHP: Int = Int.min
-    private var lastHUDMaxHP: Int = Int.min
-    private var lastHUDLevel: Int = Int.min
-    private var lastHUDKills: Int = Int.min
+    var damageLabelPool: [SKLabelNode] = []
+    var damageLabelPoolBig: [SKLabelNode] = []
+    var ringsAlive: Int = 0
+    var cornCount: Int = 0
+    weak var cornMother: Drop? = nil
+    var spawnQueue: [PendingSpawn] = []
+    var desiredChunks: Set<ChunkKey> = []
+    var pendingChunks: [ChunkKey] = []
+    var frameCount: Int = 0
+    var damageNumberTokens: Double = 8
+    var normalDamageNumbersAlive: Int = 0
+    var lastHapticTime: Double = 0
+    var cachedOwnedGuns: [WeaponID]? = nil
+    let allWeaponIDs: [WeaponID] = WeaponID.allCases
+    var lastHUDHP: Int = Int.min
+    var lastHUDMaxHP: Int = Int.min
+    var lastHUDLevel: Int = Int.min
+    var lastHUDKills: Int = Int.min
     // Calidad adaptativa (solo presentación, ver updateAdaptiveQuality).
-    private var qualityLevel: Int = 0
-    private var forcedQuality: Int? = nil
-    private var frameEMAms: Double = 16.7
-    private var qualitySlowTime: Double = 0
-    private var qualityFastTime: Double = 0
-    private var qualityChangeCooldown: Double = 0
+    var qualityLevel: Int = 0
+    var forcedQuality: Int? = nil
+    var frameEMAms: Double = 16.7
+    var qualitySlowTime: Double = 0
+    var qualityFastTime: Double = 0
+    var qualityChangeCooldown: Double = 0
     // Atlas de campo + modo legacy (solo fase A del smoke A/B).
-    private var atlasTextures: [String: SKTexture] = [:]
-    private var atlasReport: String = "CLUCK_ATLAS sin construir"
-    private var legacyPerfMode: Bool = false
-    private var safeInsets: UIEdgeInsets = .zero
-    private var gunAimTimer: Double = 0
-    private var gunAimAngle: CGFloat? = nil
-    private var ambientTimer: Double = 0
-    private var lastGroundBase: CGPoint = CGPoint(x: 1e9, y: 1e9)
-    private var lastTimerSecond: Int = -1
-    private var lastBuffSignature: String = "\u{1}"
+    var atlasTextures: [String: SKTexture] = [:]
+    var atlasReport: String = "CLUCK_ATLAS sin construir"
+    var legacyPerfMode: Bool = false
+    var safeInsets: UIEdgeInsets = .zero
+    var gunAimTimer: Double = 0
+    var gunAimAngle: CGFloat? = nil
+    var ambientTimer: Double = 0
+    var lastGroundBase: CGPoint = CGPoint(x: 1e9, y: 1e9)
+    var lastTimerSecond: Int = -1
+    var lastBuffSignature: String = "\u{1}"
     // Solo --cluck-smoke (CI): horda cargada + medición CLUCK_PERF.
-    private var smokeMode: Bool = false
-    private var smokeClock: Double = 0
+    var smokeMode: Bool = false
+    var smokeClock: Double = 0
     // Fases A/B en la misma corrida: A = legacy (sin atlas, capas y números
     // de 2.2, niebla 6, chunks ±2), B = Alpha 3. 2 s de calentamiento que
     // no se miden + 12 s medidos por fase, con reloj REAL (raw), no el dt
     // clampado: con frames lentos el tiempo de juego va por detrás.
-    private var smokePhase: Int = 0          // 0 = A legacy, 1 = B alpha3, 2 = fin
-    private var smokePhaseTime: Double = 0
-    private var perfFrameTimes: [Double] = []        // ventana de 2 s
-    private var perfPhaseFrameTimes: [Double] = []   // fase entera
-    private var perfUpdateSum: Double = 0
-    private var perfPhaseUpdateSum: Double = 0
-    private var perfSections: [String: Double] = [:]
-    private var perfPhaseSections: [String: Double] = [:]
-    private var perfWindowTime: Double = 0
-    private var perfUpdateEnd: Double = 0
-    private var perfActionsEnd: Double = 0
-    private let ambientOverlay = SKSpriteNode(color: SKColor.clear, size: CGSize(width: 10, height: 10))
+    var smokePhase: Int = 0          // 0 = A legacy, 1 = B alpha3, 2 = fin
+    var smokePhaseTime: Double = 0
+    var perfFrameTimes: [Double] = []        // ventana de 2 s
+    var perfPhaseFrameTimes: [Double] = []   // fase entera
+    var perfUpdateSum: Double = 0
+    var perfPhaseUpdateSum: Double = 0
+    var perfSections: [String: Double] = [:]
+    var perfPhaseSections: [String: Double] = [:]
+    var perfWindowTime: Double = 0
+    var perfUpdateEnd: Double = 0
+    var perfActionsEnd: Double = 0
+    let ambientOverlay = SKSpriteNode(color: SKColor.clear, size: CGSize(width: 10, height: 10))
 
     // Alpha 2: arma visible, buffs y eventos
-    private var gunSprite: SKSpriteNode? = nil
-    private var gunShown: WeaponID? = nil
-    private var lastGun: WeaponID? = nil
-    private var gunBaseScaleX: CGFloat = 1
-    private var gunBaseScaleY: CGFloat = 1
-    private var gunAngle: CGFloat = 0
-    private var recoilTimer: Double = 0
-    private var muzzleFlash = SKSpriteNode()
-    private var shieldRing = SKShapeNode(circleOfRadius: 46)
-    private var lastMoveDirection = CGPoint(x: 1, y: 0)
-    private var starTimer: Double = 0
-    private var magnetTimer: Double = 0
-    private var chiliTimer: Double = 0
-    private var coffeeTimer: Double = 0
-    private var shieldTimer: Double = 0
-    private var shieldCharges: Int = 0
-    private var stampedesDone: Set<Int> = []
-    private var stampedesWarned: Set<Int> = []
-    private var bloodMoonActive: Bool = false
-    private var bloodMoonAnnounced: Bool = false
-    private var bloodMoonEnded: Bool = false
-    private var chestPending: Bool = false
-    private var chestChoiceActive: Bool = false
-    private var showingHowTo: Bool = false
-    private var splashFinished: Bool = false
-    private var buffHUDTimer: Double = 0
-    private let buffsNode = SKNode()
-    private var playerBaseScaleY: CGFloat = 1
-    private var nextEnemyID: Int = 1
-    private var chickAngle: Double = 0
+    var gunSprite: SKSpriteNode? = nil
+    var gunShown: WeaponID? = nil
+    var lastGun: WeaponID? = nil
+    var gunBaseScaleX: CGFloat = 1
+    var gunBaseScaleY: CGFloat = 1
+    var gunAngle: CGFloat = 0
+    var recoilTimer: Double = 0
+    var muzzleFlash = SKSpriteNode()
+    var shieldRing = SKShapeNode(circleOfRadius: 46)
+    var lastMoveDirection = CGPoint(x: 1, y: 0)
+    var starTimer: Double = 0
+    var magnetTimer: Double = 0
+    var chiliTimer: Double = 0
+    var coffeeTimer: Double = 0
+    var shieldTimer: Double = 0
+    var shieldCharges: Int = 0
+    var stampedesDone: Set<Int> = []
+    var stampedesWarned: Set<Int> = []
+    var bloodMoonActive: Bool = false
+    var bloodMoonAnnounced: Bool = false
+    var bloodMoonEnded: Bool = false
+    var chestPending: Bool = false
+    var chestChoiceActive: Bool = false
+    var showingHowTo: Bool = false
+    var splashFinished: Bool = false
+    var buffHUDTimer: Double = 0
+    let buffsNode = SKNode()
+    var playerBaseScaleY: CGFloat = 1
+    var nextEnemyID: Int = 1
+    var chickAngle: Double = 0
 
     // Ritmo de la noche
-    private var spawnAccumulator: Double = 0
-    private var surgesDone: Set<Int> = []
-    private var bossWarned: Bool = false
-    private var bossSpawned: Bool = false
-    private var boss: Enemy? = nil
-    private var activeMiniBoss: Enemy? = nil
-    private var nextMiniBossIndex: Int = 0
-    private var miniBossesDefeated: Int = 0
-    private var nextBossEarliest: Double = 0   // respiro tras tumbar un mini-jefe
-    private var bossDelayedAnnounced: Bool = false
-    private var chefFellAt: Double = 0
-    private var shakeTimer: Double = 0
-    private var shakeMagnitude: CGFloat = 0
-    private var damageNumbersAlive: Int = 0
+    var spawnAccumulator: Double = 0
+    var surgesDone: Set<Int> = []
+    var bossWarned: Bool = false
+    var bossSpawned: Bool = false
+    var boss: Enemy? = nil
+    var activeMiniBoss: Enemy? = nil
+    var nextMiniBossIndex: Int = 0
+    var miniBossesDefeated: Int = 0
+    var nextBossEarliest: Double = 0   // respiro tras tumbar un mini-jefe
+    var bossDelayedAnnounced: Bool = false
+    var chefFellAt: Double = 0
+    var shakeTimer: Double = 0
+    var shakeMagnitude: CGFloat = 0
+    var damageNumbersAlive: Int = 0
 
     // Entrada
-    private var buttons: [(id: String, node: SKNode)] = []
-    private var joystickTouch: UITouch? = nil
-    private var joystickOrigin: CGPoint = CGPoint.zero
-    private var joystickVector: CGPoint = CGPoint.zero
-    private let joystickBase = SKShapeNode(circleOfRadius: 62)
-    private let joystickKnob = SKShapeNode(circleOfRadius: 27)
+    var buttons: [(id: String, node: SKNode)] = []
+    var joystickTouch: UITouch? = nil
+    var joystickOrigin: CGPoint = CGPoint.zero
+    var joystickVector: CGPoint = CGPoint.zero
+    let joystickBase = SKShapeNode(circleOfRadius: 62)
+    let joystickKnob = SKShapeNode(circleOfRadius: 27)
 
     // HUD
-    private var hpBack = SKSpriteNode()
-    private var hpFill = SKSpriteNode()
-    private var hpLabel = SKLabelNode()
-    private var xpBack = SKSpriteNode()
-    private var xpFill = SKSpriteNode()
-    private var levelLabel = SKLabelNode()
-    private var timerLabel = SKLabelNode()
-    private var timerPill = SKShapeNode()
-    private var killsLabel = SKLabelNode()
-    private var killsIcon = SKSpriteNode()
-    private let pauseButton = SKNode()
-    private let bossBarNode = SKNode()
-    private var bossBack = SKSpriteNode()
-    private var bossFill = SKSpriteNode()
-    private var bossNameLabel = SKLabelNode()
-    private let weaponIconsNode = SKNode()
-    private var bannerLabel = SKLabelNode()
-    private var bannerSubLabel = SKLabelNode()
-    private var hpBarWidth: CGFloat = 128
-    private var xpBarWidth: CGFloat = 300
-    private var bossBarWidth: CGFloat = 300
+    var hpBack = SKSpriteNode()
+    var hpFill = SKSpriteNode()
+    var hpLabel = SKLabelNode()
+    var xpBack = SKSpriteNode()
+    var xpFill = SKSpriteNode()
+    var levelLabel = SKLabelNode()
+    var timerLabel = SKLabelNode()
+    var timerPill = SKShapeNode()
+    var killsLabel = SKLabelNode()
+    var killsIcon = SKSpriteNode()
+    let pauseButton = SKNode()
+    let bossBarNode = SKNode()
+    var bossBack = SKSpriteNode()
+    var bossFill = SKSpriteNode()
+    var bossNameLabel = SKLabelNode()
+    let weaponIconsNode = SKNode()
+    var bannerLabel = SKLabelNode()
+    var bannerSubLabel = SKLabelNode()
+    var hpBarWidth: CGFloat = 128
+    var xpBarWidth: CGFloat = 300
+    var bossBarWidth: CGFloat = 300
 
     // Servicios
-    private let sound = SoundEngine()
-    private var textureCache: [String: SKTexture] = [:]
-    private let lightHaptic = UIImpactFeedbackGenerator(style: .light)
-    private let mediumHaptic = UIImpactFeedbackGenerator(style: .medium)
-    private let heavyHaptic = UIImpactFeedbackGenerator(style: .heavy)
-    private let notifyHaptic = UINotificationFeedbackGenerator()
+    let sound = SoundEngine()
+    var textureCache: [String: SKTexture] = [:]
+    let lightHaptic = UIImpactFeedbackGenerator(style: .light)
+    let mediumHaptic = UIImpactFeedbackGenerator(style: .medium)
+    let heavyHaptic = UIImpactFeedbackGenerator(style: .heavy)
+    let notifyHaptic = UINotificationFeedbackGenerator()
 
     // MARK: Estadísticas derivadas (pasivas aplicadas)
 
-    private func weaponLevel(_ id: WeaponID) -> Int { weapons[id] ?? 0 }
-    private func passiveLevel(_ id: PassiveID) -> Int { passives[id] ?? 0 }
+    func weaponLevel(_ id: WeaponID) -> Int { weapons[id] ?? 0 }
+    func passiveLevel(_ id: PassiveID) -> Int { passives[id] ?? 0 }
 
-    private var maxHP: Double {
-        Balance.playerHP + Double(passiveLevel(.corazon)) * 18.0
+    var maxHP: Double {
+        a4P1Character.baseHP + Double(passiveLevel(.corazon)) * 18.0
     }
-    private var playerSpeed: CGFloat {
+    var a4P2MaxHP: Double {
+        a4P2Character.baseHP + Double(passiveLevel(.corazon)) * 18.0
+    }
+    var playerSpeed: CGFloat {
         let chili: CGFloat = chiliTimer > 0 ? 1.30 : 1.0
-        return Balance.playerSpeed * (1.0 + CGFloat(passiveLevel(.patas)) * 0.08) * chili
+        return a4P1Character.baseSpeed * (1.0 + CGFloat(passiveLevel(.patas)) * 0.08) * chili
     }
-    private var magnetRadius: CGFloat {
+    var magnetRadius: CGFloat {
         if magnetTimer > 0 { return 1100 }
-        return 95.0 + CGFloat(passiveLevel(.iman)) * 52.0
+        return 95.0 + CGFloat(passiveLevel(.iman)) * 52.0 + (a4P1Character == .caona || (a4Coop && a4P2Character == .caona) ? 45 : 0)
     }
     /// El café acelera TODAS las cadencias (los cooldowns corren más rápido).
-    private var hasteMult: Double { coffeeTimer > 0 ? 1.38 : 1.0 }
-    private var armorPoints: Double {
-        Double(passiveLevel(.cascara)) * 1.5   // 5 niveles quitan 7,5: ayuda, no anula
+    var hasteMult: Double { coffeeTimer > 0 ? 1.38 : 1.0 }
+    var armorPoints: Double {
+        Double(passiveLevel(.cascara)) * 1.5 + a4P1Character.armor
     }
-    private var critChance: Double {
+    var critChance: Double {
         0.05 + Double(passiveLevel(.suerte)) * 0.06
     }
-    private var heartChance: Double {
+    var heartChance: Double {
         let base = 0.006 + Double(passiveLevel(.suerte)) * 0.006
         return isBloodRun ? base * Balance.lunaHeartChanceMult : base
     }
-    private var score: Int {
+    var score: Int {
         let base = kills * 10 + Int(elapsed) * 5 + level * 100 + scoreBonus
             + (endedInVictory ? 5000 : 0)
         return isBloodRun ? Int(Double(base) * Balance.lunaScoreMult) : base
     }
     // Perillas de corrida según modo, en un solo sitio (nada de ternarios
     // esparcidos que luego se desincronizan).
-    private var contactIFramesNow: Double {
+    var contactIFramesNow: Double {
         isBloodRun ? Balance.lunaContactIFrames : Balance.contactIFrames
     }
-    private var heartHealNow: Double {
+    var heartHealNow: Double {
         isBloodRun ? Balance.lunaHeartHeal : Balance.heartHeal
     }
-    private var sancochoHealNow: Double {
+    var sancochoHealNow: Double {
         isBloodRun ? Balance.lunaSancochoHeal : Balance.sancochoHeal
     }
     // Safe area REAL, empujada por el view controller cuando la vista entra
@@ -1077,10 +1146,10 @@ final class GameScene: SKScene {
     // presentar en viewDidLoad, cuando aún valía CERO, y nada remaquetaba
     // después: por eso el reloj quedaba tapado por la Dynamic Island de
     // William. Respaldo a la vista solo mientras no ha llegado el aviso.
-    private var safeTop: CGFloat {
+    var safeTop: CGFloat {
         safeInsets.top > 0 ? safeInsets.top : (view?.safeAreaInsets.top ?? 0)
     }
-    private var safeBottom: CGFloat {
+    var safeBottom: CGFloat {
         safeInsets.bottom > 0 ? safeInsets.bottom : (view?.safeAreaInsets.bottom ?? 0)
     }
 
@@ -1104,11 +1173,12 @@ final class GameScene: SKScene {
 
     /// Redibuja la pantalla actual al tamaño/insets nuevos. En partida no
     /// hay nada que redibujar: el HUD ya se remaquetó en layoutHUD().
-    private func relayoutCurrentScreen() {
+    func relayoutCurrentScreen() {
         switch state {
         case .splash: showSplash()
         case .menu:
-            if showingHowTo { showHowTo() } else { showMenu() }
+            if a4ShowingSelect { a4ShowCharacterSelect() }
+            else if showingHowTo { showHowTo() } else { showMenu() }
         case .paused: showPause()
         case .levelUp: showLevelUpOverlay()
         case .ended: showEndOverlay()
@@ -1217,7 +1287,7 @@ final class GameScene: SKScene {
             object: nil)
     }
 
-    @objc private func appWillResignActive() {
+    @objc func appWillResignActive() {
         if state == .playing {
             endJoystick()
             showPause()
@@ -1238,7 +1308,7 @@ final class GameScene: SKScene {
 
     // MARK: Texturas y piezas de UI
 
-    private func tex(_ name: String) -> SKTexture {
+    func tex(_ name: String) -> SKTexture {
         // Atlas primero (salvo fase A legacy del smoke): la subtextura tiene
         // EXACTAMENTE el mismo size() que la suelta, así que makeSprite,
         // makeAspectSprite y los ciclos de animación no notan el cambio.
@@ -1246,7 +1316,7 @@ final class GameScene: SKScene {
         return looseTex(name)
     }
 
-    private func looseTex(_ name: String) -> SKTexture {
+    func looseTex(_ name: String) -> SKTexture {
         if let cached = textureCache[name] { return cached }
         let texture = SKTexture(imageNamed: name)
         // Pixel art crujiente; la ilustración grande de portada, suave.
@@ -1288,18 +1358,21 @@ final class GameScene: SKScene {
 
     static let fieldAtlasNames: [String] = {
         var names: [String] = []
-        for prefix in ["chicken", "chick", "fox", "rat", "raccoon", "bat", "chef"] {
-            for index in 1...4 { names.append("\(prefix)\(index)") }
+        for prefix in ["chicken", "cow", "horse", "caona", "kuku", "chick", "fox", "rat", "raccoon", "bat", "chef"] {
+            for index in 1...8 { names.append("\(prefix)\(index)") }
         }
         names += ["chick", "barn", "tree", "rock", "fence_h", "fence_v", "lantern",
                   "well", "tractor", "hay", "hay_damaged", "hay_gold",
                   "gun_shotgun", "gun_rifle", "gun_minigun", "gun_launcher", "star",
                   "corn", "egg", "feather", "bullet", "grenade", "heart",
-                  "magnet", "shield", "chili", "coffee", "bomb", "goldenegg", "chest"]
+                  "magnet", "shield", "chili", "coffee", "bomb", "goldenegg", "chest",
+                  "weapon_milk", "weapon_bell", "weapon_lasso", "weapon_horseshoe",
+                  "weapon_macana", "weapon_roots", "milk_splash", "slingshot_stone",
+                  "spit", "trap"]
         return names
     }()
 
-    private func buildFieldAtlas() {
+    func buildFieldAtlas() {
         if !Perf.useFieldAtlas {
             atlasReport = "CLUCK_ATLAS desactivado por flag"
             print(atlasReport)
@@ -1419,11 +1492,11 @@ final class GameScene: SKScene {
     /// Ciclo de 4 frames cacheado ("chicken" -> chicken1...4). Si un frame
     /// faltara en el bundle se repite el anterior (y "chick" cae a chick.png):
     /// degradar con elegancia, jamás crashear ni enseñar un hueco.
-    private func animFrames(_ prefix: String) -> [SKTexture] {
+    func animFrames(_ prefix: String) -> [SKTexture] {
         if let cached = frameCache[prefix] { return cached }
         var frames: [SKTexture] = []
         var last: SKTexture? = nil
-        for index in 1...4 {
+        for index in 1...8 {
             let name = "\(prefix)\(index)"
             if UIImage(named: name) != nil {
                 last = tex(name)
@@ -1433,14 +1506,14 @@ final class GameScene: SKScene {
             if let frame = last { frames.append(frame) }
         }
         if frames.isEmpty { frames = [tex(prefix + "1")] }
-        while frames.count < 4 { frames.append(frames[frames.count - 1]) }
+        while frames.count < 8 { frames.append(frames[frames.count - 1]) }
         frameCache[prefix] = frames
         return frames
     }
 
     func cycleFrame(_ phase: Double) -> Int {
         let wrapped = phase - floor(phase)
-        return min(3, max(0, Int(wrapped * 4.0)))
+        return min(5, max(0, Int(wrapped * 6.0))) // 1-6 caminar; 7 idle, 8 ataque
     }
 
     /// Volteo con histéresis: hace falta intención clara (no un temblor del
@@ -1458,9 +1531,9 @@ final class GameScene: SKScene {
 
     /// Precalienta texturas y ciclos en el splash: que la primera horda no
     /// pague la decodificación de PNGs en mitad de la partida.
-    private func preloadTextures() {
+    func preloadTextures() {
         buildFieldAtlas()   // si falla, tex() cae a sueltas y nadie se entera
-        for prefix in ["chicken", "chick", "fox", "rat", "raccoon", "bat", "chef"] {
+        for prefix in ["chicken", "cow", "horse", "caona", "kuku", "chick", "fox", "rat", "raccoon", "bat", "chef"] {
             _ = animFrames(prefix)
         }
         for name in ["ground", "corn", "egg", "feather", "bullet", "grenade",
@@ -1495,9 +1568,9 @@ final class GameScene: SKScene {
     // son 4 texturas blancas generadas una vez (disco suave, elipse, anillo,
     // arco de picotazo) teñidas por color: sprites normales, agrupables.
 
-    private var fxTextureCache: [String: SKTexture] = [:]
+    var fxTextureCache: [String: SKTexture] = [:]
 
-    private func fxTexture(_ key: String, size: CGFloat,
+    func fxTexture(_ key: String, size: CGFloat,
                            draw: (CGContext, CGRect) -> Void) -> SKTexture {
         if let cached = fxTextureCache[key] { return cached }
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size))
@@ -1512,7 +1585,7 @@ final class GameScene: SKScene {
     }
 
     /// Disco blanco con borde suave (sombras, halos, niebla, humo, destellos).
-    private func softDiscTexture() -> SKTexture {
+    func softDiscTexture() -> SKTexture {
         return fxTexture("disc", size: 128) { ctx, rect in
             let space = CGColorSpaceCreateDeviceRGB()
             let colors = [SKColor(white: 1, alpha: 1).cgColor,
@@ -1532,7 +1605,7 @@ final class GameScene: SKScene {
     /// Degradado vertical blanco (opaco en un extremo, cero en el otro),
     /// para velos de menú SIN borde duro: el arte 3.1 ya trae sus zonas
     /// oscuras y un rectángulo sólido le cortaba la luna y las patas.
-    private func gradientTexture(darkAtTop: Bool) -> SKTexture {
+    func gradientTexture(darkAtTop: Bool) -> SKTexture {
         return fxTexture(darkAtTop ? "veilTop" : "veilBottom", size: 128) { ctx, rect in
             let space = CGColorSpaceCreateDeviceRGB()
             let colors = [SKColor(white: 1, alpha: 1).cgColor,
@@ -1550,7 +1623,7 @@ final class GameScene: SKScene {
     }
 
     /// Anillo blanco fino; el grosor escala con el radio, como una onda.
-    private func ringTexture(thin: Bool = false) -> SKTexture {
+    func ringTexture(thin: Bool = false) -> SKTexture {
         return fxTexture(thin ? "ringThin" : "ring", size: 256) { ctx, rect in
             ctx.setStrokeColor(SKColor.white.cgColor)
             ctx.setLineWidth(thin ? 3.5 : 9)
@@ -1559,7 +1632,7 @@ final class GameScene: SKScene {
     }
 
     /// Arco de picotazo (antes: un CGPath + SKShapeNode por picotazo).
-    private func slashTexture() -> SKTexture {
+    func slashTexture() -> SKTexture {
         return fxTexture("slash", size: 128) { ctx, rect in
             ctx.setStrokeColor(SKColor.white.cgColor)
             ctx.setLineWidth(10)
@@ -1572,7 +1645,7 @@ final class GameScene: SKScene {
         }
     }
 
-    private func fxSprite(_ texture: SKTexture, width: CGFloat, height: CGFloat,
+    func fxSprite(_ texture: SKTexture, width: CGFloat, height: CGFloat,
                           color: SKColor, alpha: CGFloat = 1) -> SKSpriteNode {
         let sprite = SKSpriteNode(texture: texture)
         sprite.size = CGSize(width: max(1, width), height: max(1, height))
@@ -1582,17 +1655,17 @@ final class GameScene: SKScene {
         return sprite
     }
 
-    private func makeSprite(_ name: String, width: CGFloat, height: CGFloat) -> SKSpriteNode {
+    func makeSprite(_ name: String, width: CGFloat, height: CGFloat) -> SKSpriteNode {
         let sprite = SKSpriteNode(texture: tex(name))
         sprite.size = CGSize(width: max(1, width), height: max(1, height))
         return sprite
     }
 
-    private func makeSprite(_ name: String, size: CGFloat) -> SKSpriteNode {
+    func makeSprite(_ name: String, size: CGFloat) -> SKSpriteNode {
         return makeSprite(name, width: size, height: size)
     }
 
-    private func makeShadow(width: CGFloat) -> SKSpriteNode {
+    func makeShadow(width: CGFloat) -> SKSpriteNode {
         let shadow = fxSprite(softDiscTexture(), width: max(2, width),
                               height: max(1, width * 0.34),
                               color: SKColor.black, alpha: 0.42)
@@ -1601,19 +1674,19 @@ final class GameScene: SKScene {
     }
 
     /// ¿Vale la pena dibujar este efecto? Fuera de pantalla no nace (Alpha 2.2).
-    private func nearScreen(_ point: CGPoint, margin: CGFloat = 90) -> Bool {
+    func nearScreen(_ point: CGPoint, margin: CGFloat = 90) -> Bool {
         return abs(point.x - cameraNode.position.x) <= size.width / 2 + margin
             && abs(point.y - cameraNode.position.y) <= size.height / 2 + margin
     }
 
     /// Tope global de partículas sueltas (plumas, paja, humo, casquillos...).
     /// Devuelve false si el campo ya está lleno de confeti.
-    private var fxCapNow: Int {
+    var fxCapNow: Int {
         if legacyPerfMode { return Perf.fxCapLegacy }
         return qualityLevel >= 2 ? 18 : (qualityLevel == 1 ? 34 : Perf.fxCap)
     }
 
-    private func claimFX(_ count: Int = 1) -> Bool {
+    func claimFX(_ count: Int = 1) -> Bool {
         if fxAlive + count > fxCapNow { return false }
         fxAlive += count
         return true
@@ -1727,7 +1800,7 @@ final class GameScene: SKScene {
         for prop in props { prop.glowNode?.isHidden = minimum }
     }
 
-    private func releaseFX(_ count: Int = 1) {
+    func releaseFX(_ count: Int = 1) {
         fxAlive = max(0, fxAlive - count)
     }
 
@@ -1751,7 +1824,7 @@ final class GameScene: SKScene {
     // justo la que descentraba): makeTextBlock parte las líneas a mano
     // —ambas fuentes son monoespaciadas— y centra el bloque por tinta.
 
-    private func resolvedFontSize(_ size: CGFloat, font: String) -> CGFloat {
+    func resolvedFontSize(_ size: CGFloat, font: String) -> CGFloat {
         // Press Start 2P es ANCHA (cada glifo 1 em) y VT323 es pequeña para
         // su cuerpo: se reescala aquí una sola vez para que los tamaños
         // pedidos en el código sigan significando lo mismo que en Alpha 1.
@@ -1760,7 +1833,7 @@ final class GameScene: SKScene {
         return size
     }
 
-    private func opticalCenterEm(_ fontName: String?) -> CGFloat {
+    func opticalCenterEm(_ fontName: String?) -> CGFloat {
         if fontName == "PressStart2P-Regular" { return 0.555 }
         if fontName == "VT323-Regular" { return 0.26 }
         return 0.34   // Avenir Next de emergencia
@@ -1769,7 +1842,7 @@ final class GameScene: SKScene {
     /// Coloca una etiqueta para que el centro óptico de su tinta quede en
     /// `point` (en horizontal respeta su alineación: centro, izquierda o
     /// derecha de la tinta, no de la caja de avances).
-    private func place(_ label: SKLabelNode, at point: CGPoint) {
+    func place(_ label: SKLabelNode, at point: CGPoint) {
         var x = point.x
         if label.fontName == "PressStart2P-Regular" {
             switch label.horizontalAlignmentMode {
@@ -1783,7 +1856,7 @@ final class GameScene: SKScene {
                                  y: point.y - opticalCenterEm(label.fontName) * label.fontSize)
     }
 
-    private func makeLabel(_ text: String, size: CGFloat, color: SKColor = Palette.cream,
+    func makeLabel(_ text: String, size: CGFloat, color: SKColor = Palette.cream,
                            font: String = Fonts.heavy,
                            align: SKLabelHorizontalAlignmentMode = .center) -> SKLabelNode {
         let label = SKLabelNode(fontNamed: font)
@@ -1804,13 +1877,13 @@ final class GameScene: SKScene {
     }
 
     /// Ancho de un carácter: ambas fuentes pixel son monoespaciadas.
-    private func charWidthEm(_ font: String) -> CGFloat {
+    func charWidthEm(_ font: String) -> CGFloat {
         if font == "PressStart2P-Regular" { return 1.0 }
         if font == "VT323-Regular" { return 0.40 }
         return 0.54
     }
 
-    private func wrappedLines(_ text: String, maxChars: Int) -> [String] {
+    func wrappedLines(_ text: String, maxChars: Int) -> [String] {
         var lines: [String] = []
         for paragraph in text.components(separatedBy: "\n") {
             var current = ""
@@ -1833,7 +1906,7 @@ final class GameScene: SKScene {
     /// Bloque de texto con wrap propio, centrado por tinta en su origen
     /// (o colgando de él si topAnchored). Si no cabe en maxHeight, la fuente
     /// baja un poco antes que desbordar la carta o el panel.
-    private func makeTextBlock(_ text: String, size: CGFloat,
+    func makeTextBlock(_ text: String, size: CGFloat,
                                color: SKColor = Palette.cream,
                                font: String = Fonts.demi,
                                align: SKLabelHorizontalAlignmentMode = .center,
@@ -1865,7 +1938,7 @@ final class GameScene: SKScene {
         return node
     }
 
-    private func makePanel(width: CGFloat, height: CGFloat,
+    func makePanel(width: CGFloat, height: CGFloat,
                            fill: SKColor = Palette.panel,
                            stroke: SKColor = Palette.goldDark,
                            radius: CGFloat = 18, lineWidth: CGFloat = 2) -> SKShapeNode {
@@ -1888,7 +1961,7 @@ final class GameScene: SKScene {
     }
 
     /// Botón de menú: se registra solo para que el toque lo encuentre.
-    private func makeButton(id: String, text: String, width: CGFloat, height: CGFloat = 58,
+    func makeButton(id: String, text: String, width: CGFloat, height: CGFloat = 58,
                             fill: SKColor = Palette.buttonDark, fontSize: CGFloat = 21,
                             textColor: SKColor = Palette.cream) -> SKNode {
         let container = SKNode()
@@ -1907,7 +1980,7 @@ final class GameScene: SKScene {
         return container
     }
 
-    private func makeBar(height: CGFloat, fillColor: SKColor) -> (back: SKSpriteNode, fill: SKSpriteNode) {
+    func makeBar(height: CGFloat, fillColor: SKColor) -> (back: SKSpriteNode, fill: SKSpriteNode) {
         let back = SKSpriteNode(color: Palette.barBack, size: CGSize(width: 100, height: height + 4))
         back.anchorPoint = CGPoint(x: 0, y: 0.5)
         let fill = SKSpriteNode(color: fillColor, size: CGSize(width: 100, height: height))
@@ -1916,7 +1989,7 @@ final class GameScene: SKScene {
         return (back, fill)
     }
 
-    private func setBar(_ back: SKSpriteNode, _ fill: SKSpriteNode,
+    func setBar(_ back: SKSpriteNode, _ fill: SKSpriteNode,
                         x: CGFloat, y: CGFloat, width: CGFloat) {
         back.position = CGPoint(x: x - 2, y: y)
         back.size = CGSize(width: max(2, width + 4), height: back.size.height)
@@ -1924,7 +1997,7 @@ final class GameScene: SKScene {
         fill.size = CGSize(width: max(1, width), height: fill.size.height)
     }
 
-    private func fillBar(_ fill: SKSpriteNode, width: CGFloat, fraction: Double) {
+    func fillBar(_ fill: SKSpriteNode, width: CGFloat, fraction: Double) {
         let f = CGFloat(clampD(fraction, 0, 1))
         fill.size = CGSize(width: max(0.5, width * f), height: fill.size.height)
         fill.isHidden = f <= 0.001
@@ -1932,7 +2005,7 @@ final class GameScene: SKScene {
 
     // MARK: HUD
 
-    private func buildHUD() {
+    func buildHUD() {
         let xp = makeBar(height: 9, fillColor: Palette.xpCyan)
         xpBack = xp.back
         xpFill = xp.fill
@@ -2044,7 +2117,7 @@ final class GameScene: SKScene {
     /// horda te echó). Se apagan en cuanto el objetivo se ve, y al acabar
     /// la corrida. Sin texto: una etiqueta que cambia por frame se
     /// re-rasteriza por frame. La llama refreshHUD, con la cámara ya movida.
-    private func updateEdgeArrows() {
+    func updateEdgeArrows() {
         var targets: [(point: CGPoint, key: String, icon: String,
                        tint: SKColor, blend: CGFloat, color: SKColor)] = []
         if state == .playing || state == .paused || state == .levelUp {
@@ -2104,7 +2177,7 @@ final class GameScene: SKScene {
         }
     }
 
-    private func layoutHUD() {
+    func layoutHUD() {
         let w = size.width
         let h = size.height
         let top = h / 2 - max(safeTop, 14)
@@ -2148,11 +2221,11 @@ final class GameScene: SKScene {
 
     /// Asigna texto solo si cambió: cada cambio de SKLabelNode re-renderiza
     /// su textura, y esto corría 5 etiquetas x 60 fps (Alpha 2.2).
-    private func setText(_ label: SKLabelNode, _ text: String) {
+    func setText(_ label: SKLabelNode, _ text: String) {
         if label.text != text { label.text = text }
     }
 
-    private func refreshHUD() {
+    func refreshHUD() {
         fillBar(hpFill, width: hpBarWidth, fraction: hp / maxHP)
         hpFill.color = (hp / maxHP < 0.30) ? Palette.red : Palette.green
         // Enteros cacheados: ni interpolar 3 strings por frame para nada.
@@ -2207,7 +2280,7 @@ final class GameScene: SKScene {
     /// aros dorados + Balance.maxPassives aros cian, los vacíos apagados.
     /// Se lee de un vistazo qué llevas, a qué nivel y cuánto hueco queda,
     /// sin tapar la acción (una fila de ~30 pt pegada al safe area).
-    private func refreshWeaponIcons() {
+    func refreshWeaponIcons() {
         weaponIconsNode.removeAllChildren()
         let ownedWeapons = WeaponID.allCases.filter { weaponLevel($0) > 0 }
         let ownedPassives = PassiveID.allCases.filter { passiveLevel($0) > 0 }
@@ -2231,7 +2304,7 @@ final class GameScene: SKScene {
         }
     }
 
-    private func addSlotIcon(at x: CGFloat, radius: CGFloat, stroke: SKColor,
+    func addSlotIcon(at x: CGFloat, radius: CGFloat, stroke: SKColor,
                              icon: String?, level: Int, badgeColor: SKColor) {
         let ring = SKShapeNode(circleOfRadius: radius)
         ring.fillColor = SKColor(red: 0.05, green: 0.06, blue: 0.12,
@@ -2259,7 +2332,7 @@ final class GameScene: SKScene {
         weaponIconsNode.addChild(lv)
     }
 
-    private func showBanner(_ text: String, sub: String = "", color: SKColor = Palette.gold) {
+    func showBanner(_ text: String, sub: String = "", color: SKColor = Palette.gold) {
         bannerLabel.removeAllActions()
         bannerSubLabel.removeAllActions()
         bannerLabel.text = text
@@ -2289,12 +2362,12 @@ final class GameScene: SKScene {
 
     // MARK: Pantallas
 
-    private func clearOverlay() {
+    func clearOverlay() {
         overlayNode.removeAllChildren()
         buttons.removeAll()
     }
 
-    private func dimScreen(alpha: CGFloat = 0.72) {
+    func dimScreen(alpha: CGFloat = 0.72) {
         let dim = SKSpriteNode(color: SKColor(red: 0.02, green: 0.03, blue: 0.08, alpha: alpha),
                                size: CGSize(width: size.width + 40, height: size.height + 40))
         dim.zPosition = -1
@@ -2303,7 +2376,7 @@ final class GameScene: SKScene {
 
     /// Splash de estudio: arte + VANKONIG STUDIOS con fade/escala y cacareo.
     /// ~1,6 s o un toque, lo que llegue antes.
-    private func showSplash() {
+    func showSplash() {
         state = .splash
         splashFinished = false
         worldNode.isPaused = true
@@ -2366,14 +2439,14 @@ final class GameScene: SKScene {
         ]))
     }
 
-    private func finishSplash() {
+    func finishSplash() {
         if splashFinished || state != .splash { return }
         splashFinished = true
         overlayNode.removeAllActions()
         showMenu()
     }
 
-    private func showMenu() {
+    func showMenu() {
         state = .menu
         showingHowTo = false
         worldNode.isPaused = true
@@ -2466,7 +2539,7 @@ final class GameScene: SKScene {
 
         let subtitle = makeTextBlock(blood
                 ? "La luna entera en sangre.\nMás daño, menos cura. Puntos x2,5."
-                : "El último pollo de la granja.\nSobrevive la noche. Derrota a El Chef.",
+                : "La granja entera se defiende.\nSobrevive la noche. Derrota a El Chef.",
                                      size: 17, color: Palette.lantern, font: Fonts.demi,
                                      maxWidth: w - 44)
         subtitle.position = CGPoint(x: 0, y: titleY - 64)
@@ -2568,13 +2641,13 @@ final class GameScene: SKScene {
         mute.zPosition = 3
         overlayNode.addChild(mute)
 
-        let version = makeLabel("Alpha 3.1 · 0.3.1 · Vankonig Studios", size: 13,
+        let version = makeLabel("Alpha 4 · 0.4.0 · Vankonig Studios", size: 13,
                                 color: Palette.dimText, font: Fonts.demi)
         place(version, at: CGPoint(x: 0, y: base + 12))
         overlayNode.addChild(version)
     }
 
-    private func showHowTo() {
+    func showHowTo() {
         state = .menu
         showingHowTo = true
         worldNode.isPaused = true
@@ -2590,12 +2663,12 @@ final class GameScene: SKScene {
         overlayNode.addChild(title)
 
         let lines: [(String, String)] = [
-            ("chicken1", "Arrastra el dedo para correr.\nEl pollo ataca solo, tú esquivas.\nRodeado = sopa: no te quedes quieto."),
-            ("gun_shotgun", "Cada arma tiene su distancia:\nescopeta casi encima, rifle el único\nlargo, lanzahuevos no pega de cerca."),
-            ("fox1", "Si un zorro tiembla, va a saltar;\nel murciélago pica en recta. Al\nmapache, flanquéalo: de frente aguanta."),
-            ("hay", "Rompe pajares acercándote. Tienes\n2 veces OTRA MANO por noche, y las\nflechas del borde marcan jefes y cofres."),
-            ("fence_h", "Mini-jefes 3:15, 5:40 y 7:35, un\ncofre cada uno. El Chef a las 8:30.\nGraneros y cercas son tu escudo."),
-            ("chef1", "LUNA DE SANGRE es la noche cruel\nentera: más daño, menos cura,\npuntos x2,5 y récord aparte.")
+            ("chicken1", "Elige defensor: pollo, vaca, caballo\ny una guardiana secreta. Cada uno\ntiene armas y especial propios."),
+            ("cow1", "CO-OP: P1 usa la mitad izquierda y\nP2 la derecha. Arsenal compartido;\nsi uno cae, el otro lo revive."),
+            ("fox1", "Zorros, ratas, murciélagos y mapaches\ntambién disparan de lejos. La línea\nroja avisa: muévete y esquiva."),
+            ("star", "El botón ★ se carga matando. Arma al\nmáximo + pasiva correcta = EVOLUCIÓN.\n4 armas + 4 pasivas por equipo."),
+            ("hay", "Brújula arriba a la derecha: jefes,\ncofres y eventos. Tormenta, fuego,\nluna llena y toros cambian la noche."),
+            ("chef1", "Desbloquea jugando. Mini-jefes dan\ncofre; El Chef llega a las 8:30.\nLUNA DE SANGRE guarda un secreto.")
         ]
         var y = h / 2 - max(safeTop, 18) - 118
         let step = min(92, (h - 250) / CGFloat(lines.count))
@@ -2620,7 +2693,7 @@ final class GameScene: SKScene {
         overlayNode.addChild(back)
     }
 
-    private func showPause() {
+    func showPause() {
         state = .paused
         worldNode.isPaused = true
         endJoystick()
@@ -2632,7 +2705,7 @@ final class GameScene: SKScene {
         panel.zPosition = 0
         overlayNode.addChild(panel)
 
-        let chicken = makeSprite("chicken1", size: 64)
+        let chicken = makeSprite(a4P1Character.prefix + "1", size: 58)
         chicken.position = CGPoint(x: 0, y: 166)
         chicken.zPosition = 1
         overlayNode.addChild(chicken)
@@ -2642,7 +2715,7 @@ final class GameScene: SKScene {
         title.zPosition = 1
         overlayNode.addChild(title)
 
-        let stats = makeLabel("\(isBloodRun ? "Luna" : "Noche")  ·  \(formatTime(elapsed))  ·  Nv \(level)  ·  \(kills) derrotados",
+        let stats = makeLabel("\(a4Coop ? "CO-OP · " : "")\(a4P1Character.name)\(a4Coop ? " + " + a4P2Character.name : "") · \(isBloodRun ? "Luna" : "Noche")  ·  \(formatTime(elapsed))  ·  Nv \(level)  ·  \(kills) derrotados",
                               size: 14.5, color: Palette.dimText, font: Fonts.demi)
         place(stats, at: CGPoint(x: 0, y: 80))
         stats.zPosition = 1
@@ -2682,7 +2755,7 @@ final class GameScene: SKScene {
         overlayNode.addChild(menu)
     }
 
-    private func showLevelUpOverlay() {
+    func showLevelUpOverlay() {
         clearOverlay()
         dimScreen(alpha: 0.66)
         let w = size.width
@@ -2818,7 +2891,7 @@ final class GameScene: SKScene {
         overlayNode.addChild(hint)
     }
 
-    private func showEndOverlay() {
+    func showEndOverlay() {
         clearOverlay()
         dimScreen(alpha: endedInVictory ? 0.58 : 0.76)
         if isBloodRun {
@@ -2832,7 +2905,7 @@ final class GameScene: SKScene {
         let w = size.width
         let h = size.height
 
-        let hero = makeSprite(endedInVictory ? "chicken1" : "chef1",
+        let hero = makeSprite(endedInVictory ? a4P1Character.prefix + "1" : "chef1",
                               size: endedInVictory ? 120 : 150)
         hero.position = CGPoint(x: 0, y: h * 0.30)
         hero.zPosition = 1
@@ -2867,7 +2940,12 @@ final class GameScene: SKScene {
         sub.zPosition = 1
         overlayNode.addChild(sub)
 
-        if newRecord {
+        if !a4UnlockNotice.isEmpty {
+            let badge = makeLabel("★ \(a4UnlockNotice) ★", size: 16, color: Palette.gold)
+            place(badge, at: CGPoint(x: 0, y: h * 0.30 - 158))
+            badge.zPosition = 1
+            overlayNode.addChild(badge)
+        } else if newRecord {
             let badge = makeLabel(isBloodRun ? "★ ¡RÉCORD DE LUNA! ★" : "★ ¡NUEVO RÉCORD! ★",
                                   size: 17, color: Palette.gold)
             place(badge, at: CGPoint(x: 0, y: h * 0.30 - 158))
@@ -2929,7 +3007,7 @@ final class GameScene: SKScene {
     /// Normal = las claves de siempre, intactas (el récord de William no
     /// se mueve ni se pierde). Luna = cluck.blood.* Sin valor por defecto
     /// en el parámetro a propósito: un llamante olvidado no compila.
-    private func loadRecords(_ mode: RunMode) -> (time: Double, kills: Int, victories: Int, score: Int) {
+    func loadRecords(_ mode: RunMode) -> (time: Double, kills: Int, victories: Int, score: Int) {
         let defaults = UserDefaults.standard
         let prefix = mode == .bloodMoon ? "cluck.blood." : "cluck."
         return (defaults.double(forKey: prefix + "bestTime"),
@@ -2938,7 +3016,7 @@ final class GameScene: SKScene {
                 defaults.integer(forKey: prefix + "bestScore"))
     }
 
-    private func saveRecords() {
+    func saveRecords() {
         let defaults = UserDefaults.standard
         let prefix = runMode == .bloodMoon ? "cluck.blood." : "cluck."
         let old = loadRecords(runMode)
@@ -2953,7 +3031,7 @@ final class GameScene: SKScene {
 
     // MARK: Mundo y comienzo de partida
 
-    private func prepareWorld() {
+    func prepareWorld() {
         worldNode.removeAllChildren()
         groundTiles.removeAll()
         props.removeAll()
@@ -3012,7 +3090,7 @@ final class GameScene: SKScene {
         shadow.position = CGPoint(x: 0, y: -30)
         playerNode.addChild(shadow)
 
-        playerSprite = makeSprite("chicken1", size: 78)   // x1.05: aire del galope, radio intacto
+        playerSprite = makeSprite(a4P1Character.prefix + "1", width: a4P1Character.displaySize * 1.25, height: a4P1Character.displaySize)
         playerBaseScaleX = abs(playerSprite.xScale)
         playerBaseScaleY = abs(playerSprite.yScale)
         playerSprite.zPosition = 0
@@ -3032,12 +3110,13 @@ final class GameScene: SKScene {
         muzzleFlash.blendMode = .add
         playerNode.addChild(muzzleFlash)
         worldNode.addChild(playerNode)
+        a4PreparePlayers()
 
         cameraNode.position = CGPoint.zero
         updateGroundTiles()
     }
 
-    private func rebuildGroundTiles() {
+    func rebuildGroundTiles() {
         lastGroundBase = CGPoint(x: 1e9, y: 1e9)
         for tile in groundTiles { tile.removeFromParent() }
         groundTiles.removeAll()
@@ -3058,7 +3137,7 @@ final class GameScene: SKScene {
 
     /// La hierba no existe de verdad: es una rejilla que se recoloca bajo la
     /// cámara, pegada a la cuadrícula del mundo. Mundo infinito, memoria fija.
-    private func updateGroundTiles() {
+    func updateGroundTiles() {
         if groundTiles.isEmpty || groundCols == 0 { return }
         let cam = cameraNode.position
         let baseX = floor((cam.x - size.width / 2) / tileSize) * tileSize
@@ -3078,7 +3157,7 @@ final class GameScene: SKScene {
         }
     }
 
-    private func xpRequired(forLevel current: Int) -> Int {
+    func xpRequired(forLevel current: Int) -> Int {
         // Alpha 3: 6, 11, 16, 23, 29... N10=72, N20=201, N25=288. OJO, la
         // cola se APLANÓ a propósito (0,5 -> 0,29) y subió el arranque: al
         // cortar cofres/élites/luna el ingreso cae de ~6.700 a ~3.140 XP, y
@@ -3089,7 +3168,7 @@ final class GameScene: SKScene {
         return Int(6.0 + 4.8 * k + 0.29 * k * k)
     }
 
-    private func resetRunStats() {
+    func resetRunStats() {
         elapsed = 0
         kills = 0
         scoreBonus = 0
@@ -3097,10 +3176,10 @@ final class GameScene: SKScene {
         xp = 0
         xpNeeded = xpRequired(forLevel: 1)
         pendingLevels = 0
-        weapons = [.picotazo: 1]
+        weapons = a4StartingWeapons()
         passives = [:]
         cooldowns = [:]
-        hp = Balance.playerHP
+        hp = a4P1Character.baseHP
         invulnTimer = 0
         playerFlashTimer = 0
         spawnAccumulator = 0
@@ -3167,9 +3246,11 @@ final class GameScene: SKScene {
             arrow.node.isHidden = true
             arrow.key = ""
         }
+        a4ResetRun()
     }
 
-    private func startGame() {
+    func startGame() {
+        a4ShowingSelect = false
         // El modo de la corrida se fija ANTES de preparar el mundo: el
         // tinte, la niebla y el banner ya nacen en su luna. Reiniciar
         // desde pausa o fin conserva el modo a propósito.
@@ -3182,6 +3263,7 @@ final class GameScene: SKScene {
         worldNode.isPaused = false
         refreshWeaponIcons()
         refreshHUD()
+        a4StartRun()
         // Tres ratas de bienvenida para que el primer picotazo no tarde.
         for i in 0..<3 {
             let angle = CGFloat(i) * 2.1 + 0.6
@@ -3200,9 +3282,10 @@ final class GameScene: SKScene {
         sound.play("cluck", minInterval: 0)
     }
 
-    private func endRun(victory: Bool) {
+    func endRun(victory: Bool) {
         if state == .ended { return }
         endedInVictory = victory
+        if victory && isBloodRun { a4Unlock(.caona, reason: "¡CAONA DESBLOQUEADA!") }
         state = .ended
         endJoystick()
         saveRecords()
@@ -3237,9 +3320,9 @@ final class GameScene: SKScene {
             if state != .playing {
                 // Los botones mandan; si no se tocó ninguno y estamos en el
                 // título, cualquier toque es PRESS START.
-                if !handleButtonTap(at: point) && state == .menu && !showingHowTo {
+                if !handleButtonTap(at: point) && state == .menu && !showingHowTo && !a4ShowingSelect {
                     sound.play("cluck", minInterval: 0)
-                    startGame()
+                    a4ShowCharacterSelect()
                 }
                 return
             }
@@ -3252,6 +3335,7 @@ final class GameScene: SKScene {
                 showPause()
                 return
             }
+            if a4HandlePlayingTouch(touch, point: point) { return }
             if joystickTouch == nil {
                 joystickTouch = touch
                 joystickOrigin = point
@@ -3265,6 +3349,7 @@ final class GameScene: SKScene {
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        a4TouchesMoved(touches)
         guard let active = joystickTouch else { return }
         for touch in touches where touch === active {
             let point = touch.location(in: cameraNode)
@@ -3289,16 +3374,18 @@ final class GameScene: SKScene {
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        a4TouchesEnded(touches)
         for touch in touches where touch === joystickTouch {
             endJoystick()
         }
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        a4EndJoystick2()
         endJoystick()
     }
 
-    private func endJoystick() {
+    func endJoystick() {
         joystickTouch = nil
         joystickVector = CGPoint.zero
         joystickBase.isHidden = true
@@ -3306,7 +3393,7 @@ final class GameScene: SKScene {
     }
 
     @discardableResult
-    private func handleButtonTap(at point: CGPoint) -> Bool {
+    func handleButtonTap(at point: CGPoint) -> Bool {
         for button in buttons.reversed() {
             // Margen de dedo: los botones pequeños no deben exigir puntería.
             if button.node.calculateAccumulatedFrame().insetBy(dx: -8, dy: -8).contains(point) {
@@ -3317,7 +3404,8 @@ final class GameScene: SKScene {
         return false
     }
 
-    private func activate(_ id: String) {
+    func activate(_ id: String) {
+        if a4Activate(id) { return }
         switch id {
         case "play", "restart":
             sound.play("tap", minInterval: 0)
@@ -3393,6 +3481,8 @@ final class GameScene: SKScene {
         invulnTimer = max(0, invulnTimer - dt)
         // measure() solo lee relojes en smoke y solo en los 12 s medidos:
         // en el iPhone de William es una llamada directa y nada más.
+        a4Update(dt: dt)
+        if state != .playing { return }
         measure("hud") { updateBuffTimers(dt: dt) }
         measure("env") { updateEvents() }
 
@@ -3415,7 +3505,7 @@ final class GameScene: SKScene {
             updateGroundTiles()
             updateEnvironment(dt: dt)
         }
-        measure("hud") { refreshHUD() }
+        measure("hud") { refreshHUD(); a4RefreshHUD(dt: dt) }
 
         if smokeMode {
             // En CI nadie toca cartas: que la horda siga corriendo.
@@ -3478,8 +3568,8 @@ final class GameScene: SKScene {
         }
     }
 
-    private func updatePlayer(dt: Double) {
-        let vector = joystickVector
+    func updatePlayer(dt: Double) {
+        let vector = a4P1Down ? CGPoint.zero : joystickVector
         let positionBefore = playerNode.position
         isMoving = vLength(vector) > 0.05
         if isMoving {
@@ -3497,15 +3587,15 @@ final class GameScene: SKScene {
         // Nada de temporizadores que patinan.
         let travelled = vDist(playerNode.position, positionBefore)
         if travelled > 0.05 {
-            walkPhase += Double(travelled) / 94.0
+            walkPhase += Double(travelled) / 82.0
             let frame = cycleFrame(walkPhase)
             if frame != playerFrame {
                 playerFrame = frame
-                playerSprite.texture = animFrames("chicken")[frame]
+                playerSprite.texture = animFrames(a4P1Character.prefix)[frame]
             }
         } else if playerFrame != 0 {
             playerFrame = 0                     // idle: frame 1 y a respirar
-            playerSprite.texture = animFrames("chicken")[0]
+            playerSprite.texture = animFrames(a4P1Character.prefix)[6]
         }
 
         playerSprite.xScale = playerBaseScaleX * facing
@@ -3554,8 +3644,8 @@ final class GameScene: SKScene {
         }
     }
 
-    private func updateCamera(dt: Double) {
-        let target = playerNode.position
+    func updateCamera(dt: Double) {
+        let target = a4CameraTarget()
         let factor = CGFloat(min(1.0, dt * 9.0))
         cameraNode.position = vAdd(cameraNode.position,
                                    vScale(vSub(target, cameraNode.position), factor))
@@ -3568,16 +3658,16 @@ final class GameScene: SKScene {
         }
     }
 
-    private func shake(_ magnitude: CGFloat) {
+    func shake(_ magnitude: CGFloat) {
         shakeMagnitude = shakeTimer > 0 ? max(shakeMagnitude, magnitude) : magnitude
         shakeTimer = 0.25
     }
 
     // MARK: Aparición de enemigos
 
-    private var currentMinute: Int { Int(elapsed / 60.0) }
+    var currentMinute: Int { Int(elapsed / 60.0) }
 
-    private func updateSpawning(dt: Double) {
+    func updateSpawning(dt: Double) {
         // En smoke manda la reposición controlada (<=3/frame), no el reloj
         // de la noche: si no, cada corrida mediría una horda distinta.
         if smokeMode { return }
@@ -3634,7 +3724,7 @@ final class GameScene: SKScene {
         }
 
         let minute = min(currentMinute, Balance.spawnRate.count - 1)
-        var rate = Balance.spawnRate[minute]   // final: sin x1,08 escondido
+        var rate = Balance.spawnRate[minute] * (a4Coop ? 1.42 : 1.0)
         if isBloodRun { rate *= Balance.lunaSpawnMult }
         if bloodMoonActive { rate *= Balance.bloodMoonSpawnMult }   // solo noche normal
         if boss != nil {
@@ -3673,7 +3763,7 @@ final class GameScene: SKScene {
     /// Suelta la manada cuando hay créditos para ella. Si el tope de 85 no
     /// deja entera, nace parcial (mínimo 2) o espera: los créditos no se
     /// pierden, que la presión simulada es la que es.
-    private func releaseRatPackIfDue() {
+    func releaseRatPackIfDue() {
         let minute = min(max(currentMinute, 0), Balance.ratPackSize.count - 1)
         let wanted = Balance.ratPackSize[minute] + (isBloodRun ? 2 : 0)
         if ratCredits < wanted { return }
@@ -3731,7 +3821,7 @@ final class GameScene: SKScene {
         }
     }
 
-    private func pickEnemyKind() -> EnemyKind {
+    func pickEnemyKind() -> EnemyKind {
         // Desbloqueo progresivo: ratas y zorros → murciélagos (1:00) →
         // mapaches tanque (2:00), y la mezcla se endurece con la noche.
         let minute = currentMinute
@@ -3761,7 +3851,7 @@ final class GameScene: SKScene {
 
     /// Un punto justo fuera de la pantalla, en cualquier lado del rectángulo,
     /// y nunca dentro de un granero o una cerca.
-    private func spawnPosition(margin: CGFloat) -> CGPoint {
+    func spawnPosition(margin: CGFloat) -> CGPoint {
         let center = playerNode.position
         let halfW = size.width / 2 + margin
         let halfH = size.height / 2 + margin
@@ -3779,7 +3869,7 @@ final class GameScene: SKScene {
         return CGPoint(x: center.x, y: center.y + halfH + 60)
     }
 
-    private func surge(minute: Int) {
+    func surge(minute: Int) {
         let count = isBloodRun ? (minute == 2 ? 24 : 34)
                                : (minute == 2 ? 18 : 26)   // 2:00 y 7:00
         let kind: EnemyKind = .bat
@@ -3797,7 +3887,7 @@ final class GameScene: SKScene {
     }
 
     @discardableResult
-    private func spawnEnemy(kind: EnemyKind, at position: CGPoint,
+    func spawnEnemy(kind: EnemyKind, at position: CGPoint,
                             xpOverride: Int? = nil, allowElite: Bool = true,
                             miniBoss spec: MiniBossSpec? = nil,
                             pending: PendingSpawn? = nil) -> Enemy {
@@ -3833,19 +3923,19 @@ final class GameScene: SKScene {
         // se tocan: el balance y lo que perdona el juego quedan como estaban.
         switch kind {
         case .rat:      // masa: el picotazo N1 (13) ya no la mata de un golpe
-            textureName = "rat1"; displaySize = 60; baseHP = 15
+            textureName = "rat1"; displaySize = 52; baseHP = 15
             speed = randF(98, 118); damage = 7; xpValue = 1; radius = 15
         case .fox:      // el que te obliga a moverte
-            textureName = "fox1"; displaySize = 76; baseHP = 38
+            textureName = "fox1"; displaySize = 66; baseHP = 38
             speed = randF(152, 168); damage = 13; xpValue = 2; radius = 20
         case .bat:      // zigzag, vuela sobre cercas
-            textureName = "bat1"; displaySize = 77; baseHP = 22
+            textureName = "bat1"; displaySize = 66; baseHP = 22
             speed = randF(176, 192); damage = 10; xpValue = 2; radius = 17
         case .raccoon:  // tanque lento
-            textureName = "raccoon1"; displaySize = 92; baseHP = 122
+            textureName = "raccoon1"; displaySize = 80; baseHP = 122
             speed = randF(76, 88); damage = 19; xpValue = 3; radius = 26
         case .chef:     // 13.800 HP (Luna 16.800): ~73 s de pelea con armas 3.1
-            textureName = "chef1"; displaySize = 160
+            textureName = "chef1"; displaySize = 138
             baseHP = isBloodRun ? Balance.lunaBossHP : Balance.bossHP
             speed = isBloodRun ? Balance.lunaBossSpeed : Balance.bossSpeed
             damage = isBloodRun ? Balance.lunaBossDamage : Balance.bossDamage
@@ -3879,8 +3969,11 @@ final class GameScene: SKScene {
         if let xpOverride = xpOverride { xpValue = xpOverride }
         if let override = pending?.speedOverride { speed = override }
         let fixedStats = isBoss || spec != nil
+        if a4Coop {
+            if fixedStats { baseHP *= 1.65 } else { baseHP *= 1.30 }
+        }
 
-        let sprite = makeSprite(textureName, size: displaySize)
+        let sprite = makeSprite(textureName, width: displaySize * 1.25, height: displaySize)
         let enemy = Enemy(id: nextEnemyID, kind: kind, sprite: sprite,
                           hp: fixedStats ? baseHP : baseHP * hpMult,
                           speed: fixedStats ? speed : speed * speedMult,
@@ -3898,6 +3991,7 @@ final class GameScene: SKScene {
         // en el mismo frame.
         enemy.steerTimer = Double(enemy.id % 7) * 0.017
         enemy.packID = pending?.packID ?? 0
+        a4AssignRanged(enemy, isBoss: isBoss, spec: spec)
         enemy.flankOffset = pending?.flankOffset ?? 0
         let toChicken = vSub(playerNode.position, position)
         enemy.facingAngle = vLength(toChicken) > 0.1
@@ -3984,7 +4078,7 @@ final class GameScene: SKScene {
     /// Nace un mini-jefe con banner en español. Directo (no cola): es UN
     /// enemigo y su entrada es un momento, como El Chef.
     @discardableResult
-    private func spawnMiniBoss(_ spec: MiniBossSpec, at position: CGPoint) -> Enemy {
+    func spawnMiniBoss(_ spec: MiniBossSpec, at position: CGPoint) -> Enemy {
         let enemy = spawnEnemy(kind: spec.kind.enemyKind, at: position, miniBoss: spec)
         activeMiniBoss = enemy
         // Primera habilidad pronto pero no al nacer fuera de pantalla.
@@ -3999,8 +4093,8 @@ final class GameScene: SKScene {
 
     // MARK: Enemigos
 
-    private func updateEnemies(dt: Double) {
-        let player = playerNode.position
+    func updateEnemies(dt: Double) {
+        let player = a4NearestPlayerPosition(to: cameraNode.position)
         // Topes de especiales recalculados por frame, nunca incrementales
         // (un contador a mano se desincroniza con muertes y resets; ya
         // mordió con cornCount). Un pase de <=85: nada.
@@ -4036,7 +4130,8 @@ final class GameScene: SKScene {
                 enemy.knockback = vScale(enemy.knockback, CGFloat(max(0.0, 1.0 - dt * 7.0)))
             }
 
-            let toPlayer = vSub(player, enemy.position)
+            let targetPlayer = a4NearestPlayerPosition(to: enemy.position)
+            let toPlayer = vSub(targetPlayer, enemy.position)
             let distance = vLength(toPlayer)
 
             // Si te escapaste lejísimos, el enemigo reaparece por el borde en
@@ -4071,6 +4166,14 @@ final class GameScene: SKScene {
                 }
             }
 
+            if enemy.stunTimer > 0 || enemy.rootTimer > 0 {
+                enemy.stunTimer = max(0, enemy.stunTimer - dt)
+                enemy.rootTimer = max(0, enemy.rootTimer - dt)
+                speedNow = 0
+            } else if enemy.slowTimer > 0 {
+                enemy.slowTimer = max(0, enemy.slowTimer - dt)
+                speedNow *= 0.55
+            }
             if enemy.miniBoss != nil {
                 speedNow = updateMiniBoss(enemy, dt: dt, direction: &direction,
                                           distance: distance)
@@ -4101,7 +4204,7 @@ final class GameScene: SKScene {
                     if enemy.flankOffset != 0 && distance > 90 {
                         let factor = clampF((distance - 90) / 110, 0, 1)
                         let perpendicular = CGPoint(x: -direction.y, y: direction.x)
-                        let target = vAdd(player, vScale(perpendicular,
+                        let target = vAdd(targetPlayer, vScale(perpendicular,
                                                          enemy.flankOffset * factor))
                         let flanked = vNorm(vSub(target, enemy.position))
                         if vLength(flanked) > 0.1 { direction = flanked }
@@ -4126,6 +4229,9 @@ final class GameScene: SKScene {
             // ¿En pantalla? Se sabe ANTES de gastar: fuera no hay steering
             // y la colisión va a 1 pasada (Alpha 3; en 2.2 los lejanos
             // pagaban todo y solo se ahorraban la animación).
+            if let rangedSpeed = a4RangedBehavior(enemy, dt: dt, direction: &direction, distance: distance, target: targetPlayer) {
+                speedNow = rangedSpeed
+            }
             enemy.onScreen = nearScreen(enemy.position, margin: 150)
 
             // Rodeo simple: si hay un sólido justo delante, se mezcla una
@@ -4186,7 +4292,13 @@ final class GameScene: SKScene {
                 enemy.sprite.zRotation = enemy.kind == .raccoon ? 0
                     : CGFloat(sin(enemy.animPhase * Double.pi * 2.0)) * 0.03
             }
-            let frame = cycleFrame(enemy.animPhase + enemy.phase * 0.13)
+            var frame = cycleFrame(enemy.animPhase + enemy.phase * 0.13)
+            if enemy.attackAnimTimer > 0 {
+                enemy.attackAnimTimer = max(0, enemy.attackAnimTimer - dt)
+                frame = 7
+            } else if enemy.telegraphTimer > 0 || enemy.rangedTelegraph > 0 {
+                frame = 6
+            }
             if frame != enemy.animFrame {
                 enemy.animFrame = frame
                 if frame < enemy.frames.count { enemy.sprite.texture = enemy.frames[frame] }
@@ -4227,7 +4339,7 @@ final class GameScene: SKScene {
     }
 
     /// Tope de especiales comunes simultáneos según quién esté en pie.
-    private var specialCapTotal: Int {
+    var specialCapTotal: Int {
         if let chef = boss, !chef.dead { return isBloodRun ? 3 : 2 }
         if activeMiniBoss != nil { return isBloodRun ? 5 : 3 }
         return Balance.specialMaxActive + (isBloodRun ? 2 : 0)
@@ -4240,7 +4352,7 @@ final class GameScene: SKScene {
     /// manda, o nil si toca persecución normal. Sin dash todo se esquiva
     /// andando: 0,55 s de aviso son 125 pt de huida y el salto recorre 151
     /// en línea; quedarse quieto duele, dar dos pasos de lado no.
-    private func commonSpecial(_ enemy: Enemy, dt: Double,
+    func commonSpecial(_ enemy: Enemy, dt: Double,
                                direction: inout CGPoint,
                                distance: CGFloat) -> CGFloat? {
         let isFox = enemy.kind == .fox
@@ -4350,7 +4462,7 @@ final class GameScene: SKScene {
     /// Marca en el suelo en la dirección del especial: UN sprite suave por
     /// enemigo, creado perezosamente y reutilizado, en la capa de sombras.
     /// Sin marca no hay justicia que valga; con nodos nuevos por salto, lag.
-    private func showTelegraphMark(_ enemy: Enemy, length: CGFloat) {
+    func showTelegraphMark(_ enemy: Enemy, length: CGFloat) {
         let mark: SKSpriteNode
         if let existing = enemy.telegraphMark {
             mark = existing
@@ -4368,7 +4480,7 @@ final class GameScene: SKScene {
 
     /// El Chef: persigue, cada ~6 s se planta, tiembla y embiste en línea
     /// recta (esquivable), y de vez en cuando suelta ratas de la cocina.
-    private func updateChef(_ chef: Enemy, dt: Double,
+    func updateChef(_ chef: Enemy, dt: Double,
                             direction: inout CGPoint, distance: CGFloat) -> CGFloat {
         chef.sprite.zRotation = CGFloat(sin(chef.age * 7.0)) * 0.05
 
@@ -4430,7 +4542,7 @@ final class GameScene: SKScene {
     /// Cada uno reusa los campos de carga del Chef y devuelve su velocidad
     /// de este frame, igual que updateChef. Todo telegrafiado y esquivable
     /// ANDANDO (ya no hay dash).
-    private func updateMiniBoss(_ enemy: Enemy, dt: Double,
+    func updateMiniBoss(_ enemy: Enemy, dt: Double,
                                 direction: inout CGPoint, distance: CGFloat) -> CGFloat {
         guard let kind = enemy.miniBoss else { return enemy.speed }
         switch kind {
@@ -4522,7 +4634,7 @@ final class GameScene: SKScene {
 
     /// Embestida/picado compartidos (Zorro Alfa y Murciélago Mayor), con
     /// los mismos campos que El Chef: esperar -> temblar -> línea recta.
-    private func chargeBehaviour(_ enemy: Enemy, dt: Double,
+    func chargeBehaviour(_ enemy: Enemy, dt: Double,
                                  direction: inout CGPoint, distance: CGFloat,
                                  every: Double, telegraph: Double,
                                  chargeSpeed: CGFloat, chargeTime: Double,
@@ -4554,8 +4666,8 @@ final class GameScene: SKScene {
 
     /// Daño directo al pollo (pisotón): respeta estrella, i-frames, escudo
     /// y cáscara, como el contacto, sin duplicar la horda entera.
-    private func hurtPlayer(_ raw: Double) {
-        if state != .playing || starTimer > 0 || invulnTimer > 0 { return }
+    func hurtPlayer(_ raw: Double) {
+        if state != .playing || starTimer > 0 || invulnTimer > 0 || a4P1Down { return }
         if shieldCharges > 0 {
             shieldCharges -= 1
             invulnTimer = 0.8
@@ -4576,14 +4688,14 @@ final class GameScene: SKScene {
                           text: "-\(Int(dealt.rounded()))", color: Palette.red, big: true)
         if hp <= 0 {
             hp = 0
-            endRun(victory: false)
+            a4PlayerDown(1)
         }
     }
 
     /// Separación por rejilla (Alpha 2.2): antes O(n²) — 7.140 pares con
     /// n=120 cada frame—; ahora cada bicho solo mira su celda de 110 pt y las
     /// vecinas, que es donde puede estar alguien a menos de ~66 pt.
-    private func separateEnemies() {
+    func separateEnemies() {
         for enemy in enemies { enemy.movedBySeparation = false }
         for a in enemies where !a.dead {
             if a.chargeTimeLeft > 0 && a.miniBoss == nil && a.kind != .chef { continue }
@@ -4615,8 +4727,8 @@ final class GameScene: SKScene {
         }
     }
 
-    private func updateContactDamage() {
-        if invulnTimer > 0 || starTimer > 0 { return }
+    func updateContactDamage() {
+        if invulnTimer > 0 || starTimer > 0 || a4P1Down { return }
         var worst: Enemy? = nil
         var attackers = 0
         for enemy in enemies where !enemy.dead {
@@ -4686,13 +4798,13 @@ final class GameScene: SKScene {
 
         if hp <= 0 {
             hp = 0
-            endRun(victory: false)
+            a4PlayerDown(1)
         }
     }
 
     // MARK: Daño y efectos
 
-    private func nearestEnemies(to point: CGPoint, maxDistance: CGFloat,
+    func nearestEnemies(to point: CGPoint, maxDistance: CGFloat,
                                 count: Int, excludingID: Int = -1,
                                 minDistance: CGFloat = 0) -> [Enemy] {
         // Selección parcial (Alpha 3): en 2.2 esto ordenaba hasta ~80
@@ -4717,7 +4829,7 @@ final class GameScene: SKScene {
 
     /// Cuánto de un empujón recibe cada quien. Mapache Blindado 0,05
     /// (inmune en la práctica), Zorro Alfa y Murciélago Mayor 0,15.
-    private func knockbackMass(_ enemy: Enemy) -> CGFloat {
+    func knockbackMass(_ enemy: Enemy) -> CGFloat {
         if enemy.kind == .chef { return 0.06 }
         if let mini = enemy.miniBoss { return mini == .mapacheBlindado ? 0.05 : 0.15 }
         if enemy.kind == .raccoon { return 0.35 }
@@ -4727,12 +4839,12 @@ final class GameScene: SKScene {
     /// `source`/`area` (Alpha 3.1) existen por la placa del mapache: sin
     /// saber de dónde viene el golpe no hay frontal que valga. Sin origen
     /// (bomba, smoke) no hay reducción, a propósito.
-    private func applyDamage(_ enemy: Enemy, _ amount: Double,
+    func applyDamage(_ enemy: Enemy, _ amount: Double,
                              knockback: CGPoint = CGPoint.zero, canCrit: Bool = true,
                              numbers: NumberPolicy = .normal,
                              source: CGPoint? = nil, area: Bool = false) {
         if enemy.dead { return }
-        var dealt = amount * Double.random(in: 0.92...1.10)
+        var dealt = amount * (1.0 + Double(a4Evolved.count) * 0.04) * Double.random(in: 0.92...1.10)
         var knock = knockback
         var wasFrontal = false
         if enemy.kind == .raccoon, let source = source,
@@ -4822,7 +4934,7 @@ final class GameScene: SKScene {
     }
 
     /// ¿Cabe un número más? Sin efectos: el token se gasta solo si nace.
-    private func damageNumberAllowed(big: Bool, priority: Bool) -> Bool {
+    func damageNumberAllowed(big: Bool, priority: Bool) -> Bool {
         if legacyPerfMode {
             if damageNumbersAlive > 24 && !big { return false }
             return damageNumbersAlive <= 38
@@ -4836,7 +4948,7 @@ final class GameScene: SKScene {
         return true
     }
 
-    private func spawnDamageNumber(at position: CGPoint, text: String,
+    func spawnDamageNumber(at position: CGPoint, text: String,
                                    color: SKColor, big: Bool,
                                    priority: Bool = false) {
         // Presupuesto de verdad (Alpha 3). En 2.2 el tope (24/38, vida
@@ -4894,7 +5006,7 @@ final class GameScene: SKScene {
         }
     }
 
-    private func spawnRing(at position: CGPoint, radius: CGFloat, color: SKColor,
+    func spawnRing(at position: CGPoint, radius: CGFloat, color: SKColor,
                            duration: Double = 0.35, lineWidth: CGFloat = 6,
                            fillAlpha: CGFloat = 0.0) {
         if !nearScreen(position, margin: radius) { return }
@@ -4934,7 +5046,7 @@ final class GameScene: SKScene {
         }
     }
 
-    private func burstFeathers(at position: CGPoint, count: Int, spread: CGFloat = 90) {
+    func burstFeathers(at position: CGPoint, count: Int, spread: CGFloat = 90) {
         if !nearScreen(position) || !claimFX(count) { return }
         for _ in 0..<count {
             let feather = makeSprite("feather", size: randF(15, 24))
@@ -4964,9 +5076,9 @@ final class GameScene: SKScene {
 
     // MARK: Las 6 armas
 
-    private func updateWeapons(dt: Double) {
+    func updateWeapons(dt: Double) {
         for id in allWeaponIDs {
-            cooldowns[id] = max(-1.0, (cooldowns[id] ?? 0) - dt * hasteMult)
+            cooldowns[id] = max(-1.0, (cooldowns[id] ?? 0) - dt * hasteMult * (a4Evolved.contains(id) ? 1.30 : 1.0))
         }
         if weaponLevel(.escopeta) > 0 { updateShotgun() }
         if weaponLevel(.rifle) > 0 { updateRifle() }
@@ -4978,12 +5090,13 @@ final class GameScene: SKScene {
         if weaponLevel(.cacareo) > 0 { updateCluck() }
         updateChicks(dt: dt)
         updateTornados(dt: dt)
+        a4UpdateNewWeapons(dt: dt)
     }
 
-    private func ready(_ id: WeaponID) -> Bool { (cooldowns[id] ?? 0) <= 0 }
+    func ready(_ id: WeaponID) -> Bool { (cooldowns[id] ?? 0) <= 0 }
 
     // 1) Picotazo Relámpago: al más cercano en rango, con arco de picotazo.
-    private func updatePeck() {
+    func updatePeck() {
         let level = weaponLevel(.picotazo)
         if !ready(.picotazo) { return }
         let range = CGFloat(tableValue(Balance.peckRange, level))
@@ -5036,7 +5149,7 @@ final class GameScene: SKScene {
     }
 
     // 2) Huevos Explosivos: buscan, explotan en área y rebotan a otro.
-    private func updateEggs() {
+    func updateEggs() {
         let level = weaponLevel(.huevos)
         if !ready(.huevos) { return }
         let count = tableInt(Balance.eggCount, level)
@@ -5067,7 +5180,7 @@ final class GameScene: SKScene {
         }
     }
 
-    private func explodeEgg(_ egg: Projectile, hit: Enemy?) {
+    func explodeEgg(_ egg: Projectile, hit: Enemy?) {
         let center = egg.node.position
         sound.play("egg", minInterval: 0.12)
         spawnRing(at: center, radius: egg.explosionRadius, color: Palette.yolk,
@@ -5121,7 +5234,7 @@ final class GameScene: SKScene {
     }
 
     // 3) Plumas Boomerang: salen en abanico, atraviesan y regresan a ti.
-    private func updateFeathers() {
+    func updateFeathers() {
         let level = weaponLevel(.plumas)
         if !ready(.plumas) { return }
         let featherReach = CGFloat(tableValue(Balance.featherRange, level))
@@ -5162,7 +5275,7 @@ final class GameScene: SKScene {
     }
 
     // 4) Cacareo Sónico: onda que daña y EMPUJA a todo el corral.
-    private func updateCluck() {
+    func updateCluck() {
         let level = weaponLevel(.cacareo)
         if !ready(.cacareo) { return }
         let radius = CGFloat(tableValue(Balance.cluckRadius, level))
@@ -5210,7 +5323,7 @@ final class GameScene: SKScene {
     }
 
     // 5) Pollitos Valientes: orbitan al pollo y disparan maíz.
-    private func updateChicks(dt: Double) {
+    func updateChicks(dt: Double) {
         let level = weaponLevel(.pollitos)
         let wanted = level > 0 ? tableInt(Balance.chickCount, level) : 0
         while chicks.count < wanted {
@@ -5287,7 +5400,7 @@ final class GameScene: SKScene {
     }
 
     // 6) Tornado de Plumas: deambula alrededor, daña continuo y succiona.
-    private func updateTornados(dt: Double) {
+    func updateTornados(dt: Double) {
         let level = weaponLevel(.tornado)
         let wanted = level > 0 ? tableInt(Balance.tornadoCount, level) : 0
         while tornados.count < wanted {
@@ -5365,7 +5478,7 @@ final class GameScene: SKScene {
 
     // MARK: Proyectiles
 
-    private func updateProjectiles(dt: Double) {
+    func updateProjectiles(dt: Double) {
         for projectile in projectiles where !projectile.dead {
             projectile.age += dt
             projectile.life -= dt
@@ -5623,7 +5736,7 @@ final class GameScene: SKScene {
 
     // MARK: Muertes, maíz y corazones
 
-    private func cleanupDead() {
+    func cleanupDead() {
         var chefFell = false
         var anyDead = false
         for enemy in enemies where enemy.dead {
@@ -5632,6 +5745,7 @@ final class GameScene: SKScene {
             enemy.stompRing?.removeFromParent()   // murió avisando el pisotón
             enemy.stompRing = nil
             kills += 1
+            a4OnKill(enemy)
             if enemy.kind == .chef {
                 chefFell = true
                 chefFellAt = elapsed
@@ -5656,6 +5770,7 @@ final class GameScene: SKScene {
                 // hay 3 cofres en todo el juego y este es uno de ellos.
                 if activeMiniBoss === enemy { activeMiniBoss = nil }
                 miniBossesDefeated += 1
+                a4Unlock(.vaca, reason: "¡VACA DESBLOQUEADA!")
                 nextBossEarliest = elapsed + Balance.bossBreathingRoom
                 dropPickup(.chest, at: enemy.position)
                 dropHeart(at: vAdd(enemy.position, CGPoint(x: 44, y: 8)), force: true)
@@ -5683,7 +5798,7 @@ final class GameScene: SKScene {
         }
     }
 
-    private func dropCorn(at position: CGPoint, value: Int) {
+    func dropCorn(at position: CGPoint, value: Int) {
         // Luna de sangre Alpha 3: spawn x1,40 y maíz NORMAL (era x3,1 de XP/min).
         // Tope duro + mazorca madre (Alpha 3, estilo Vampire Survivors).
         // En 2.2 el techo efectivo era ~190 nodos y la fusión hacía filter
@@ -5726,7 +5841,7 @@ final class GameScene: SKScene {
         cornCount += 1
     }
 
-    private func dropHeart(at position: CGPoint, force: Bool = false) {
+    func dropHeart(at position: CGPoint, force: Bool = false) {
         // Tope 6 en pie, salvo premio ganado (mini-jefe/élite): ese no se pierde.
         if !force && drops.filter({ $0.kind == .heart }).count >= 6 { return }
         let node = makeSprite("heart", size: 30)
@@ -5741,8 +5856,8 @@ final class GameScene: SKScene {
         drops.append(Drop(kind: .heart, node: node))
     }
 
-    private func updateDrops(dt: Double) {
-        let player = playerNode.position
+    func updateDrops(dt: Double) {
+        let player = a4NearestPlayerPosition(to: cameraNode.position)
         let magnet = magnetRadius   // propiedad calculada: una vez, no por drop
         var anyDead = false
         for drop in drops where !drop.dead {
@@ -5805,7 +5920,7 @@ final class GameScene: SKScene {
     /// Maíz recogido. En Luna x1,20 con la fracción GUARDADA: como el maíz
     /// es Int, truncar por grano haría que la rata de 1 XP no notara nada
     /// y el modo sería matemáticamente imposible (informe §6).
-    private func gainCornXP(_ value: Int) {
+    func gainCornXP(_ value: Int) {
         xpCarry += Double(value) * (isBloodRun ? Balance.lunaXPMult : 1.0)
         // 1,20 en binario es 1,19999...: sin el epsilon, 5 granos daban
         // 5 XP y un resto de 0,99999 en vez de 6. Lo cazó el smoke en papel.
@@ -5816,7 +5931,7 @@ final class GameScene: SKScene {
         }
     }
 
-    private func gainXP(_ amount: Int) {
+    func gainXP(_ amount: Int) {
         xp += amount
         while xp >= xpNeeded {
             xp -= xpNeeded
@@ -5828,7 +5943,7 @@ final class GameScene: SKScene {
 
     // MARK: Subir de nivel
 
-    private func openLevelUp() {
+    func openLevelUp() {
         if pendingLevels <= 0 { return }
         pendingLevels -= 1
         choiceLevelShown = level - pendingLevels
@@ -5851,10 +5966,10 @@ final class GameScene: SKScene {
     /// eliges tú (nueva 3, propia 4). El cofre usa este mismo pool.
     /// ¿La mano es ya solo premios (todo al máximo)? Ahí otra mano daría
     /// exactamente lo mismo: el botón se apaga y no se cobra.
-    private var choicesAreAllExtras: Bool {
+    var choicesAreAllExtras: Bool {
         !choices.isEmpty && choices.allSatisfy { choice in
             switch choice.kind {
-            case .weapon(_), .passive(_): return false
+            case .weapon(_), .passive(_), .evolution(_): return false
             case .heal, .score, .vacuum: return true
             }
         }
@@ -5864,7 +5979,7 @@ final class GameScene: SKScene {
     /// toca pendingLevels ni chestChoiceActive: es la pantalla actual, y
     /// el título sigue siendo verdad. Anti-repetición suave: si sale la
     /// misma mano se reintenta, y si ni así cambia, no se cobra.
-    private func rerollChoices() {
+    func rerollChoices() {
         guard state == .levelUp, rerollsLeft > 0, !choicesAreAllExtras else {
             sound.play("tap", minInterval: 0, volume: 0.4)
             return
@@ -5887,11 +6002,11 @@ final class GameScene: SKScene {
         showLevelUpOverlay()
     }
 
-    private func rollChoices() -> [LevelChoice] {
+    func rollChoices() -> [LevelChoice] {
         let ownedWeapons = WeaponID.allCases.filter { weaponLevel($0) > 0 }
         let gunsOwned = ownedWeapons.filter { $0.isGun }.count
         var weaponIDs: [WeaponID] = []
-        for id in WeaponID.allCases where weaponLevel(id) < 5 {
+        for id in WeaponID.allCases where weaponLevel(id) < 5 && a4WeaponAllowed(id) {
             if weaponLevel(id) == 0 && ownedWeapons.count >= Balance.maxWeapons { continue }
             weaponIDs.append(id)
         }
@@ -5928,9 +6043,12 @@ final class GameScene: SKScene {
                 if usedPassives.contains(id) { continue }
                 usedPassives.insert(id)
                 picked.append(passiveChoice(id))
-            case .heal, .score, .vacuum:
+            case .heal, .score, .vacuum, .evolution:
                 continue
             }
+        }
+        if let evo = a4AvailableEvolution(), !picked.contains(where: { $0.title == evo.title }) {
+            if picked.count >= 3 { picked[2] = evo } else { picked.append(evo) }
         }
         picked.shuffle()
 
@@ -5954,7 +6072,7 @@ final class GameScene: SKScene {
         return picked
     }
 
-    private func applyChoice(_ choice: LevelChoice) {
+    func applyChoice(_ choice: LevelChoice) {
         switch choice.kind {
         case .weapon(let id):
             weapons[id] = min(5, weaponLevel(id) + 1)
@@ -5977,6 +6095,10 @@ final class GameScene: SKScene {
             for drop in drops where drop.kind == .corn {
                 drop.magnetized = true
             }
+        case .evolution(let id):
+            a4Evolved.insert(id)
+            sound.play("levelup", minInterval: 0)
+            showBanner("¡EVOLUCIÓN!", sub: a4EvolutionName(id), color: Palette.gold)
         }
         cachedOwnedGuns = nil
         sound.play("tap", minInterval: 0)
@@ -5996,7 +6118,7 @@ final class GameScene: SKScene {
 
     // MARK: Nombres, iconos y cartas
 
-    private func weaponIcon(_ id: WeaponID) -> String {
+    func weaponIcon(_ id: WeaponID) -> String {
         switch id {
         case .picotazo: return "chicken1"
         case .huevos:   return "egg"
@@ -6008,10 +6130,16 @@ final class GameScene: SKScene {
         case .rifle:    return "gun_rifle"
         case .minigun:  return "gun_minigun"
         case .lanzahuevos: return "gun_launcher"
+        case .leche: return a4Icon("weapon_milk", fallback: "heart")
+        case .campana: return a4Icon("weapon_bell", fallback: "star")
+        case .lazo: return a4Icon("weapon_lasso", fallback: "magnet")
+        case .herradura: return a4Icon("weapon_horseshoe", fallback: "shield")
+        case .macana: return a4Icon("weapon_macana", fallback: "chicken1")
+        case .raices: return a4Icon("weapon_roots", fallback: "tree")
         }
     }
 
-    private func passiveIcon(_ id: PassiveID) -> String {
+    func passiveIcon(_ id: PassiveID) -> String {
         switch id {
         case .patas:   return "chicken2"
         case .corazon: return "heart"
@@ -6021,7 +6149,7 @@ final class GameScene: SKScene {
         }
     }
 
-    private func weaponChoice(_ id: WeaponID) -> LevelChoice {
+    func weaponChoice(_ id: WeaponID) -> LevelChoice {
         let current = weaponLevel(id)
         let next = current + 1
         let tag = current == 0 ? (id.isGun ? "★ ARMA DE FUEGO" : "★ ARMA NUEVA") : "ARMA · NIVEL \(current) → \(next)"
@@ -6101,12 +6229,16 @@ final class GameScene: SKScene {
                 + "\(Int(Balance.launcherMinRange)) a "
                 + "\(Int(tableValue(Balance.launcherRange, next))). "
                 + "NO pega a lo que tienes encima: punto ciego."
+        case .leche, .campana, .lazo, .herradura, .macana, .raices:
+            let info = a4WeaponInfo(id, next: next)
+            name = info.name
+            detail = info.detail
         }
         return LevelChoice(kind: .weapon(id), icon: weaponIcon(id),
                            tag: tag, title: name, detail: detail)
     }
 
-    private func passiveChoice(_ id: PassiveID) -> LevelChoice {
+    func passiveChoice(_ id: PassiveID) -> LevelChoice {
         let current = passiveLevel(id)
         let next = current + 1
         let tag = current == 0 ? "PASIVA NUEVA" : "PASIVA · NIVEL \(current) → \(next)"
@@ -7505,6 +7637,7 @@ extension GameScene {
     // MARK: Eventos de la noche
 
     func updateEvents() {
+        a4UpdateEvents()
         for (index, at) in Balance.stampedeAt.enumerated() {
             if !stampedesWarned.contains(index) && elapsed >= at - 2.6 {
                 stampedesWarned.insert(index)
@@ -7616,6 +7749,7 @@ extension GameScene {
         print(atlasReport)
         printSafeAreaReport()
         smokeExerciseAlpha31()   // antes de medir: la fase empieza limpia
+        a4SmokeExercise()
         smokePhase = 0
         beginSmokePhase(legacy: true)
     }
