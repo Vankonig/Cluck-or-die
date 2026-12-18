@@ -536,7 +536,8 @@ extension WeaponID {
         switch self {
         case .escopeta, .rifle, .minigun, .lanzahuevos: return true
         case .picotazo, .huevos, .plumas, .cacareo, .pollitos, .tornado,
-             .leche, .campana, .lazo, .herradura, .macana, .raices: return false
+             .leche, .campana, .lazo, .herradura, .macana, .raices,
+             .manzana, .cuerno, .silbato: return false
         }
     }
 }
