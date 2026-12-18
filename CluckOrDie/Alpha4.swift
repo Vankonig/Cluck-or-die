@@ -1275,7 +1275,7 @@ extension GameScene {
                             enemy.rootTimer = max(enemy.rootTimer, 0.18)
                         }
                     }
-                    applyDamage(enemy, zone.dps * 0.25, canCrit: false,
+                    applyDamage(enemy, zone.damagePerSecond * 0.25, canCrit: false,
                                 numbers: .never, source: zone.node.position, area: true)
                 }
             }
