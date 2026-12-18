@@ -1659,8 +1659,8 @@ extension GameScene {
         // Ranged: telégrafo en pantalla y proyectil esquivable.
         smokeCleanField(); elapsed = 260
         let fox = spawnEnemy(kind: .fox,
-                             at: CGPoint(x: playerNode.position.x + 260,
-                                         y: playerNode.position.y))
+                             at: CGPoint(x: playerNode.position.x + 150,
+                                         y: playerNode.position.y + 170))
         fox.hp = 99999; fox.maxHP = 99999; fox.ranged = true
         fox.rangedCooldown = 0
         var sawTelegraph = false

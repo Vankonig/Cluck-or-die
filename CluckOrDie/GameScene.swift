@@ -1358,9 +1358,10 @@ final class GameScene: SKScene {
 
     static let fieldAtlasNames: [String] = {
         var names: [String] = []
-        for prefix in ["chicken", "cow", "horse", "caona", "kuku", "chick", "fox", "rat", "raccoon", "bat", "chef"] {
+        for prefix in ["chicken", "cow", "horse", "caona", "kuku", "fox", "rat", "raccoon", "bat", "chef"] {
             for index in 1...8 { names.append("\(prefix)\(index)") }
         }
+        for index in 1...4 { names.append("chick\(index)") }
         names += ["chick", "barn", "tree", "rock", "fence_h", "fence_v", "lantern",
                   "well", "tractor", "hay", "hay_damaged", "hay_gold",
                   "gun_shotgun", "gun_rifle", "gun_minigun", "gun_launcher", "star",
