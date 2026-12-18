@@ -3724,7 +3724,7 @@ final class GameScene: SKScene {
         }
 
         let minute = min(currentMinute, Balance.spawnRate.count - 1)
-        var rate = Balance.spawnRate[minute] * (a4Coop ? 1.42 : 1.0)
+        var rate = Balance.spawnRate[minute] * (a4Coop ? 1.42 : 1.0) * (elapsed < a4FullMoonUntil ? 1.12 : 1.0)
         if isBloodRun { rate *= Balance.lunaSpawnMult }
         if bloodMoonActive { rate *= Balance.bloodMoonSpawnMult }   // solo noche normal
         if boss != nil {
@@ -5798,7 +5798,8 @@ final class GameScene: SKScene {
         }
     }
 
-    func dropCorn(at position: CGPoint, value: Int) {
+    func dropCorn(at position: CGPoint, value rawValue: Int) {
+        let value = rawValue + (elapsed < a4FullMoonUntil ? 1 : 0) // luna llena: +maíz
         // Luna de sangre Alpha 3: spawn x1,40 y maíz NORMAL (era x3,1 de XP/min).
         // Tope duro + mazorca madre (Alpha 3, estilo Vampire Survivors).
         // En 2.2 el techo efectivo era ~190 nodos y la fusión hacía filter
