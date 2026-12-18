@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   build-ipa:
-    runs-on: macos-15
+    runs-on: macos-26-intel
     timeout-minutes: 40
     env:
       # Valores que leen los pasos de publicación al final del job.
@@ -162,7 +162,7 @@ jobs:
           fi
 
       - name: Publicar error en ci-output y fallar el job
-        if: steps.build.outputs.exit_code != '0'
+        if: always() && steps.build.outputs.exit_code != '0'
         run: |
           mkdir -p ci-output
           # Sin trozos viejos: que nadie recoja un IPA de otro build creyendo
