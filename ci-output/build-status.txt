@@ -1,11 +1,4 @@
-result: success
-run_number: 27
-run_id: 50593315085
-commit: e7459aeb586a23c6a846d0caf59bf95ce7d49cf5
-branch: main
-ipa_file: CluckOrDie-unsigned.ipa
-ipa_bytes: 12597140
-ipa_sha256: e4d93414c6162d3cb525b0fc1f14f460235df317d7b1d9778831eda05378a105
-chunks: 94
-chunk_pattern: ci-output/ipa-chunk-*.b64
-rebuild: cat ci-output/ipa-chunk-*.b64 | base64 -d > CluckOrDie.ipa
+result: failure
+sha: 631727b0248f9c16c53d782f6c2eab033a1a8cfa
+xcodebuild_exit_code: 65
+error_log: ci-output/error-log.txt (últimas 300 líneas de xcodebuild)
