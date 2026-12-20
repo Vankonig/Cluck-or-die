@@ -1,0 +1,300 @@
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Script-0D6FE0D4496E128958CFDF8D.sh (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    write-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Script-0D6FE0D4496E128958CFDF8D.sh
+
+WriteAuxiliaryFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie_const_extract_protocols.json (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    write-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.SwiftFileList (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    write-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.SwiftConstValuesFileList (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    write-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.LinkFileList (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    write-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie-OutputFileMap.json (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    write-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie.hmap (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    write-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie.DependencyStaticMetadataFileList (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    write-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie.DependencyMetadataFileList (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    write-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-project-headers.hmap (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    write-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-own-target-headers.hmap (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    write-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-generated-files.hmap (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    write-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-all-target-headers.hmap (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    write-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-all-non-framework-target-headers.hmap (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    write-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-all-non-framework-target-headers.hmap
+
+MkDir /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    /bin/mkdir -p /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app
+
+MkDir /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_output/unthinned (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    /bin/mkdir -p /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_output/unthinned
+
+MkDir /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_output/thinned (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    /bin/mkdir -p /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_output/thinned
+
+GenerateAssetSymbols /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Assets.xcassets (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Assets.xcassets --compile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_generated_info.plist --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --minimum-deployment-target 16.0 --platform iphoneos --bundle-identifier com.vankonig.cluckordie --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CpResource /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/VT323-Regular.ttf /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Fonts/VT323-Regular.ttf (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Fonts/VT323-Regular.ttf /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app
+
+CpResource /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/VT323-OFL.txt /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Fonts/VT323-OFL.txt (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Fonts/VT323-OFL.txt /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app
+
+CpResource /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/PressStart2P-Regular.ttf /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Fonts/PressStart2P-Regular.ttf (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Fonts/PressStart2P-Regular.ttf /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app
+
+CpResource /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/PressStart2P-OFL.txt /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Fonts/PressStart2P-OFL.txt (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Fonts/PressStart2P-OFL.txt /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app
+
+CompileAssetCatalogVariant thinned /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Assets.xcassets (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Assets.xcassets --compile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --minimum-deployment-target 16.0 --platform iphoneos
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1958:9: error: expected declaration
+        if elapsed < a4StormUntil && Int(elapsed * 2) != Int((elapsed - 0.016) * 2)
+        ^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:957:1: note: in extension of 'GameScene'
+extension GameScene {
+^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1988:13: error: expected 'var' keyword in property declaration
+            a4FirePoint = CGPoint(x: center.x + randF(-180, 180),
+            ^
+            var 
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1990:13: error: expected 'var' keyword in property declaration
+            a4FireProgress = 0
+            ^
+            var 
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1991:13: error: expected 'func' keyword in instance method declaration
+            showBanner("¡GALLINERO EN LLAMAS!",
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1991:24: error: expected parameter name followed by ':'
+            showBanner("¡GALLINERO EN LLAMAS!",
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1992:29: error: expected parameter type following ':'
+                       sub: "Sigue la brújula y quédate cerca para apagarlo",
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1994:13: error: expected 'func' keyword in instance method declaration
+            sound.play("horn", minInterval: 0)
+            ^
+            func 
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1994:18: error: expected '(' in argument list of function declaration
+            sound.play("horn", minInterval: 0)
+                 ^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1994:18: error: consecutive declarations on a line must be separated by ';'
+            sound.play("horn", minInterval: 0)
+                 ^
+                 ;
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1994:18: error: expected declaration
+            sound.play("horn", minInterval: 0)
+                 ^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:957:1: note: in extension of 'GameScene'
+extension GameScene {
+^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1996:9: error: statements are not allowed at the top level
+        if let fire = a4FirePoint {
+        ^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2024:9: error: expressions are not allowed at the top level
+        once("fullmoon", at: 1350)   // 22:30 {
+        ^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2025:13: error: expressions are not allowed at the top level
+            a4FullMoonUntil = elapsed + 35
+            ^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2026:13: error: expressions are not allowed at the top level
+            showBanner("¡LUNA LLENA!", sub: "Todo corre. El maíz vale más",
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2028:13: error: expressions are not allowed at the top level
+            sound.play("horn", minInterval: 0, volume: 0.8)
+            ^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2029:9: error: extraneous '}' at top level
+        }
+        ^
+        
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2030:9: error: expressions are not allowed at the top level
+        once("bulls", at: 1050)   // 17:30 {
+        ^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2031:13: error: expressions are not allowed at the top level
+            showBanner("¡ESTAMPIDA DE TOROS!", sub: "Carriles marcados: sal de en medio",
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2033:13: error: expressions are not allowed at the top level
+            sound.play("horn", minInterval: 0); shake(8)
+            ^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2033:49: error: expressions are not allowed at the top level
+            sound.play("horn", minInterval: 0); shake(8)
+                                                ^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2036:13: error: statements are not allowed at the top level
+            for lane in -2...2 {
+            ^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2086:9: error: extraneous '}' at top level
+        }
+        ^
+        
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2087:5: error: extraneous '}' at top level
+    }
+    ^
+    
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2088:1: error: extraneous '}' at top level
+}
+^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha5.swift:2062:9: warning: expression following 'return' is treated as an argument of the 'return'
+        sound.setMusicDucked(false)
+        ^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha5.swift:2062:9: note: indent the expression to silence this warning
+        sound.setMusicDucked(false)
+        ^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:2643:9: warning: expression following 'return' is treated as an argument of the 'return'
+        state = .menu
+        ^
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:2643:9: note: indent the expression to silence this warning
+        state = .menu
+        ^
+
+SwiftDriver CluckOrDie normal arm64 com.apple.xcode.tools.swift.compiler (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name CluckOrDie -O -whole-module-optimization @/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos -F /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos -c -num-threads 4 -Xcc -ivfsstatcache -Xcc /Users/runner/work/Cluck-or-die/Cluck-or-die/build/SDKStatCaches.noindex/iphoneos26.5-23F81a-ee66e23052a0157c865c76b268046726.sdkstatcache -output-file-map /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-generated-files.hmap -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-own-target-headers.hmap -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-project-headers.hmap -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie-Swift.h -working-directory /Users/runner/work/Cluck-or-die/Cluck-or-die -no-emit-module-separately-wmo
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1958:9: error: Expected declaration
+        if elapsed < a4StormUntil && Int(elapsed * 2) != Int((elapsed - 0.016) * 2)
+        ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:957:1: note: In extension of 'GameScene'
+extension GameScene {
+^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1988:13: error: Expected 'var' keyword in property declaration
+            a4FirePoint = CGPoint(x: center.x + randF(-180, 180),
+            ^
+            var  (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1990:13: error: Expected 'var' keyword in property declaration
+            a4FireProgress = 0
+            ^
+            var  (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1991:13: error: Expected 'func' keyword in instance method declaration
+            showBanner("¡GALLINERO EN LLAMAS!", (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1991:24: error: Expected parameter name followed by ':'
+            showBanner("¡GALLINERO EN LLAMAS!", (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1992:29: error: Expected parameter type following ':'
+                       sub: "Sigue la brújula y quédate cerca para apagarlo", (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1994:13: error: Expected 'func' keyword in instance method declaration
+            sound.play("horn", minInterval: 0)
+            ^
+            func  (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1994:18: error: Expected '(' in argument list of function declaration
+            sound.play("horn", minInterval: 0)
+                 ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1994:18: error: Consecutive declarations on a line must be separated by ';'
+            sound.play("horn", minInterval: 0)
+                 ^
+                 ; (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1994:18: error: Expected declaration
+            sound.play("horn", minInterval: 0)
+                 ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:957:1: note: In extension of 'GameScene'
+extension GameScene {
+^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:1996:9: error: Statements are not allowed at the top level
+        if let fire = a4FirePoint {
+        ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2024:9: error: Expressions are not allowed at the top level
+        once("fullmoon", at: 1350)   // 22:30 {
+        ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2025:13: error: Expressions are not allowed at the top level
+            a4FullMoonUntil = elapsed + 35
+            ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2026:13: error: Expressions are not allowed at the top level
+            showBanner("¡LUNA LLENA!", sub: "Todo corre. El maíz vale más", (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2028:13: error: Expressions are not allowed at the top level
+            sound.play("horn", minInterval: 0, volume: 0.8)
+            ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2029:9: error: Extraneous '}' at top level
+        }
+        ^
+         (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2030:9: error: Expressions are not allowed at the top level
+        once("bulls", at: 1050)   // 17:30 {
+        ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2031:13: error: Expressions are not allowed at the top level
+            showBanner("¡ESTAMPIDA DE TOROS!", sub: "Carriles marcados: sal de en medio", (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2033:13: error: Expressions are not allowed at the top level
+            sound.play("horn", minInterval: 0); shake(8)
+            ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2033:49: error: Expressions are not allowed at the top level
+            sound.play("horn", minInterval: 0); shake(8)
+                                                ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2036:13: error: Statements are not allowed at the top level
+            for lane in -2...2 {
+            ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2086:9: error: Extraneous '}' at top level
+        }
+        ^
+         (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2087:5: error: Extraneous '}' at top level
+    }
+    ^
+     (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift:2088:1: error: Extraneous '}' at top level
+}
+^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha5.swift:2062:9: warning: Expression following 'return' is treated as an argument of the 'return'
+        sound.setMusicDucked(false)
+        ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha5.swift:2062:9: note: Indent the expression to silence this warning
+        sound.setMusicDucked(false)
+        ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:2643:9: warning: Expression following 'return' is treated as an argument of the 'return'
+        state = .menu
+        ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:2643:9: note: Indent the expression to silence this warning
+        state = .menu
+        ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+
+note: Run script build phase 'Smoke test de arranque en simulador' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'CluckOrDie' from project 'CluckOrDie')
+** BUILD FAILED **
+
+
+The following build commands failed:
+	SwiftDriver CluckOrDie normal arm64 com.apple.xcode.tools.swift.compiler (in target 'CluckOrDie' from project 'CluckOrDie')
+	Building project CluckOrDie with scheme CluckOrDie and configuration Release
+(2 failures)
