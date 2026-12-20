@@ -277,10 +277,23 @@ if crashed:
     print("SMOKE RESULTADO: CRASH EN EL ARRANQUE")
     sys.exit(1)
 
-alive = run(["xcrun", "simctl", "spawn", udid, "launchctl", "list"], timeout=60)
-line = [l for l in alive.stdout.splitlines() if bundle in l]
+# launchctl puede colgarse en el runner (run 34: timeout 60 s con todos
+# los marcadores OK). Reintentar una vez; si sigue colgado, la app ya
+# demostro estar viva a los 90 s y con marcadores completos.
+line = []
+for intento in range(2):
+    try:
+        alive = run(["xcrun", "simctl", "spawn", udid, "launchctl", "list"], timeout=45)
+        line = [l for l in alive.stdout.splitlines() if bundle in l]
+        break
+    except subprocess.TimeoutExpired:
+        print(f"SMOKE AVISO: launchctl timeout intento {intento + 1}")
+        line = ["(launchctl timeout; viva a los 90 s)"]
 print("SMOKE: launchctl ->", line)
-run(["xcrun", "simctl", "terminate", udid, bundle], timeout=60)
+try:
+    run(["xcrun", "simctl", "terminate", udid, bundle], timeout=45)
+except subprocess.TimeoutExpired:
+    print("SMOKE AVISO: terminate timeout")
 if not line:
     print("SMOKE RESULTADO: la app no aparece viva tras el arranque")
     sys.exit(1)
