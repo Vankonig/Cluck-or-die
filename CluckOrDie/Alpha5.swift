@@ -284,9 +284,9 @@ extension GameScene {
         for key in d.dictionaryRepresentation().keys where key.hasPrefix("cluck.") {
             let lower = key.lowercased()
             if lower.contains("special") || lower.contains("especial") // nospecial-smoke
-                || (lower.contains("dailyClaim.")
+                || (lower.contains("dailyclaim.")
                     && (lower.hasSuffix(".s3") || lower.hasSuffix(".s6")))
-                || (lower.contains("achClaim.")
+                || (lower.contains("achclaim.")
                     && (lower.hasSuffix(".s10") || lower.hasSuffix(".s50"))) {
                 d.removeObject(forKey: key)
             }
@@ -2818,7 +2818,8 @@ extension GameScene {
         a5SelectedLevelRaw = "maizal"
         a4P1Character = .pollo
         startGame()
-        let chestsOK = drops.filter { $0.kind == .chest }.count >= 2
+        // Balance 5.1: 1 cofre explorando (+ mini 10/20 + evento 15).
+        let chestsOK = drops.filter { $0.kind == .chest }.count >= 1
         let cornOK = a5CornPool.contains { !$0.isHidden }
         smokeMode = false
         if let scarecrow = a5Scarecrows.first {
@@ -2830,6 +2831,7 @@ extension GameScene {
             || enemies.contains { $0.crownNode != nil }
         let crow = a5SpawnCrow(at: CGPoint(x: playerNode.position.x + 220,
                                            y: playerNode.position.y))
+        print("SMOKE-APP: maizal detalle cofres=\(chestsOK) maiz=\(cornOK) espantapajaros=\(scarecrowOK) cuervoRanged=\(crow.ranged)")
         check("maizal", chestsOK && cornOK && scarecrowOK && crow.ranged)
         smokeCleanField()
 
@@ -2885,12 +2887,12 @@ extension GameScene {
               && a5LegendaryUnlocked("legendaria_ceiba"))
         smokeCleanField()
 
-        // Secreto Luna: Quebrantador por corrupción a los 5:00.
+        // Secreto Luna Roja: Quebrantador en el evento de las 15:00.
         selectedMode = .bloodMoon
         a5SelectedLevelRaw = "granja"
         startGame()
         smokeCleanField()
-        elapsed = 301
+        elapsed = A51Timeline.event2 + 1
         smokeMode = false
         a5MaybeSpawnBosses()
         check("lunaQuebrantador", a5BossKindRaw == "quebrantador")

@@ -2334,7 +2334,7 @@ extension GameScene {
             && capSolo && capCoop && capLuna && capCoopLuna
             && aimingNow == 3 && capRats.allSatisfy { $0.ranged }
         ok = ok && rangedOK
-        log.append("ranged=\\(rangedOK) foxShots=\\(fox.rangedShotsFired) ratShots=\\(rat.rangedShotsFired) aiming=\\(aimingNow)")
+        log.append("ranged=\(rangedOK) foxShots=\(fox.rangedShotsFired) ratShots=\(rat.rangedShotsFired) aiming=\(aimingNow)")
 
         // Eventos + brújula.
         smokeCleanField(); state = .playing; worldNode.isPaused = false

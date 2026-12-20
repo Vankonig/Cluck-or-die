@@ -8265,7 +8265,8 @@ extension GameScene {
             && packRats.count == 6 && packIDs.count == 1
         print("SMOKE-APP: A31 especiales \(specialsOK ? "ok" : "FALLO") telegrafo=\(sawTelegraph) zorroRifle=\(foxShot) picado=\(sawDive) topeVisto=\(maxActive)/\(Balance.specialMaxActive) placa frente=\(Int(frontLoss)) espalda=\(Int(backLoss)) rota=\(guardBroke) manada=\(packRats.count)")
 
-        // 4) Otra mano: 2, compartidas, y la tercera no cobra ni en cofre.
+        // 4) Otra mano: x3 en 30 min, compartidas; sin manos no cobra
+        // ni en cofre.
         smokeCleanField()
         weapons = [.picotazo: 1]
         passives = [:]
@@ -8283,7 +8284,8 @@ extension GameScene {
         activate("reroll")
         openChestChoice()
         activate("reroll")
-        let rerollOK = afterTwo == 0 && rerollsLeft == 0 && choices.count == 3
+        let rerollOK = afterTwo == Balance.rerollsPerRun - 2
+            && rerollsLeft == 0 && choices.count == 3
         print("SMOKE-APP: A31 reroll \(rerollOK ? "ok" : "FALLO") tras2=\(afterTwo) enCofre=\(rerollsLeft) cartas=\(choices.count) slots=\(Balance.maxWeapons)+\(Balance.maxPassives)")
         if let choice = choices.first { applyChoice(choice) }
 
