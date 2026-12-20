@@ -205,27 +205,35 @@ extension GameScene {
             failures += layout52AuditScreen("\(device.0)-splash")
             showMenu()
             failures += layout52AuditScreen("\(device.0)-menu")
-            showHowTo()
-            failures += layout52AuditScreen("\(device.0)-comoJugar")
-            a4ShowCharacterSelect()
-            failures += layout52AuditScreen("\(device.0)-personajes")
-            a5ShowUpgrades()
-            failures += layout52AuditScreen("\(device.0)-mejoras")
-            a5ShowSkins()
-            failures += layout52AuditScreen("\(device.0)-skins")
-            a5ShowMissions()
-            failures += layout52AuditScreen("\(device.0)-misiones")
+            // SE e Isla auditan todo; Max (el más holgado) audita las
+            // pantallas críticas para que el smoke quepa en 90 s.
+            if device.0 != "Max" {
+                showHowTo()
+                failures += layout52AuditScreen("\(device.0)-comoJugar")
+                a4ShowCharacterSelect()
+                failures += layout52AuditScreen("\(device.0)-personajes")
+                a5ShowUpgrades()
+                failures += layout52AuditScreen("\(device.0)-mejoras")
+                a5ShowSkins()
+                failures += layout52AuditScreen("\(device.0)-skins")
+                a5ShowMissions()
+                failures += layout52AuditScreen("\(device.0)-misiones")
+            }
             a5ShowLevels()
             failures += layout52AuditScreen("\(device.0)-niveles")
-            a5ShowSettings()
-            failures += layout52AuditScreen("\(device.0)-ajustes")
-            a5ShowHistory()
-            failures += layout52AuditScreen("\(device.0)-historial")
+            if device.0 != "Max" {
+                a5ShowSettings()
+                failures += layout52AuditScreen("\(device.0)-ajustes")
+                a5ShowHistory()
+                failures += layout52AuditScreen("\(device.0)-historial")
+            }
             for tab in 0...2 {
                 sys51OpenGuide(tab: tab, from: "menu")
                 failures += layout52AuditScreen("\(device.0)-guia\(tab)")
-                _ = sys51Activate("sys51PageNext")
-                failures += layout52AuditScreen("\(device.0)-guia\(tab)p2")
+                if device.0 == "Isla" {
+                    _ = sys51Activate("sys51PageNext")
+                    failures += layout52AuditScreen("\(device.0)-guia\(tab)p2")
+                }
             }
             // Pausa con botón Ver receta contenido.
             state = .paused

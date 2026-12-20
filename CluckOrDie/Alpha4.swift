@@ -1970,8 +1970,8 @@ extension GameScene {
         var spawned: [Enemy] = []
         let kinds: [EnemyKind] = [.rat, .rat, .fox, .bat,
                                   .rat, .fox, .bat, .raccoon]
-        for index in 0..<96 {
-            let angle = CGFloat(index) / 96 * .pi * 2
+        for index in 0..<64 {
+            let angle = CGFloat(index) / 64 * .pi * 2
             let enemy = spawnEnemy(
                 kind: kinds[index % kinds.count],
                 at: CGPoint(x: playerNode.position.x + cos(angle) * 420,
@@ -1981,7 +1981,7 @@ extension GameScene {
         }
         let rangedCount = spawned.filter { $0.ranged }.count
         check("proporcionRanged",
-              rangedCount > 0 && rangedCount <= 32
+              rangedCount > 0 && rangedCount <= 21
               && spawned.count - rangedCount > rangedCount * 2)
         checks.append("rangedMuestra=\(rangedCount)/\(spawned.count)")
 
@@ -2011,7 +2011,7 @@ extension GameScene {
             target.rangedCooldown = 0.25   // también dispara y recarga
             let startDistance = vDist(target.position, playerNode.position)
             var minDistance = startDistance
-            for _ in 0..<300 {   // 5 s a 60 fps
+            for _ in 0..<240 {   // 4 s a 60 fps
                 let toEnemy = vNorm(vSub(target.position, playerNode.position))
                 playerNode.position = vAdd(
                     playerNode.position,

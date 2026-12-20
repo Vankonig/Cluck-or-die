@@ -8112,11 +8112,12 @@ extension GameScene {
         print(atlasReport)
         printSafeAreaReport()
         smokeExerciseAlpha31()   // antes de medir: la fase empieza limpia
-        a4SmokeExercise()
-        a5SmokeExercise()
-        sys51SmokeExercise()
-        a51SmokeExercise()
-        layout52SmokeExercise()
+        fflush(stdout)
+        a4SmokeExercise(); fflush(stdout)
+        a5SmokeExercise(); fflush(stdout)
+        sys51SmokeExercise(); fflush(stdout)
+        a51SmokeExercise(); fflush(stdout)
+        layout52SmokeExercise(); fflush(stdout)
         smokePhase = 0
         beginSmokePhase(legacy: true)
     }
