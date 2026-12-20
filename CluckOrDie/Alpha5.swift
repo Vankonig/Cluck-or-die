@@ -3065,9 +3065,11 @@ extension GameScene {
             && offscreenFox.rangedTelegraph == 0
         smokeCleanField(); elapsed = 0
         a52SpawnSeenByKind = [:]
+        // Al este, como la persecución RANGED52: al norte un sólido del
+        // chunk de prueba (20000,20000) puede tapar la retirada.
         let closeRat = spawnEnemy(
-            kind: .rat, at: CGPoint(x: playerNode.position.x,
-                                    y: playerNode.position.y + 110))
+            kind: .rat, at: CGPoint(x: playerNode.position.x + 110,
+                                    y: playerNode.position.y))
         // Forzar arma: este check mide comportamiento ranged, no el
         // patrón de asignación (ese lo cubre RANGED52 con muestra real).
         a4ArmEnemy(closeRat, weapon: .slingshot)
@@ -3079,7 +3081,7 @@ extension GameScene {
             && bossCarniceroArmed && bossQuebrantadorArmed
             && offscreenOK && keepsDistanceOK
         check("rangedArmed", rangedArmedOK)
-        print("CLUCK_RANGED_\(rangedArmedOK ? "ok" : "FALLO") rata=\(ratArmed) zorro=\(foxArmed) mapache=\(raccoonArmed) chef=\(chefArmed) cuervo=\(crowArmed) sombra=\(sombraArmed) carnicero=\(carniceroArmed) jefeCarnicero=\(bossCarniceroArmed) quebrantador=\(bossQuebrantadorArmed) offscreen=\(offscreenOK) distancia=\(keepsDistanceOK)")
+        print("CLUCK_RANGED_\(rangedArmedOK ? "ok" : "FALLO") rata=\(ratArmed) zorro=\(foxArmed) mapache=\(raccoonArmed) chef=\(chefArmed) cuervo=\(crowArmed) sombra=\(sombraArmed) carnicero=\(carniceroArmed) jefeCarnicero=\(bossCarniceroArmed) quebrantador=\(bossQuebrantadorArmed) offscreen=\(offscreenOK) distancia=\(keepsDistanceOK) distanciaValor=\(Int(vDist(closeRat.position, playerNode.position))) rataRanged=\(closeRat.ranged)")
 
         // Estadísticas fin + historial.
         a5RunDamage = 1234
