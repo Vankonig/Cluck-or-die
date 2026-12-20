@@ -3078,7 +3078,7 @@ final class GameScene: SKScene {
             let bandCenterY = -cardHeight / 2 + 8 + bandH / 2
             let contentBottom = hasRecipe ? bandCenterY + bandH / 2 + 4
                                           : -cardHeight / 2 + 10
-            let iconCenterY = hasRecipe ? 18 : 0
+            let iconCenterY: CGFloat = hasRecipe ? 18 : 0
             let ring = SKShapeNode(circleOfRadius: 30)
             ring.fillColor = SKColor(red: 0.05, green: 0.07, blue: 0.14, alpha: 0.9)
             ring.strokeColor = Palette.goldDark
@@ -6540,6 +6540,69 @@ final class GameScene: SKScene {
     }
 
     func passiveIcon(_ id: PassiveID) -> String {
+        switch id {
+        case .patas:   return "chicken2"
+        case .corazon: return "heart"
+        case .iman:    return "magnet"
+        case .cascara: return "shield"
+        case .suerte:  return "star"
+        }
+    }
+
+    func weaponChoice(_ id: WeaponID) -> LevelChoice {
+        let current = weaponLevel(id)
+        let next = current + 1
+        let tag = current == 0 ? (id.isGun ? "★ ARMA DE FUEGO" : "★ ARMA NUEVA") : "ARMA · NIVEL \(current) → \(next)"
+        let name: String
+        let detail: String
+
+        switch id {
+        case .picotazo:
+            name = "Picotazo Relámpago"
+            detail = "Pica a \(tableInt(Balance.peckTargets, next)) · daño \(Int(tableValue(Balance.peckDamage, next))) · cada \(String(format: "%.2f", tableValue(Balance.peckCooldown, next))) s"
+        case .huevos:
+            name = "Huevos Explosivos"
+            detail = "\(tableInt(Balance.eggCount, next)) huevos · daño \(Int(tableValue(Balance.eggDamage, next))) en área · alcance \(Int(tableValue(Balance.eggRange, next)))"
+        case .plumas:
+            name = "Plumas Boomerang"
+            detail = "\(tableInt(Balance.featherCount, next)) plumas · daño \(Int(tableValue(Balance.featherDamage, next))) · atraviesa \(tableInt(Balance.featherMaxHits, next)) y vuelve"
+        case .cacareo:
+            name = "Cacareo Sónico"
+            detail = "Empuja cerca · daño \(Int(tableValue(Balance.cluckDamage, next))) · radio \(Int(tableValue(Balance.cluckRadius, next)))"
+        case .pollitos:
+            name = "Pollitos Valientes"
+            detail = "\(tableInt(Balance.chickCount, next)) pollitos · maíz de \(Int(tableValue(Balance.chickDamage, next))) de cerca"
+        case .tornado:
+            name = "Tornado de Plumas"
+            detail = "\(tableInt(Balance.tornadoCount, next)) tornado cerca · \(Int(tableValue(Balance.tornadoDPS, next))) daño/s · succiona"
+        case .escopeta:
+            name = "Escopeta de Maíz"
+            detail = "\(tableInt(Balance.shotgunPellets, next)) perdigones de \(Int(tableValue(Balance.shotgunDamage, next))) · de cerca: \(Int(tableValue(Balance.shotgunRange, next)))"
+        case .rifle:
+            name = "Rifle de Huevos"
+            detail = "Lejos \(Int(tableValue(Balance.rifleRange, next))) · daño \(Int(tableValue(Balance.rifleDamage, next))) · cada \(String(format: "%.2f", tableValue(Balance.rifleCooldown, next))) s"
+        case .minigun:
+            name = "Minigun de Plumas"
+            detail = "\(Int((1.0 / tableValue(Balance.minigunCooldown, next)).rounded())) tiros/s de \(String(format: "%.0f", tableValue(Balance.minigunDamage, next))) · alcance \(Int(tableValue(Balance.minigunRange, next)))"
+        case .lanzahuevos:
+            name = "Lanzahuevos"
+            detail = "\(tableInt(Balance.launcherCount, next)) granadas en área · daño \(Int(tableValue(Balance.launcherDamage, next))) · punto ciego cerca"
+        case .leche, .campana, .lazo, .herradura, .macana, .raices, .manzana, .cuerno, .silbato, .lengua, .charco, .chispa, .bobina, .agua, .lanza, .hielo, .nieve:
+            let info = a4WeaponInfo(id, next: next)
+            name = info.name
+            detail = info.detail
+        }
+        return LevelChoice(kind: .weapon(id), icon: weaponIcon(id),
+                           tag: tag, title: name, detail: detail)
+    }
+
+    func passiveChoice(_ id: PassiveID) -> LevelChoice {
+        let current = passiveLevel(id)
+        let next = current + 1
+        let tag = current == 0 ? "PASIVA NUEVA" : "PASIVA · NIVEL \(current) → \(next)"
+        let name: String
+        let detail: String
+
         switch id {
         case .patas:
             name = "Patas Ligeras"
