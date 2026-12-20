@@ -1,300 +1,300 @@
-        ^ (in target 'CluckOrDie' from project 'CluckOrDie')
+    export NATIVE_ARCH_32_BIT\=i386
+    export NATIVE_ARCH_64_BIT\=x86_64
+    export NATIVE_ARCH_ACTUAL\=x86_64
+    export NO_COMMON\=YES
+    export OBJECT_FILE_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects
+    export OBJECT_FILE_DIR_normal\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal
+    export OBJROOT\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex
+    export ONLY_ACTIVE_ARCH\=NO
+    export OS\=MACOS
+    export OSAC\=/usr/bin/osacompile
+    export PACKAGE_TYPE\=com.apple.package-type.wrapper.application
+    export PASCAL_STRINGS\=YES
+    export PATH\=/Applications/Xcode_26.6.app/Contents/SharedFrameworks/SwiftBuild.framework/Versions/A/PlugIns/SWBBuildService.bundle/Contents/PlugIns/SWBUniversalPlatformPlugin.bundle/Contents/Frameworks/SWBUniversalPlatform.framework/Resources:/Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/5f4a441a6d0a11f2e9b28c67384263afe92320f7/Metal.xctoolchain/usr/bin:/Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/5f4a441a6d0a11f2e9b28c67384263afe92320f7/Metal.xctoolchain/usr/local/bin:/Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/5f4a441a6d0a11f2e9b28c67384263afe92320f7/Metal.xctoolchain/usr/libexec:/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin:/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/local/bin:/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec:/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/usr/bin:/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/usr/local/bin:/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin:/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/local/bin:/Applications/Xcode_26.6.app/Contents/Developer/usr/bin:/Applications/Xcode_26.6.app/Contents/Developer/usr/local/bin:/usr/local/opt/rustup/bin:/usr/local/lib/ruby/gems/3.4.0/bin:/usr/local/opt/ruby@3.4/bin:/usr/local/opt/pipx_bin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/.yarn/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+    export PATH_PREFIXES_EXCLUDED_FROM_HEADER_DEPENDENCIES\=/usr/include\ /usr/local/include\ /System/Library/Frameworks\ /System/Library/PrivateFrameworks\ /Applications/Xcode_26.6.app/Contents/Developer/Headers\ /Applications/Xcode_26.6.app/Contents/Developer/SDKs\ /Applications/Xcode_26.6.app/Contents/Developer/Platforms
+    export PBDEVELOPMENTPLIST_PATH\=CluckOrDie.app/pbdevelopment.plist
+    export PER_ARCH_MODULE_FILE_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/undefined_arch
+    export PER_ARCH_OBJECT_FILE_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/undefined_arch
+    export PER_VARIANT_OBJECT_FILE_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal
+    export PKGINFO_FILE_PATH\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/PkgInfo
+    export PKGINFO_PATH\=CluckOrDie.app/PkgInfo
+    export PLATFORM_DEVELOPER_APPLICATIONS_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Applications
+    export PLATFORM_DEVELOPER_BIN_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin
+    export PLATFORM_DEVELOPER_LIBRARY_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library
+    export PLATFORM_DEVELOPER_SDK_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs
+    export PLATFORM_DEVELOPER_TOOLS_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Tools
+    export PLATFORM_DEVELOPER_USR_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr
+    export PLATFORM_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform
+    export PLATFORM_DISPLAY_NAME\=iOS
+    export PLATFORM_FAMILY_NAME\=iOS
+    export PLATFORM_NAME\=iphoneos
+    export PLATFORM_PREFERRED_ARCH\=arm64
+    export PLATFORM_PRODUCT_BUILD_VERSION\=23F81a
+    export PLATFORM_REQUIRES_SWIFT_AUTOLINK_EXTRACT\=NO
+    export PLATFORM_REQUIRES_SWIFT_MODULEWRAP\=NO
+    export PLATFORM_USES_DSYMS\=YES
+    export PLIST_FILE_OUTPUT_FORMAT\=binary
+    export PLUGINS_FOLDER_PATH\=CluckOrDie.app/PlugIns
+    export PRECOMPS_INCLUDE_HEADERS_FROM_BUILT_PRODUCTS_DIR\=YES
+    export PRECOMP_DESTINATION_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/PrefixHeaders
+    export PRIVATE_HEADERS_FOLDER_PATH\=CluckOrDie.app/PrivateHeaders
+    export PROCESSED_INFOPLIST_PATH\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/undefined_arch/Processed-Info.plist
+    export PRODUCT_BUNDLE_IDENTIFIER\=com.vankonig.cluckordie
+    export PRODUCT_BUNDLE_PACKAGE_TYPE\=APPL
+    export PRODUCT_MODULE_NAME\=CluckOrDie
+    export PRODUCT_NAME\=CluckOrDie
+    export PRODUCT_SETTINGS_PATH\=/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Info.plist
+    export PRODUCT_TYPE\=com.apple.product-type.application
+    export PROFILING_CODE\=NO
+    export PROJECT\=CluckOrDie
+    export PROJECT_DERIVED_FILE_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/DerivedSources
+    export PROJECT_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die
+    export PROJECT_FILE_PATH\=/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie.xcodeproj
+    export PROJECT_GUID\=a5d619319f265d60cded78781f584274
+    export PROJECT_NAME\=CluckOrDie
+    export PROJECT_TEMP_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build
+    export PROJECT_TEMP_ROOT\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex
+    export PROVISIONING_PROFILE_REQUIRED\=YES
+    export PROVISIONING_PROFILE_REQUIRED_YES_YES\=YES
+    export PROVISIONING_PROFILE_SUPPORTED\=YES
+    export PUBLIC_HEADERS_FOLDER_PATH\=CluckOrDie.app/Headers
+    export RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET\=15.0
+    export RECURSIVE_SEARCH_PATHS_FOLLOW_SYMLINKS\=YES
+    export REMOVE_CVS_FROM_RESOURCES\=YES
+    export REMOVE_GIT_FROM_RESOURCES\=YES
+    export REMOVE_HEADERS_FROM_EMBEDDED_BUNDLES\=YES
+    export REMOVE_HG_FROM_RESOURCES\=YES
+    export REMOVE_STATIC_EXECUTABLES_FROM_EMBEDDED_BUNDLES\=YES
+    export REMOVE_SVN_FROM_RESOURCES\=YES
+    export RESCHEDULE_INDEPENDENT_HEADERS_PHASES\=YES
+    export REZ_COLLECTOR_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/ResourceManagerResources
+    export REZ_OBJECTS_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/ResourceManagerResources/Objects
+    export REZ_SEARCH_PATHS\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos\ 
+    export RPATH_ORIGIN\=@loader_path
+    export RUNTIME_EXCEPTION_ALLOW_DYLD_ENVIRONMENT_VARIABLES\=NO
+    export RUNTIME_EXCEPTION_ALLOW_JIT\=NO
+    export RUNTIME_EXCEPTION_ALLOW_UNSIGNED_EXECUTABLE_MEMORY\=NO
+    export RUNTIME_EXCEPTION_DEBUGGING_TOOL\=NO
+    export RUNTIME_EXCEPTION_DISABLE_EXECUTABLE_PAGE_PROTECTION\=NO
+    export RUNTIME_EXCEPTION_DISABLE_LIBRARY_VALIDATION\=NO
+    export SCANNING_PCM_KEEP_CACHE_DIRECTORY\=YES
+    export SCAN_ALL_SOURCE_FILES_FOR_INCLUDES\=NO
+    export SCRIPTS_FOLDER_PATH\=CluckOrDie.app/Scripts
+    export SCRIPT_INPUT_FILE_COUNT\=0
+    export SCRIPT_INPUT_FILE_LIST_COUNT\=0
+    export SCRIPT_OUTPUT_FILE_COUNT\=0
+    export SCRIPT_OUTPUT_FILE_LIST_COUNT\=0
+    export SDKROOT\=/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk
+    export SDK_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk
+    export SDK_DIR_iphoneos\=/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk
+    export SDK_DIR_iphoneos26_5\=/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk
+    export SDK_NAME\=iphoneos26.5
+    export SDK_NAMES\=iphoneos26.5
+    export SDK_PRODUCT_BUILD_VERSION\=23F81a
+    export SDK_STAT_CACHE_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build
+    export SDK_STAT_CACHE_ENABLE\=YES
+    export SDK_STAT_CACHE_PATH\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/SDKStatCaches.noindex/iphoneos26.5-23F81a-688ef53f1462e2c8f657fdc38a81448fee66e23052a0157c865c76b268046726.sdkstatcache
+    export SDK_VERSION\=26.5
+    export SDK_VERSION_ACTUAL\=260500
+    export SDK_VERSION_MAJOR\=260000
+    export SDK_VERSION_MINOR\=260500
+    export SED\=/usr/bin/sed
+    export SEPARATE_STRIP\=NO
+    export SEPARATE_SYMBOL_EDIT\=NO
+    export SET_DIR_MODE_OWNER_GROUP\=YES
+    export SET_FILE_MODE_OWNER_GROUP\=NO
+    export SHALLOW_BUNDLE\=YES
+    export SHALLOW_BUNDLE_TRIPLE\=ios
+    export SHALLOW_BUNDLE_ios_macabi\=NO
+    export SHALLOW_BUNDLE_macos\=NO
+    export SHARED_DERIVED_FILE_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/DerivedSources
+    export SHARED_FRAMEWORKS_FOLDER_PATH\=CluckOrDie.app/SharedFrameworks
+    export SHARED_PRECOMPS_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/PrecompiledHeaders
+    export SHARED_SUPPORT_FOLDER_PATH\=CluckOrDie.app/SharedSupport
+    export SKIP_INSTALL\=NO
+    export SKIP_MERGEABLE_LIBRARY_BUNDLE_HOOK\=NO
+    export SOURCE_ROOT\=/Users/runner/work/Cluck-or-die/Cluck-or-die
+    export SRCROOT\=/Users/runner/work/Cluck-or-die/Cluck-or-die
+    export STRINGSDATA_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/undefined_arch
+    export STRINGSDATA_ROOT\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build
+    export STRINGS_FILE_INFOPLIST_RENAME\=YES
+    export STRINGS_FILE_OUTPUT_ENCODING\=binary
+    export STRING_CATALOG_GENERATE_SYMBOLS\=NO
+    export STRIP_BITCODE_FROM_COPIED_FILES\=YES
+    export STRIP_INSTALLED_PRODUCT\=YES
+    export STRIP_STYLE\=all
+    export STRIP_SWIFT_SYMBOLS\=YES
+    export SUPPORTED_DEVICE_FAMILIES\=1,2
+    export SUPPORTED_PLATFORMS\=iphoneos\ iphonesimulator
+    export SUPPORTS_MACCATALYST\=NO
+    export SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD\=YES
+    export SUPPORTS_ON_DEMAND_RESOURCES\=YES
+    export SUPPORTS_TEXT_BASED_API\=NO
+    export SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD\=YES
+    export SUPPRESS_WARNINGS\=NO
+    export SWIFT_COMPILATION_MODE\=wholemodule
+    export SWIFT_EMIT_CONST_VALUE_PROTOCOLS\=AnyResolverProviding\ AppEntity\ AppEnum\ AppExtension\ AppIntent\ AppIntentsPackage\ AppShortcutProviding\ AppShortcutsProvider\ DynamicOptionsProvider\ EntityQuery\ ExtensionPointDefining\ IntentValueQuery\ Resolver\ TransientEntity\ _AssistantIntentsProvider\ _GenerativeFunctionExtractable\ _IntentValueRepresentable
+    export SWIFT_EMIT_LOC_STRINGS\=NO
+    export SWIFT_ENABLE_EXPLICIT_MODULES\=YES
+    export SWIFT_OPTIMIZATION_LEVEL\=-O
+    export SWIFT_PLATFORM_TARGET_PREFIX\=ios
+    export SWIFT_RESPONSE_FILE_PATH_normal_arm64\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.SwiftFileList
+    export SWIFT_VERSION\=5.0
+    export SYMROOT\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products
+    export SYSTEM_ADMIN_APPS_DIR\=/Applications/Utilities
+    export SYSTEM_APPS_DIR\=/Applications
+    export SYSTEM_CORE_SERVICES_DIR\=/System/Library/CoreServices
+    export SYSTEM_DEMOS_DIR\=/Applications/Extras
+    export SYSTEM_DEVELOPER_APPS_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Applications
+    export SYSTEM_DEVELOPER_BIN_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/usr/bin
+    export SYSTEM_DEVELOPER_DEMOS_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Applications/Utilities/Built\ Examples
+    export SYSTEM_DEVELOPER_DIR\=/Applications/Xcode_26.6.app/Contents/Developer
+    export SYSTEM_DEVELOPER_DOC_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/ADC\ Reference\ Library
+    export SYSTEM_DEVELOPER_GRAPHICS_TOOLS_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Applications/Graphics\ Tools
+    export SYSTEM_DEVELOPER_JAVA_TOOLS_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Applications/Java\ Tools
+    export SYSTEM_DEVELOPER_PERFORMANCE_TOOLS_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Applications/Performance\ Tools
+    export SYSTEM_DEVELOPER_RELEASENOTES_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/ADC\ Reference\ Library/releasenotes
+    export SYSTEM_DEVELOPER_TOOLS\=/Applications/Xcode_26.6.app/Contents/Developer/Tools
+    export SYSTEM_DEVELOPER_TOOLS_DOC_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/ADC\ Reference\ Library/documentation/DeveloperTools
+    export SYSTEM_DEVELOPER_TOOLS_RELEASENOTES_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/ADC\ Reference\ Library/releasenotes/DeveloperTools
+    export SYSTEM_DEVELOPER_USR_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/usr
+    export SYSTEM_DEVELOPER_UTILITIES_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Applications/Utilities
+    export SYSTEM_DEXT_INSTALL_PATH\=/System/Library/DriverExtensions
+    export SYSTEM_DOCUMENTATION_DIR\=/Library/Documentation
+    export SYSTEM_EXTENSIONS_FOLDER_PATH\=CluckOrDie.app/SystemExtensions
+    export SYSTEM_EXTENSIONS_FOLDER_PATH_SHALLOW_BUNDLE_NO\=CluckOrDie.app/Library/SystemExtensions
+    export SYSTEM_EXTENSIONS_FOLDER_PATH_SHALLOW_BUNDLE_YES\=CluckOrDie.app/SystemExtensions
+    export SYSTEM_KEXT_INSTALL_PATH\=/System/Library/Extensions
+    export SYSTEM_LIBRARY_DIR\=/System/Library
+    export TAPI_DEMANGLE\=YES
+    export TAPI_ENABLE_PROJECT_HEADERS\=NO
+    export TAPI_LANGUAGE\=objective-c
+    export TAPI_LANGUAGE_STANDARD\=compiler-default
+    export TAPI_USE_SRCROOT\=YES
+    export TAPI_VERIFY_MODE\=Pedantic
+    export TARGETED_DEVICE_FAMILY\=1
+    export TARGETNAME\=CluckOrDie
+    export TARGET_BUILD_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos
+    export TARGET_NAME\=CluckOrDie
+    export TARGET_TEMP_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build
+    export TEMP_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build
+    export TEMP_FILES_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build
+    export TEMP_FILE_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build
+    export TEMP_ROOT\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex
+    export TEMP_SANDBOX_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/TemporaryTaskSandboxes
+    export TEST_FRAMEWORK_SEARCH_PATHS\=\ /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks\ /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/Developer/Library/Frameworks
+    export TEST_LIBRARY_SEARCH_PATHS\=\ /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib
+    export TOOLCHAINS\=com.apple.dt.toolchain.Metal.32023.883\ com.apple.dt.toolchain.XcodeDefault
+    export TOOLCHAIN_DIR\=/Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/5f4a441a6d0a11f2e9b28c67384263afe92320f7/Metal.xctoolchain
+    export TOOLCHAIN_VERSION\=32023.883
+    export TREAT_MISSING_BASELINES_AS_TEST_FAILURES\=NO
+    export TREAT_MISSING_SCRIPT_PHASE_OUTPUTS_AS_ERRORS\=NO
+    export UID\=501
+    export UNINSTALLED_PRODUCTS_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/UninstalledProducts
+    export UNLOCALIZED_RESOURCES_FOLDER_PATH\=CluckOrDie.app
+    export UNLOCALIZED_RESOURCES_FOLDER_PATH_SHALLOW_BUNDLE_NO\=CluckOrDie.app/Resources
+    export UNLOCALIZED_RESOURCES_FOLDER_PATH_SHALLOW_BUNDLE_YES\=CluckOrDie.app
+    export UNSTRIPPED_PRODUCT\=NO
+    export USER\=runner
+    export USER_APPS_DIR\=/Users/runner/Applications
+    export USER_LIBRARY_DIR\=/Users/runner/Library
+    export USE_DYNAMIC_NO_PIC\=YES
+    export USE_HEADERMAP\=YES
+    export USE_HEADER_SYMLINKS\=NO
+    export VALIDATE_DEVELOPMENT_ASSET_PATHS\=YES_ERROR
+    export VALIDATE_PRODUCT\=NO
+    export VALID_ARCHS\=arm64\ arm64e\ armv7\ armv7s
+    export VERBOSE_PBXCP\=NO
+    export VERSIONPLIST_PATH\=CluckOrDie.app/version.plist
+    export VERSION_INFO_BUILDER\=runner
+    export VERSION_INFO_FILE\=CluckOrDie_vers.c
+    export VERSION_INFO_STRING\=\"@\(\#\)PROGRAM:CluckOrDie\ \ PROJECT:CluckOrDie-10\"
+    export WORKSPACE_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie.xcodeproj
+    export WRAPPER_EXTENSION\=app
+    export WRAPPER_NAME\=CluckOrDie.app
+    export WRAPPER_SUFFIX\=.app
+    export WRAP_ASSET_PACKS_IN_SEPARATE_DIRECTORIES\=NO
+    export XCODE_APP_SUPPORT_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Library/Xcode
+    export XCODE_PRODUCT_BUILD_VERSION\=17F113
+    export XCODE_VERSION_ACTUAL\=2660
+    export XCODE_VERSION_MAJOR\=2600
+    export XCODE_VERSION_MINOR\=2660
+    export XPCSERVICES_FOLDER_PATH\=CluckOrDie.app/XPCServices
+    export YACC\=yacc
+    export _DISCOVER_COMMAND_LINE_LINKER_INPUTS\=YES
+    export _DISCOVER_COMMAND_LINE_LINKER_INPUTS_INCLUDE_WL\=YES
+    export _LD_MULTIARCH\=YES
+    export _WRAPPER_CONTENTS_DIR_SHALLOW_BUNDLE_NO\=/Contents
+    export _WRAPPER_PARENT_PATH_SHALLOW_BUNDLE_NO\=/..
+    export _WRAPPER_RESOURCES_DIR_SHALLOW_BUNDLE_NO\=/Resources
+    export __DIAGNOSE_DEPRECATED_ARCHS\=YES
+    export __IS_NOT_MACOS\=YES
+    export __IS_NOT_MACOS_macosx\=NO
+    export __IS_NOT_SIMULATOR\=YES
+    export __IS_NOT_SIMULATOR_simulator\=NO
+    export __ORIGINAL_SDK_DEFINED_LLVM_TARGET_TRIPLE_SYS\=ios
+    export arch\=undefined_arch
+    export variant\=normal
+    /bin/sh -c /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Script-0D6FE0D4496E128958CFDF8D.sh
+===== SMOKE TEST CLUCK OR DIE =====
+CHECK NOSPECIAL: ok (sin botón/carga/especiales del jugador; enemigos intactos)
+Xcode 26.6
+Build version 17F113
+SMOKE: simulador iPhone Air (com.apple.CoreSimulator.SimRuntime.iOS-26-5) EEF9A131-7D11-41A6-85E9-390B2F04E470
+SMOKE: compilando para simulador...
+SMOKE: app build-sim/Build/Products/Release-iphonesimulator/CluckOrDie.app
+SMOKE: bootstatus rc 0
+SMOKE: lanzando la app...
+SMOKE: la app seguia viva a los 90 s
+----- CONSOLA DE LA APP -----
+(sin salida)
+----- FIN CONSOLA -----
+----- RENDIMIENTO (CLUCK_PERF, simulador: regresion, no el iPhone) -----
+simulador: iPhone Air (com.apple.CoreSimulator.SimRuntime.iOS-26-5)
+SMOKE AVISO: ATLAS NO OK (falta 'CLUCK_ATLAS ok')
+SMOKE AVISO: SIN RESUMEN A (falta 'CLUCK_PERF_RESUMEN fase=A')
+SMOKE AVISO: SIN RESUMEN B (falta 'CLUCK_PERF_RESUMEN fase=B')
+SMOKE FALLO A4: falta el marcador 'CLUCK_A4_ok'
+SMOKE FALLO A5: falta el marcador 'CLUCK_A5_ok'
+SMOKE FALLO NOPET: falta el marcador 'CLUCK_NOPET_ok'
+SMOKE FALLO RANGED: falta el marcador 'CLUCK_RANGED_ok'
+SMOKE FALLO LEVELS: falta el marcador 'CLUCK_LEVELS_ok'
+SMOKE FALLO NOSPECIAL: falta el marcador 'CLUCK_NOSPECIAL_ok'
+SMOKE FALLO SYS51: falta el marcador 'CLUCK_SYS51_ok'
+SMOKE FALLO NUTRIA: falta el marcador 'CLUCK_NUTRIA_ok'
+SMOKE FALLO PINGUINO: falta el marcador 'CLUCK_PINGUINO_ok'
+SMOKE FALLO BAL51: falta el marcador 'CLUCK_BAL51_ok'
+SMOKE FALLO HAPTIC: falta el marcador 'CLUCK_HAPTIC_ok'
+SMOKE FALLO LAYOUT52: falta el marcador 'CLUCK_LAYOUT52_ok'
+SMOKE FALLO RANGED52: falta el marcador 'CLUCK_RANGED52_ok'
+SMOKE FALLO A31: falta el marcador 'A31 menu ok'
+SMOKE FALLO A31: falta el marcador 'A31 rangos ok'
+SMOKE FALLO A31: falta el marcador 'A31 especiales ok'
+SMOKE FALLO A31: falta el marcador 'A31 reroll ok'
+SMOKE FALLO A31: falta el marcador 'A31 flechas ok'
+SMOKE FALLO A31: falta el marcador 'A31 luna ok'
+----- FIN RENDIMIENTO -----
+SMOKE RESULTADO: FALLO ALPHA 5.2 (marcadores, ver arriba)
+Command PhaseScriptExecution failed with a nonzero exit code
 
-SwiftDriver\ Compilation CluckOrDie normal arm64 com.apple.xcode.tools.swift.compiler (in target 'CluckOrDie' from project 'CluckOrDie')
+GenerateDSYMFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app.dSYM /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/CluckOrDie (in target 'CluckOrDie' from project 'CluckOrDie')
     cd /Users/runner/work/Cluck-or-die/Cluck-or-die
-    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name CluckOrDie -O -whole-module-optimization @/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos -F /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos -c -num-threads 4 -Xcc -ivfsstatcache -Xcc /Users/runner/work/Cluck-or-die/Cluck-or-die/build/SDKStatCaches.noindex/iphoneos26.5-23F81a-ee66e23052a0157c865c76b268046726.sdkstatcache -output-file-map /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-generated-files.hmap -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-own-target-headers.hmap -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-project-headers.hmap -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie-Swift.h -working-directory /Users/runner/work/Cluck-or-die/Cluck-or-die -no-emit-module-separately-wmo
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/CluckOrDie -o /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app.dSYM
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/ptrauth-2XO50UI5P48RSQQ4MISMDVJ1J.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_float-30L4E2A0LF22PEINW7WKMJW66.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/SwiftShims-2WZM94F9KVGGHP87U9OJAUKUM.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/DeveloperToolsSupport-CLYFP3N0JCV9RCCRQ9BX3SZI9.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_stddef-C8I4LR4EM1C24D7V3ZS6VQ2ZW.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_AvailabilityInternal-5TRLB76IULA8TEDQGUBDSOQKH.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_SwiftConcurrencyShims-E2DDY3BM89NG24ZNG8RH5W383.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_stdarg-61JKV5YD9UZZOTMHTUM6KNJ9F.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/ptrcheck-3X437J60Z3H2SLJTJE1FWKAA9.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_stdbool-CHSRI4W8FNX52AR846WW0PXGE.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_DarwinFoundation1-46E3SLQSLNCBOYLSQQ19CF6CV.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_limits-73KPB3PFVQ6F27FRG9NSUP3N2.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_DarwinFoundation2-6623TON61QR9HZX2JZP6EFWCK.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_stdint-ARW7F6W6FXLU6ZLXKBNLNTSJ7.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_tgmath-1SYF0H2NMVXFAWBA9HCZF8BXT.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/sys_types-BT9GDZYBZG2FROVOBM39UUK5B.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_DarwinFoundation3-7I29UA98BPB5GMYAAV1GWHI09.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_intrinsics-BKJGYMAGAG7DA81UZ4DF4X46P.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_stdatomic-6TYBCXPPEZJGBBUIMKQXZFCGG.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_inttypes-6B42LSMV3PUR1NT9L72YBEQ67.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Darwin-1T4QUQTAJ5TZ7OMRC8Z8BXJLC.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/simd-BZETK8ADRCOSBD8KM9F4AOD38.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/ObjectiveC-E35O6Y2ENPPWWS8GHQ37H48BG.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/MachO-1B2ET1YQV1IKJOAOWWZQJHV5R.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/os_object-BM8MTKLCX2J5KJAKEM01OSVVX.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/os_workgroup-6V7K7V2Y104HNKOKRJVT6WCNW.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Dispatch-41TZ6W1SB8JNJ02ODEFF4IXP0.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/dnssd-2S08G8MGA0AOZR78ZC1NOI5HO.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/XPC-5AYK60VK0U43IK9CHGEVAPXGC.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreFoundation-1XDFQ6PWRB1FBN6SJJ0DO9CHI.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/os-5A7PA8J98YOEMQP7BASFEAOY9.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreGraphics-73CH9WN3697CSB7CQWQHZ7XCA.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreAudioTypes-1PDV2EHG7AFBKPYA4CC9JTNN1.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CFNetwork-4M3FXM7YRG1VJKF3LZRESY3MS.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Spatial-DSQ9HIJI0HYPI1HUZJCW5BJUM.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Security-A6ZIP7DEYL3UMS4EEZZT1G4BZ.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreAudio-BZASTLYRO2PKYE95KSMKLNFTL.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreText-8BYJHJ5T759C5ABVDIQMG34FH.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Foundation-47YIWF89QTVIUQ4STRGWMFLRX.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/ImageIO-8WZ0BU0K2FUPUWXSE05OGE199.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/UserNotifications-D6BHWLC3QFX2WR7V3GSU53IVQ.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/OSLog-3Y0ETNPFPYLVES4LLCDP7QGJD.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/UniformTypeIdentifiers-590DQM9DHI44LBVRW419BO5TE.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Network-3C01H5SA5C3X3JR52S9HOAAN0.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Symbols-1VENUNXAWY3B8H2HOUO6UD3XM.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/DataDetection-4SPYWM0CKMC8Y1S4AFBAD9P3M.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreData-C35MWJ60T6Z5KR3YAHS2V41MJ.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/IOSurface-CLD15TXMHYGJA605D4J9RDQZ0.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Accessibility-D0DI9RV362VUM7BGCZOGCK3ZB.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/AVRouting-HKCRVN4BDZ934Q43ATJAHWGI.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreTransferable-82OVVWXE62LUMPRJTQSAKPNDN.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreMIDI-1QQA75QVMLQ2W8YONTQ56U23D.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/UIUtilities-57NQ4NX15S5RPQ188GIDM754J.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Metal-9V86IJCTXJOVVNSFJH1NHL4LF.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/ModelIO-8AVA1LV9QBU3QHDSYUM2STIKR.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/FileProvider-BQJ5YN60F9375XZUP4ZWCWYWW.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/AudioToolbox-ABN2YHO51Y9TO38ALKIWO9R9Y.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/OpenGLES-CF3SU9OL1D1UIUPQ8GJJFRTXX.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreVideo-A37EGVGP83H1R9FD4XUKADEDC.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/QuartzCore-ABSQDEDHZVK1EEC6TNCYAP6MD.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreMedia-EBYGU8WXV91YQ93NLV3J4C7B2.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreImage-78EVBLBTHMI4RK459QZ1N2WXE.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/SwiftUICore-EGJ6SCB49P9IA89OHP0Y3M3I3.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/AVFAudio-BF8JCUWS4PMYDA6O2PIVDTANP.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/MediaToolbox-60FJW00C8MNIH8RYQFQO25N3J.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/UIKit-83VSBDZKSGYNFJSGE99DYL9X4.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/AVFoundation-8A42SG7JT718Q8OJ3GMIDR3MP.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/SwiftUI-BB23J03P6V3OMHJS14ZKGIR7W.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/GLKit-26J1ZRZV0WPXHJH79XICUFW9N.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/SpriteKit-59JTIMPOGGNVTYC9A5WXTQ0BH.pcm
-
-SwiftCompile normal arm64 Compiling\ Alpha4.swift,\ Alpha5.swift,\ BalanceAlpha51.swift,\ CluckOrDieApp.swift,\ GameScene.swift,\ LayoutAlpha52.swift,\ Levels.swift,\ MenuAlpha51.swift,\ SoundEngine.swift,\ Systems51.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha5.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/BalanceAlpha51.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/CluckOrDieApp.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/LayoutAlpha52.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Levels.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/MenuAlpha51.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/SoundEngine.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Systems51.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources/GeneratedAssetSymbols.swift /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/QuartzCore.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreTransferable.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreImage.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/_StringProcessing.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/SpriteKit.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/FileProvider.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Accessibility.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/_SpriteKit_SwiftUI.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/_DarwinFoundation2.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Symbols.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreAudio.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/_DarwinFoundation1.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/UniformTypeIdentifiers.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Swift.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/SwiftUICore.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreGraphics.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/OSLog.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/_Builtin_float.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreText.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/AVFAudio.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Observation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreFoundation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/AudioToolbox.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Foundation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/ModelIO.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreMedia.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/_Concurrency.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Combine.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Spatial.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/simd.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Metal.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/System.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/GLKit.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Darwin.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/_DarwinFoundation3.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/ObjectiveC.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Synchronization.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreMIDI.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreVideo.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Dispatch.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/os.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/UIKit.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/DataDetection.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreData.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/SwiftUI.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/DeveloperToolsSupport.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/XPC.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/AVFoundation.swiftmodule/arm64e-apple-ios.swiftmodule /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/UserNotifications-D6BHWLC3QFX2WR7V3GSU53IVQ.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/ImageIO-8WZ0BU0K2FUPUWXSE05OGE199.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_stdarg-61JKV5YD9UZZOTMHTUM6KNJ9F.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_limits-73KPB3PFVQ6F27FRG9NSUP3N2.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_SwiftConcurrencyShims-E2DDY3BM89NG24ZNG8RH5W383.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Darwin-1T4QUQTAJ5TZ7OMRC8Z8BXJLC.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreVideo-A37EGVGP83H1R9FD4XUKADEDC.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Accessibility-D0DI9RV362VUM7BGCZOGCK3ZB.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/OpenGLES-CF3SU9OL1D1UIUPQ8GJJFRTXX.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/DeveloperToolsSupport-CLYFP3N0JCV9RCCRQ9BX3SZI9.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/SwiftShims-2WZM94F9KVGGHP87U9OJAUKUM.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/DataDetection-4SPYWM0CKMC8Y1S4AFBAD9P3M.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/os-5A7PA8J98YOEMQP7BASFEAOY9.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/os_object-BM8MTKLCX2J5KJAKEM01OSVVX.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/AVFAudio-BF8JCUWS4PMYDA6O2PIVDTANP.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CFNetwork-4M3FXM7YRG1VJKF3LZRESY3MS.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/ptrcheck-3X437J60Z3H2SLJTJE1FWKAA9.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/MachO-1B2ET1YQV1IKJOAOWWZQJHV5R.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/XPC-5AYK60VK0U43IK9CHGEVAPXGC.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Spatial-DSQ9HIJI0HYPI1HUZJCW5BJUM.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreMIDI-1QQA75QVMLQ2W8YONTQ56U23D.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/GLKit-26J1ZRZV0WPXHJH79XICUFW9N.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/os_workgroup-6V7K7V2Y104HNKOKRJVT6WCNW.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_tgmath-1SYF0H2NMVXFAWBA9HCZF8BXT.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/SwiftUI-BB23J03P6V3OMHJS14ZKGIR7W.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_stdint-ARW7F6W6FXLU6ZLXKBNLNTSJ7.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreTransferable-82OVVWXE62LUMPRJTQSAKPNDN.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreGraphics-73CH9WN3697CSB7CQWQHZ7XCA.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/dnssd-2S08G8MGA0AOZR78ZC1NOI5HO.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_inttypes-6B42LSMV3PUR1NT9L72YBEQ67.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_DarwinFoundation3-7I29UA98BPB5GMYAAV1GWHI09.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/QuartzCore-ABSQDEDHZVK1EEC6TNCYAP6MD.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Dispatch-41TZ6W1SB8JNJ02ODEFF4IXP0.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_intrinsics-BKJGYMAGAG7DA81UZ4DF4X46P.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreData-C35MWJ60T6Z5KR3YAHS2V41MJ.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/AVRouting-HKCRVN4BDZ934Q43ATJAHWGI.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Symbols-1VENUNXAWY3B8H2HOUO6UD3XM.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_AvailabilityInternal-5TRLB76IULA8TEDQGUBDSOQKH.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Security-A6ZIP7DEYL3UMS4EEZZT1G4BZ.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/UIUtilities-57NQ4NX15S5RPQ188GIDM754J.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/ObjectiveC-E35O6Y2ENPPWWS8GHQ37H48BG.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreMedia-EBYGU8WXV91YQ93NLV3J4C7B2.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/ModelIO-8AVA1LV9QBU3QHDSYUM2STIKR.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/SwiftUICore-EGJ6SCB49P9IA89OHP0Y3M3I3.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/IOSurface-CLD15TXMHYGJA605D4J9RDQZ0.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreImage-78EVBLBTHMI4RK459QZ1N2WXE.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreText-8BYJHJ5T759C5ABVDIQMG34FH.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/OSLog-3Y0ETNPFPYLVES4LLCDP7QGJD.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/AVFoundation-8A42SG7JT718Q8OJ3GMIDR3MP.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreAudioTypes-1PDV2EHG7AFBKPYA4CC9JTNN1.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Foundation-47YIWF89QTVIUQ4STRGWMFLRX.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_float-30L4E2A0LF22PEINW7WKMJW66.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_stdbool-CHSRI4W8FNX52AR846WW0PXGE.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/FileProvider-BQJ5YN60F9375XZUP4ZWCWYWW.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/SpriteKit-59JTIMPOGGNVTYC9A5WXTQ0BH.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_DarwinFoundation2-6623TON61QR9HZX2JZP6EFWCK.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/UniformTypeIdentifiers-590DQM9DHI44LBVRW419BO5TE.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreAudio-BZASTLYRO2PKYE95KSMKLNFTL.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_DarwinFoundation1-46E3SLQSLNCBOYLSQQ19CF6CV.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_stddef-C8I4LR4EM1C24D7V3ZS6VQ2ZW.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/UIKit-83VSBDZKSGYNFJSGE99DYL9X4.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreFoundation-1XDFQ6PWRB1FBN6SJJ0DO9CHI.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Network-3C01H5SA5C3X3JR52S9HOAAN0.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/AudioToolbox-ABN2YHO51Y9TO38ALKIWO9R9Y.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Metal-9V86IJCTXJOVVNSFJH1NHL4LF.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/simd-BZETK8ADRCOSBD8KM9F4AOD38.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/ptrauth-2XO50UI5P48RSQQ4MISMDVJ1J.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/sys_types-BT9GDZYBZG2FROVOBM39UUK5B.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_stdatomic-6TYBCXPPEZJGBBUIMKQXZFCGG.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/MediaToolbox-60FJW00C8MNIH8RYQFQO25N3J.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie-dependencies-1.json (in target 'CluckOrDie' from project 'CluckOrDie')
-CompileSwift normal arm64 (in target 'CluckOrDie' from project 'CluckOrDie')
+ExtractAppIntentsMetadata (in target 'CluckOrDie' from project 'CluckOrDie')
     cd /Users/runner/work/Cluck-or-die/Cluck-or-die
-    
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha5.swift:2081:9: warning: expression following 'return' is treated as an argument of the 'return'
-        sound.setMusicDucked(false)
-        ^
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha5.swift:2081:9: note: indent the expression to silence this warning
-        sound.setMusicDucked(false)
-        ^
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:2702:9: warning: expression following 'return' is treated as an argument of the 'return'
-        state = .menu
-        ^
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:2702:9: note: indent the expression to silence this warning
-        state = .menu
-        ^
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:3086:40: error: unary operator '-' cannot be applied to an operand of type 'CGFloat'
-            ring.position = CGPoint(x: -cardWidth / 2 + 44, y: iconCenterY)
-                                       ^
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:3086:40: error: cannot convert value of type 'CGFloat' to expected argument type 'Int'
-            ring.position = CGPoint(x: -cardWidth / 2 + 44, y: iconCenterY)
-                                       ^
-                                       Int(      )
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:4458:13: warning: initialization of immutable value 'player' was never used; consider replacing with assignment to '_' or removing it
-        let player = a4NearestPlayerPosition(to: cameraNode.position)
-        ~~~~^~~~~~
-        _
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6403:27: error: cannot find 'weaponChoice' in scope
-            picked.append(weaponChoice(gun))
-                          ^~~~~~~~~~~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6426:31: error: cannot find 'weaponChoice' in scope
-                picked.append(weaponChoice(id))
-                              ^~~~~~~~~~~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6430:31: error: cannot find 'passiveChoice' in scope
-                picked.append(passiveChoice(id))
-                              ^~~~~~~~~~~~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6546:13: error: cannot find 'detail' in scope
-            detail = "+8 % velocidad · total +\(next * 8) %"
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6546:50: error: cannot convert value of type 'UIResponder?' to expected argument type 'Int'
-            detail = "+8 % velocidad · total +\(next * 8) %"
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6549:13: error: cannot find 'detail' in scope
-            detail = "+18 vida máxima · cura 22"
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6552:13: error: cannot find 'detail' in scope
-            detail = "Maíz desde \(Int(95 + next * 52)) pasos"
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6552:36: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-            detail = "Maíz desde \(Int(95 + next * 52)) pasos"
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6555:13: error: cannot find 'detail' in scope
-            detail = "Cada golpe duele \(String(format: "%.1f", Double(next) * 1.5)) menos"
-            ^~~~~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6555:65: error: no exact matches in call to initializer 
-            detail = "Cada golpe duele \(String(format: "%.1f", Double(next) * 1.5)) menos"
-                                                                ^
-Swift.Double.init:2:8: note: candidate expects value of type 'Builtin.FPIEEE64' for parameter #1 (got 'UIResponder?')
-public init(_ _value: Builtin.FPIEEE64)}
-       ^
-Swift.Double.init:2:8: note: candidate expects value of type 'Int' for parameter #1 (got 'UIResponder?')
-public init(_ v: Int)}
-       ^
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6555:65: note: found candidate with type '(UIResponder) -> Double'
-            detail = "Cada golpe duele \(String(format: "%.1f", Double(next) * 1.5)) menos"
-                                                                ^
-Swift.Double.init:3:21: note: candidate expects value of type 'Float16' for parameter #1 (got 'UIResponder?')
-  @inlinable public init(_ other: Float16)}
-                    ^
-Swift.Double.init:2:19: note: candidate expects value of type 'Float' for parameter #1 (got 'UIResponder?')
-@inlinable public init(_ other: Float)}
-                  ^
-Swift.Double.init:2:19: note: candidate expects value of type 'Double' for parameter #1 (got 'UIResponder?')
-@inlinable public init(_ other: Double)}
-                  ^
-CoreFoundation.Double.init:2:8: note: candidate expects value of type 'CGFloat' for parameter #1 (got 'UIResponder?')
-public init(_ value: CGFloat)}
-       ^
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6558:13: error: cannot find 'detail' in scope
-            detail = "Crítico x2 al \(5 + next * 6) % · más corazones"
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6558:44: error: cannot convert value of type 'UIResponder?' to expected argument type 'Int'
-            detail = "Crítico x2 al \(5 + next * 6) % · más corazones"
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6561:33: error: cannot find 'tag' in scope
-                           tag: tag, title: name, detail: detail)
-                                ^~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6561:59: error: cannot find 'detail' in scope
-                           tag: tag, title: name, detail: detail)
-                                                          ^~~~~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6561:45: error: value of optional type 'String?' must be unwrapped to a value of type 'String'
-                           tag: tag, title: name, detail: detail)
-                                            ^
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6561:45: note: coalesce using '??' to provide a default when the optional value contains 'nil'
-                           tag: tag, title: name, detail: detail)
-                                            ^
-                                                 ?? <#default value#>
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6561:45: note: force-unwrap using '!' to abort execution if the optional value contains 'nil'
-                           tag: tag, title: name, detail: detail)
-                                            ^
-                                                !
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift:6560:16: error: cannot convert return expression of type 'LevelChoice' to return type 'String'
-        return LevelChoice(kind: .passive(id), icon: passiveIcon(id),
-               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/LayoutAlpha52.swift:173:37: error: cannot find 'weaponChoice' in scope
-                                    weaponChoice(id).detail.count)
-                                    ^~~~~~~~~~~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/LayoutAlpha52.swift:181:37: error: cannot find 'passiveChoice' in scope
-                                    passiveChoice(id).detail.count)
-                                    ^~~~~~~~~~~~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/LayoutAlpha52.swift:198:28: error: cannot find 'weaponChoice' in scope
-        let longChoices = [weaponChoice(.escopeta),
-                           ^~~~~~~~~~~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/LayoutAlpha52.swift:199:28: error: cannot find 'weaponChoice' in scope
-                           weaponChoice(.herradura),
-                           ^~~~~~~~~~~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/LayoutAlpha52.swift:200:28: error: cannot find 'passiveChoice' in scope
-                           passiveChoice(.cascara)]
-                           ^~~~~~~~~~~~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/LayoutAlpha52.swift:198:42: error: cannot infer contextual base in reference to member 'escopeta'
-        let longChoices = [weaponChoice(.escopeta),
-                                        ~^~~~~~~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/LayoutAlpha52.swift:199:42: error: cannot infer contextual base in reference to member 'herradura'
-                           weaponChoice(.herradura),
-                                        ~^~~~~~~~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/LayoutAlpha52.swift:200:43: error: cannot infer contextual base in reference to member 'cascara'
-                           passiveChoice(.cascara)]
-                                         ~^~~~~~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Systems51.swift:1528:43: error: cannot find 'weaponChoice' in scope
-        let hint = sys51CardHintNode(for: weaponChoice(.escopeta))
-                                          ^~~~~~~~~~~~
-/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Systems51.swift:1528:57: error: cannot infer contextual base in reference to member 'escopeta'
-        let hint = sys51CardHintNode(for: weaponChoice(.escopeta))
-                                                       ~^~~~~~~~
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/5f4a441a6d0a11f2e9b28c67384263afe92320f7/Metal.xctoolchain --module-name CluckOrDie --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 16.0 --bundle-identifier com.vankonig.cluckordie --output /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app --target-triple arm64-apple-ios16.0 --binary-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/CluckOrDie --dependency-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie_dependency_info.dat --stringsdata-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.SwiftFileList --metadata-file-list /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
 
-Failed frontend command:
-/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha5.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/BalanceAlpha51.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/CluckOrDieApp.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/LayoutAlpha52.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Levels.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/MenuAlpha51.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/SoundEngine.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Systems51.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources/GeneratedAssetSymbols.swift -supplementary-output-file-map /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/supplementaryOutputs-1 -target arm64-apple-ios16.0 -module-can-import-version DeveloperToolsSupport 23.40.26 23.40.26 -module-can-import-version SwiftUI 7.5.3 7.5.3 -module-can-import-version UIKit 9126.5.5.2 9126.5.5 -disable-cross-import-overlay-search -swift-module-cross-import SpriteKit /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/SpriteKit.framework/Modules/SpriteKit.swiftcrossimport/SwiftUI.swiftoverlay -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libPreviewsMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#PreviewsMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftUIMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftUIMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie-dependencies-1.json -debug-module-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.swiftmodule -Xllvm -aarch64-use-tbi -enable-objc-interop -stack-check -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -I /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos -F /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos -no-color-diagnostics -Xcc -fno-color-diagnostics -g -debug-info-format\=dwarf -dwarf-version\=4 -module-cache-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -swift-version 5 -O -serialize-debugging-options -const-gather-protocols-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie_const_extract_protocols.json -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /Users/runner/work/Cluck-or-die/Cluck-or-die -file-compilation-dir /Users/runner/work/Cluck-or-die/Cluck-or-die -Xcc -ivfsstatcache -Xcc /Users/runner/work/Cluck-or-die/Cluck-or-die/build/SDKStatCaches.noindex/iphoneos26.5-23F81a-ee66e23052a0157c865c76b268046726.sdkstatcache -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/swift-overrides.hmap -Xcc -iquote -Xcc /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-generated-files.hmap -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-own-target-headers.hmap -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-project-headers.hmap -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources -no-auto-bridging-header-chaining -module-name CluckOrDie -frontend-parseable-output -disable-clang-spi -clang-target arm64-apple-ios26.5 -target-sdk-version 26.5 -target-sdk-name iphoneos26.5 -in-process-plugin-server-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -enable-default-cmo -num-threads 4 -o /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/Alpha4.o -o /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/Alpha5.o -o /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/BalanceAlpha51.o -o /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDieApp.o -o /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/GameScene.o -o /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/LayoutAlpha52.o -o /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/Levels.o -o /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/MenuAlpha51.o -o /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/SoundEngine.o -o /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/Systems51.o -o /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/GeneratedAssetSymbols.o -index-unit-output-path /CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/Alpha4.o -index-unit-output-path /CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/Alpha5.o -index-unit-output-path /CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/BalanceAlpha51.o -index-unit-output-path /CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDieApp.o -index-unit-output-path /CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/GameScene.o -index-unit-output-path /CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/LayoutAlpha52.o -index-unit-output-path /CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/Levels.o -index-unit-output-path /CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/MenuAlpha51.o -index-unit-output-path /CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/SoundEngine.o -index-unit-output-path /CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/Systems51.o -index-unit-output-path /CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/GeneratedAssetSymbols.o
-LinkAssetCatalog /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Assets.xcassets (in target 'CluckOrDie' from project 'CluckOrDie')
+CopySwiftLibs /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app (in target 'CluckOrDie' from project 'CluckOrDie')
     cd /Users/runner/work/Cluck-or-die/Cluck-or-die
-    builtin-linkAssetCatalog --thinned /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app --plist-output /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_generated_info.plist
-note: Emplaced /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/AppIcon60x60@2x.png (in target 'CluckOrDie' from project 'CluckOrDie')
-note: Emplaced /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/Assets.car (in target 'CluckOrDie' from project 'CluckOrDie')
-note: Emplaced /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/AppIcon76x76@2x~ipad.png (in target 'CluckOrDie' from project 'CluckOrDie')
-
-ProcessInfoPlistFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/Info.plist /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Info.plist (in target 'CluckOrDie' from project 'CluckOrDie')
-    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
-    builtin-infoPlistUtility /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -additionalcontentfile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/assetcatalog_generated_info.plist -requiredArchitecture arm64 -o /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/Info.plist
-
-SwiftDriver\ Compilation\ Requirements CluckOrDie normal arm64 com.apple.xcode.tools.swift.compiler (in target 'CluckOrDie' from project 'CluckOrDie')
-    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
-    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name CluckOrDie -O -whole-module-optimization @/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos -F /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos -c -num-threads 4 -Xcc -ivfsstatcache -Xcc /Users/runner/work/Cluck-or-die/Cluck-or-die/build/SDKStatCaches.noindex/iphoneos26.5-23F81a-ee66e23052a0157c865c76b268046726.sdkstatcache -output-file-map /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-generated-files.hmap -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-own-target-headers.hmap -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie-project-headers.hmap -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie-Swift.h -working-directory /Users/runner/work/Cluck-or-die/Cluck-or-die -no-emit-module-separately-wmo
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/CluckOrDie --scan-folder /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/Frameworks --scan-folder /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/PlugIns --scan-folder /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/SystemExtensions --scan-folder /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/Extensions --platform iphoneos --toolchain /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/5f4a441a6d0a11f2e9b28c67384263afe92320f7/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
 
 note: Run script build phase 'Smoke test de arranque en simulador' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'CluckOrDie' from project 'CluckOrDie')
 ** BUILD FAILED **
 
 
 The following build commands failed:
-	CompileSwift normal arm64 (in target 'CluckOrDie' from project 'CluckOrDie')
-	SwiftCompile normal arm64 Compiling\ Alpha4.swift,\ Alpha5.swift,\ BalanceAlpha51.swift,\ CluckOrDieApp.swift,\ GameScene.swift,\ LayoutAlpha52.swift,\ Levels.swift,\ MenuAlpha51.swift,\ SoundEngine.swift,\ Systems51.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha4.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Alpha5.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/BalanceAlpha51.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/CluckOrDieApp.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/GameScene.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/LayoutAlpha52.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Levels.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/MenuAlpha51.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/SoundEngine.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie/Systems51.swift /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/DerivedSources/GeneratedAssetSymbols.swift /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/QuartzCore.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreTransferable.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreImage.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/_StringProcessing.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/SpriteKit.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/FileProvider.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Accessibility.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/_SpriteKit_SwiftUI.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/_DarwinFoundation2.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Symbols.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreAudio.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/_DarwinFoundation1.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/UniformTypeIdentifiers.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Swift.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/SwiftUICore.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreGraphics.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/OSLog.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/_Builtin_float.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreText.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/AVFAudio.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Observation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreFoundation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/AudioToolbox.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Foundation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/ModelIO.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreMedia.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/_Concurrency.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Combine.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Spatial.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/simd.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Metal.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/System.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/GLKit.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Darwin.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/_DarwinFoundation3.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/ObjectiveC.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Synchronization.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreMIDI.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreVideo.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/Dispatch.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/os.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/UIKit.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/DataDetection.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/CoreData.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/SwiftUI.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/DeveloperToolsSupport.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/XPC.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/26.5/AVFoundation.swiftmodule/arm64e-apple-ios.swiftmodule /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/UserNotifications-D6BHWLC3QFX2WR7V3GSU53IVQ.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/ImageIO-8WZ0BU0K2FUPUWXSE05OGE199.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_stdarg-61JKV5YD9UZZOTMHTUM6KNJ9F.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_limits-73KPB3PFVQ6F27FRG9NSUP3N2.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_SwiftConcurrencyShims-E2DDY3BM89NG24ZNG8RH5W383.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Darwin-1T4QUQTAJ5TZ7OMRC8Z8BXJLC.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreVideo-A37EGVGP83H1R9FD4XUKADEDC.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Accessibility-D0DI9RV362VUM7BGCZOGCK3ZB.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/OpenGLES-CF3SU9OL1D1UIUPQ8GJJFRTXX.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/DeveloperToolsSupport-CLYFP3N0JCV9RCCRQ9BX3SZI9.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/SwiftShims-2WZM94F9KVGGHP87U9OJAUKUM.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/DataDetection-4SPYWM0CKMC8Y1S4AFBAD9P3M.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/os-5A7PA8J98YOEMQP7BASFEAOY9.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/os_object-BM8MTKLCX2J5KJAKEM01OSVVX.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/AVFAudio-BF8JCUWS4PMYDA6O2PIVDTANP.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CFNetwork-4M3FXM7YRG1VJKF3LZRESY3MS.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/ptrcheck-3X437J60Z3H2SLJTJE1FWKAA9.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/MachO-1B2ET1YQV1IKJOAOWWZQJHV5R.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/XPC-5AYK60VK0U43IK9CHGEVAPXGC.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Spatial-DSQ9HIJI0HYPI1HUZJCW5BJUM.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreMIDI-1QQA75QVMLQ2W8YONTQ56U23D.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/GLKit-26J1ZRZV0WPXHJH79XICUFW9N.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/os_workgroup-6V7K7V2Y104HNKOKRJVT6WCNW.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_tgmath-1SYF0H2NMVXFAWBA9HCZF8BXT.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/SwiftUI-BB23J03P6V3OMHJS14ZKGIR7W.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_stdint-ARW7F6W6FXLU6ZLXKBNLNTSJ7.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreTransferable-82OVVWXE62LUMPRJTQSAKPNDN.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreGraphics-73CH9WN3697CSB7CQWQHZ7XCA.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/dnssd-2S08G8MGA0AOZR78ZC1NOI5HO.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_inttypes-6B42LSMV3PUR1NT9L72YBEQ67.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_DarwinFoundation3-7I29UA98BPB5GMYAAV1GWHI09.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/QuartzCore-ABSQDEDHZVK1EEC6TNCYAP6MD.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Dispatch-41TZ6W1SB8JNJ02ODEFF4IXP0.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_intrinsics-BKJGYMAGAG7DA81UZ4DF4X46P.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreData-C35MWJ60T6Z5KR3YAHS2V41MJ.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/AVRouting-HKCRVN4BDZ934Q43ATJAHWGI.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Symbols-1VENUNXAWY3B8H2HOUO6UD3XM.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_AvailabilityInternal-5TRLB76IULA8TEDQGUBDSOQKH.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Security-A6ZIP7DEYL3UMS4EEZZT1G4BZ.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/UIUtilities-57NQ4NX15S5RPQ188GIDM754J.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/ObjectiveC-E35O6Y2ENPPWWS8GHQ37H48BG.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreMedia-EBYGU8WXV91YQ93NLV3J4C7B2.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/ModelIO-8AVA1LV9QBU3QHDSYUM2STIKR.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/SwiftUICore-EGJ6SCB49P9IA89OHP0Y3M3I3.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/IOSurface-CLD15TXMHYGJA605D4J9RDQZ0.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreImage-78EVBLBTHMI4RK459QZ1N2WXE.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreText-8BYJHJ5T759C5ABVDIQMG34FH.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/OSLog-3Y0ETNPFPYLVES4LLCDP7QGJD.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/AVFoundation-8A42SG7JT718Q8OJ3GMIDR3MP.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreAudioTypes-1PDV2EHG7AFBKPYA4CC9JTNN1.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Foundation-47YIWF89QTVIUQ4STRGWMFLRX.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_float-30L4E2A0LF22PEINW7WKMJW66.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_stdbool-CHSRI4W8FNX52AR846WW0PXGE.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/FileProvider-BQJ5YN60F9375XZUP4ZWCWYWW.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/SpriteKit-59JTIMPOGGNVTYC9A5WXTQ0BH.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_DarwinFoundation2-6623TON61QR9HZX2JZP6EFWCK.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/UniformTypeIdentifiers-590DQM9DHI44LBVRW419BO5TE.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreAudio-BZASTLYRO2PKYE95KSMKLNFTL.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_DarwinFoundation1-46E3SLQSLNCBOYLSQQ19CF6CV.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_stddef-C8I4LR4EM1C24D7V3ZS6VQ2ZW.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/UIKit-83VSBDZKSGYNFJSGE99DYL9X4.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/CoreFoundation-1XDFQ6PWRB1FBN6SJJ0DO9CHI.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Network-3C01H5SA5C3X3JR52S9HOAAN0.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/AudioToolbox-ABN2YHO51Y9TO38ALKIWO9R9Y.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/Metal-9V86IJCTXJOVVNSFJH1NHL4LF.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/simd-BZETK8ADRCOSBD8KM9F4AOD38.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/ptrauth-2XO50UI5P48RSQQ4MISMDVJ1J.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/sys_types-BT9GDZYBZG2FROVOBM39UUK5B.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/_Builtin_stdatomic-6TYBCXPPEZJGBBUIMKQXZFCGG.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/ModuleCache.noindex/MediaToolbox-60FJW00C8MNIH8RYQFQO25N3J.pcm /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie-dependencies-1.json (in target 'CluckOrDie' from project 'CluckOrDie')
+	PhaseScriptExecution Smoke\ test\ de\ arranque\ en\ simulador /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Script-0D6FE0D4496E128958CFDF8D.sh (in target 'CluckOrDie' from project 'CluckOrDie')
 	Building project CluckOrDie with scheme CluckOrDie and configuration Release
-(3 failures)
+(2 failures)

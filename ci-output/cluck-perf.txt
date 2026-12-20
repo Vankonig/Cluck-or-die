@@ -1,49 +1,24 @@
 smoke test Alpha 4: simulador, A legacy normal vs B LUNA DE SANGRE al tope (peor caso; no es un A/B limpio de rendimiento) (regresion relativa, no el iPhone; la CPU no conmutable va en ambas fases, el A/B subestima la mejora)
 simulador: iPhone Air (com.apple.CoreSimulator.SimRuntime.iOS-26-5)
-CLUCK_ATLAS FALLO no cabe (alto 6569): texturas sueltas
-SMOKE-APP: arranque, estado=splash tamano=420x912
-CLUCK_SAFE size=420x912 insets t=68 b=34 pillTopDesdeBorde=83
-CLUCK_ATLAS FALLO no cabe (alto 6569): texturas sueltas
-CLUCK_SAFE size=420x912 insets t=68 b=34 pillTopDesdeBorde=83
-SMOKE-APP: A31 menu ok intro+selector+como-jugar en 420x912
-SMOKE-APP: A31 rangos ok escopeta 200:0 100:5 · rifle 600:0 380:1 · minigun 350:0 200:1 · lanzahuevos 100ciego:0 250:1 500:0 balaMuereEn=405 falloff=true
-SMOKE-APP: A31 especiales ok telegrafo=true zorroRifle=true picado=true topeVisto=3/4 placa frente=40 espalda=140 rota=true manada=6
-SMOKE-APP: A31 reroll ok tras2=1 enCofre=0 cartas=3 slots=4+4
-SMOKE-APP: A31 flechas ok lejos=2 enPantalla=0
-SMOKE-APP: A31 luna ok zorroHP=50.16 miniHP=5676 chef=19800/40/122 nivel=2 puntos=3600 tope=85 sinEvento430=true
-CLUCK_NUTRIA_ok hp=99863.62139222362 slow=1.0 evoAgua=true roster=11
-CLUCK_PINGUINO_ok hp=99736.44135547933 hp2=99960.19065766122 slow=1.6 evoHielo=false coopHp=99746.3515384614 roster=11
-CLUCK_A4_ok select=true pollo=true vaca=true caballo=true caona=true cerdo=true cabra=true perro=true sapo=true oveja=true nutria=true pinguino=true nospecial=true anim41=true evo=true weapons=true sapoOveja=true nutria=true pinguino=true ranged=true foxShots=1 ratShots=1 aiming=3 events=4 compass=true coop=true p2move=true revive=true lunaCaona=true
-SMOKE-APP: A4 ok select=true pollo=true vaca=true caballo=true caona=true cerdo=true cabra=true perro=true sapo=true oveja=true nutria=true pinguino=true nospecial=true anim41=true evo=true weapons=true sapoOveja=true nutria=true pinguino=true ranged=true foxShots=1 ratShots=1 aiming=3 events=4 compass=true coop=true p2move=true revive=true lunaCaona=true
-SMOKE-APP: maizal detalle cofres=true maiz=true espantapajaros=true cuervoRanged=true
-CLUCK_LEVELS_ok siete=true cadena=true granjaAbierta=true desbloqueo=true menu7=true cementerio=true rio=true cocina=true audio=true
-CLUCK_NOPET_ok migracion=true caonaSola=true pollitosArma=true
-CLUCK_RANGED_ok rata=true zorro=true mapache=true chef=true cuervo=true sombra=true carnicero=true jefeCarnicero=true quebrantador=true offscreen=true distancia=true
-CLUCK_NOSPECIAL_ok save=true solo=true pausa=true coop=true catalogos=true
-CLUCK_HAPTIC_ok on=true boton=true offGuardado=true offSinVibrar=true vuelveOn=true cuenta=4
-CLUCK_A5_ok menu=true lunaToggle=true coopToggle=true screens=true upgrades=true skins=true missions=true levels=true maizal=true carniceria=true ceiba=true lunaQuebrantador=true chefPhases=true levels7=true legendary=true weather=true nopet=true rangedArmed=true stats=true audio=true nospecial=true haptics=true
-SMOKE-APP: A5 ok menu=true lunaToggle=true coopToggle=true screens=true upgrades=true skins=true missions=true levels=true maizal=true carniceria=true ceiba=true lunaQuebrantador=true chefPhases=true levels7=true legendary=true weather=true nopet=true rangedArmed=true stats=true audio=true nospecial=true haptics=true
-CLUCK_SYS51_ok guia=true evoVisual=true combo=true eliteDiario=true pistas=true sinPets=true
-SMOKE-APP: SYS51 ok guia=true evoVisual=true combo=true eliteDiario=true pistas=true sinPets=true
-CLUCK_BAL51_ok timeline=true minis=true spawn30=true niveles=true luna=true topes=true xp=true
-SMOKE-APP: BAL51 ok timeline=true minis=true spawn30=true niveles=true luna=true topes=true xp=true
-SMOKE-APP: cartas slots llenos=3 [Trébol del Corral, Imán de Maíz, Tornado de Plumas]
-SMOKE-APP: fase A-legacy, enemigos 85, props 96, chunks 25, maiz 120, nodos 1022, estado=playing
-CLUCK_PERF fase=A-legacy t=4.1 frames=52 fps=25.8 frameMed=38.8 p50=28.4 p95=100.6 peor=130.2 slow20=33 slow33=23 upd=6.02 ene=1.44 arm=0.20 pro=0.33 dro=0.22 env=0.08 hud=0.44 act=0.25 fin=0.01 enemigos=84 props=96 chunks=25 proy=0 maiz=64 drops=65 fx=30 etiq=29 nodos=1077 calidad=0 sndN=58 sndMs=30.35 sndMax=79.8 sndNew=4 sndDrop=3 estado=playing
-CLUCK_PERF fase=A-legacy t=6.1 frames=68 fps=34.0 frameMed=29.4 p50=16.7 p95=73.0 peor=164.2 slow20=24 slow33=20 upd=3.99 ene=1.09 arm=0.16 pro=0.21 dro=0.17 env=0.24 hud=0.42 act=0.29 fin=0.01 enemigos=85 props=86 chunks=24 proy=1 maiz=60 drops=62 fx=35 etiq=11 nodos=1019 calidad=0 sndN=100 sndMs=31.82 sndMax=79.8 sndNew=5 sndDrop=3 estado=playing
-CLUCK_PERF fase=A-legacy t=8.1 frames=81 fps=40.0 frameMed=25.0 p50=16.7 p95=59.6 peor=75.3 slow20=28 slow33=21 upd=4.48 ene=1.40 arm=0.26 pro=0.40 dro=0.26 env=0.26 hud=0.54 act=0.41 fin=0.01 enemigos=85 props=91 chunks=25 proy=2 maiz=63 drops=67 fx=27 etiq=6 nodos=1017 calidad=0 sndN=130 sndMs=31.55 sndMax=80.7 sndNew=6 sndDrop=3 estado=playing
-CLUCK_PERF fase=A-legacy t=10.2 frames=84 fps=41.4 frameMed=24.1 p50=16.7 p95=54.0 peor=69.3 slow20=28 slow33=20 upd=4.11 ene=1.05 arm=0.19 pro=0.49 dro=0.16 env=0.15 hud=0.57 act=0.38 fin=0.01 enemigos=85 props=98 chunks=25 proy=0 maiz=66 drops=72 fx=0 etiq=0 nodos=998 calidad=0 sndN=151 sndMs=31.58 sndMax=80.7 sndNew=6 sndDrop=3 estado=playing
-CLUCK_PERF fase=A-legacy t=12.0 frames=84 fps=46.2 frameMed=21.6 p50=16.7 p95=40.0 peor=103.4 slow20=18 slow33=14 upd=2.92 ene=1.23 arm=0.06 pro=0.00 dro=0.09 env=0.11 hud=0.67 act=0.13 fin=0.01 enemigos=85 props=98 chunks=25 proy=0 maiz=66 drops=72 fx=0 etiq=0 nodos=998 calidad=0 sndN=151 sndMs=31.58 sndMax=80.7 sndNew=6 sndDrop=3 estado=playing
-CLUCK_PERF_RESUMEN fase=A-legacy t=12.0 frames=369 fps=37.3 frameMed=26.8 p50=16.7 p95=68.5 peor=164.2 slow20=131 slow33=98 upd=4.17 ene=1.23 arm=0.17 pro=0.28 dro=0.18 env=0.17 hud=0.54 act=0.29 fin=0.01 enemigos=85 props=98 chunks=25 proy=0 maiz=66 drops=72 fx=0 etiq=0 nodos=998 calidad=0 sndN=151 sndMs=31.58 sndMax=80.7 sndNew=6 sndDrop=3 estado=playing
-SMOKE-APP: cartas slots llenos=3 [Picotazo Relámpago, Minigun de Plumas, Patas Ligeras]
-SMOKE-APP: fase B-luna31, enemigos 85, props 64, chunks 16, maiz 120, nodos 919, estado=playing
-CLUCK_PERF fase=B-luna31 t=2.0 frames=74 fps=36.7 frameMed=27.3 p50=16.7 p95=68.1 peor=90.9 slow20=28 slow33=23 upd=3.20 ene=1.20 arm=0.15 pro=0.09 dro=0.12 env=0.13 hud=0.26 act=0.20 fin=0.01 enemigos=85 props=66 chunks=16 proy=2 maiz=56 drops=60 fx=32 etiq=8 nodos=932 calidad=0 sndN=98 sndMs=33.51 sndMax=62.4 sndNew=1 sndDrop=7 estado=playing
-CLUCK_PERF fase=B-luna31 t=4.0 frames=88 fps=44.0 frameMed=22.7 p50=16.7 p95=50.9 peor=66.7 slow20=25 slow33=16 upd=3.75 ene=1.39 arm=0.11 pro=0.17 dro=0.21 env=0.17 hud=0.55 act=0.34 fin=0.02 enemigos=85 props=69 chunks=16 proy=0 maiz=55 drops=59 fx=2 etiq=5 nodos=904 calidad=0 sndN=131 sndMs=32.29 sndMax=62.4 sndNew=1 sndDrop=7 estado=playing
-CLUCK_PERF fase=B-luna31 t=6.0 frames=71 fps=35.5 frameMed=28.2 p50=16.7 p95=77.0 peor=149.2 slow20=25 slow33=20 upd=3.92 ene=1.44 arm=0.63 pro=0.18 dro=0.12 env=0.13 hud=0.46 act=0.22 fin=0.01 enemigos=84 props=71 chunks=16 proy=2 maiz=56 drops=60 fx=7 etiq=5 nodos=923 calidad=0 sndN=159 sndMs=32.14 sndMax=87.9 sndNew=1 sndDrop=7 estado=playing
-CLUCK_PERF fase=B-luna31 t=8.0 frames=84 fps=42.0 frameMed=23.8 p50=16.7 p95=45.2 peor=162.3 slow20=25 slow33=18 upd=3.31 ene=1.35 arm=0.34 pro=0.19 dro=0.16 env=0.15 hud=0.53 act=0.22 fin=0.05 enemigos=85 props=48 chunks=12 proy=1 maiz=21 drops=25 fx=4 etiq=0 nodos=809 calidad=0 sndN=186 sndMs=31.67 sndMax=87.9 sndNew=1 sndDrop=7 estado=playing
-CLUCK_PERF fase=B-luna31 t=10.0 frames=75 fps=37.5 frameMed=26.7 p50=16.7 p95=60.3 peor=143.0 slow20=30 slow33=21 upd=3.14 ene=1.15 arm=0.12 pro=0.15 dro=0.06 env=0.42 hud=0.44 act=0.28 fin=0.01 enemigos=85 props=48 chunks=12 proy=3 maiz=0 drops=5 fx=4 etiq=2 nodos=805 calidad=0 sndN=222 sndMs=31.27 sndMax=87.9 sndNew=1 sndDrop=7 estado=playing
-CLUCK_PERF fase=B-luna31 t=12.1 frames=42 fps=21.9 frameMed=45.6 p50=23.8 p95=204.1 peor=287.6 slow20=22 slow33=16 upd=6.54 ene=2.51 arm=0.35 pro=0.49 dro=0.19 env=0.11 hud=0.42 act=0.26 fin=0.01 enemigos=85 props=64 chunks=16 proy=4 maiz=2 drops=8 fx=5 etiq=1 nodos=864 calidad=0 sndN=258 sndMs=32.34 sndMax=91.4 sndNew=1 sndDrop=8 estado=playing
-CLUCK_PERF_RESUMEN fase=B-luna31 t=12.1 frames=434 fps=36.4 frameMed=27.5 p50=16.7 p95=66.4 peor=287.6 slow20=155 slow33=114 upd=3.76 ene=1.42 arm=0.27 pro=0.19 dro=0.14 env=0.19 hud=0.45 act=0.26 fin=0.02 enemigos=85 props=64 chunks=16 proy=4 maiz=2 drops=8 fx=5 etiq=1 nodos=864 calidad=0 sndN=258 sndMs=32.34 sndMax=91.4 sndNew=1 sndDrop=8 estado=playing
-SMOKE-APP: medicion terminada, estado=playing
-CLUCK_SAFE size=420x912 insets t=68 b=34 pillTopDesdeBorde=83
 SMOKE AVISO: ATLAS NO OK (falta 'CLUCK_ATLAS ok')
+SMOKE AVISO: SIN RESUMEN A (falta 'CLUCK_PERF_RESUMEN fase=A')
+SMOKE AVISO: SIN RESUMEN B (falta 'CLUCK_PERF_RESUMEN fase=B')
+SMOKE FALLO A4: falta el marcador 'CLUCK_A4_ok'
+SMOKE FALLO A5: falta el marcador 'CLUCK_A5_ok'
+SMOKE FALLO NOPET: falta el marcador 'CLUCK_NOPET_ok'
+SMOKE FALLO RANGED: falta el marcador 'CLUCK_RANGED_ok'
+SMOKE FALLO LEVELS: falta el marcador 'CLUCK_LEVELS_ok'
+SMOKE FALLO NOSPECIAL: falta el marcador 'CLUCK_NOSPECIAL_ok'
+SMOKE FALLO SYS51: falta el marcador 'CLUCK_SYS51_ok'
+SMOKE FALLO NUTRIA: falta el marcador 'CLUCK_NUTRIA_ok'
+SMOKE FALLO PINGUINO: falta el marcador 'CLUCK_PINGUINO_ok'
+SMOKE FALLO BAL51: falta el marcador 'CLUCK_BAL51_ok'
+SMOKE FALLO HAPTIC: falta el marcador 'CLUCK_HAPTIC_ok'
+SMOKE FALLO LAYOUT52: falta el marcador 'CLUCK_LAYOUT52_ok'
+SMOKE FALLO RANGED52: falta el marcador 'CLUCK_RANGED52_ok'
+SMOKE FALLO A31: falta el marcador 'A31 menu ok'
+SMOKE FALLO A31: falta el marcador 'A31 rangos ok'
+SMOKE FALLO A31: falta el marcador 'A31 especiales ok'
+SMOKE FALLO A31: falta el marcador 'A31 reroll ok'
+SMOKE FALLO A31: falta el marcador 'A31 flechas ok'
+SMOKE FALLO A31: falta el marcador 'A31 luna ok'
