@@ -3075,7 +3075,10 @@ extension GameScene {
         a4ArmEnemy(closeRat, weapon: .slingshot)
         closeRat.rangedCooldown = 999
         for _ in 0..<60 { updateEnemies(dt: 0.016) }
-        let keepsDistanceOK = vDist(closeRat.position, playerNode.position) > 150
+        // Anti-kiting (William): abre un poco (>115) pero NO huye lejos;
+        // queda alcanzable (<150) orbitando/recargando.
+        let closeDistance = vDist(closeRat.position, playerNode.position)
+        let keepsDistanceOK = closeDistance > 115 && closeDistance < 150
         let rangedArmedOK = ratArmed && foxArmed && raccoonArmed && chefArmed
             && crowArmed && sombraArmed && carniceroArmed
             && bossCarniceroArmed && bossQuebrantadorArmed
