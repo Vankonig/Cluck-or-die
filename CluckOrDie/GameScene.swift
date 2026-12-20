@@ -8015,7 +8015,7 @@ extension GameScene {
             spawnQueue.append(PendingSpawn(kind: .fox, position: point, resolve: true))
         }
         showBanner("¡ESTAMPIDA DE ZORROS!",
-                   sub: second ? "Vuelven, y son más. ¡A un lado!"
+                   sub: index > 0 ? "Vuelven, y son más. ¡A un lado!"
                                : "Todos de golpe. ¡No te quedes en medio!",
                    color: Palette.lantern)
         sound.play("horn", minInterval: 0)
