@@ -1,24 +1,62 @@
 smoke test Alpha 4: simulador, A legacy normal vs B LUNA DE SANGRE al tope (peor caso; no es un A/B limpio de rendimiento) (regresion relativa, no el iPhone; la CPU no conmutable va en ambas fases, el A/B subestima la mejora)
 simulador: iPhone Air (com.apple.CoreSimulator.SimRuntime.iOS-26-5)
+CLUCK_ATLAS FALLO no cabe (alto 6569): texturas sueltas
+SMOKE-APP: arranque, estado=splash tamano=420x912
+CLUCK_SAFE size=420x912 insets t=68 b=34 pillTopDesdeBorde=83
+CLUCK_ATLAS FALLO no cabe (alto 6569): texturas sueltas
+CLUCK_SAFE size=420x912 insets t=68 b=34 pillTopDesdeBorde=83
+SMOKE-APP: A31 menu ok intro+selector+como-jugar en 420x912
+SMOKE-APP: A31 rangos ok escopeta 200:0 100:5 · rifle 600:0 380:1 · minigun 350:0 200:1 · lanzahuevos 100ciego:0 250:1 500:0 balaMuereEn=405 falloff=true
+SMOKE-APP: A31 especiales ok telegrafo=true zorroRifle=true picado=true topeVisto=3/4 placa frente=36 espalda=140 rota=true manada=6
+SMOKE-APP: A31 reroll ok tras2=1 enCofre=0 cartas=3 slots=4+4
+SMOKE-APP: A31 flechas ok lejos=2 enPantalla=0
+SMOKE-APP: A31 luna FALLO zorroHP=45.14 miniHP=5676 chef=19800/40/122 nivel=2 puntos=3600 tope=85 sinEvento430=true
+CLUCK_NUTRIA_ok hp=99865.90422250418 slow=1.0 evoAgua=true roster=11
+CLUCK_PINGUINO_ok hp=99712.3617503364 hp2=99956.34382831147 slow=1.6 evoHielo=false coopHp=99822.78158342782 roster=11
+CLUCK_A4_ok select=true pollo=true vaca=true caballo=true caona=true cerdo=true cabra=true perro=true sapo=true oveja=true nutria=true pinguino=true nospecial=true anim41=true evo=true weapons=true sapoOveja=true nutria=true pinguino=true ranged=true foxShots=1 ratShots=1 aiming=2 events=4 compass=true coop=true p2move=true revive=true lunaCaona=true
+SMOKE-APP: A4 ok select=true pollo=true vaca=true caballo=true caona=true cerdo=true cabra=true perro=true sapo=true oveja=true nutria=true pinguino=true nospecial=true anim41=true evo=true weapons=true sapoOveja=true nutria=true pinguino=true ranged=true foxShots=1 ratShots=1 aiming=2 events=4 compass=true coop=true p2move=true revive=true lunaCaona=true
+SMOKE-APP: maizal detalle cofres=true maiz=true espantapajaros=true cuervoRanged=true
+CLUCK_LEVELS_ok siete=true cadena=true granjaAbierta=true desbloqueo=true menu7=true cementerio=true rio=true cocina=true audio=true
+CLUCK_NOPET_ok migracion=true caonaSola=true pollitosArma=true
+CLUCK_RANGED_FALLO rata=false zorro=true mapache=true chef=true cuervo=true sombra=true carnicero=true jefeCarnicero=true quebrantador=true offscreen=true distancia=false
+CLUCK_NOSPECIAL_ok save=true solo=true pausa=true coop=true catalogos=true
+CLUCK_HAPTIC_ok on=true boton=true offGuardado=true offSinVibrar=true vuelveOn=true cuenta=4
+CLUCK_A5_FALLO menu=true lunaToggle=true coopToggle=true screens=true upgrades=true skins=true missions=true levels=true maizal=true carniceria=true ceiba=true lunaQuebrantador=true chefPhases=true levels7=true legendary=true weather=true nopet=true rangedArmed=false stats=true audio=true nospecial=true haptics=true
+SMOKE-APP: A5 FALLO menu=true lunaToggle=true coopToggle=true screens=true upgrades=true skins=true missions=true levels=true maizal=true carniceria=true ceiba=true lunaQuebrantador=true chefPhases=true levels7=true legendary=true weather=true nopet=true rangedArmed=false stats=true audio=true nospecial=true haptics=true
+CLUCK_SYS51_ok guia=true evoVisual=true combo=true eliteDiario=true pistas=true sinPets=true
+SMOKE-APP: SYS51 ok guia=true evoVisual=true combo=true eliteDiario=true pistas=true sinPets=true
+CLUCK_BAL51_ok timeline=true minis=true spawn30=true niveles=true luna=true topes=true xp=true
+SMOKE-APP: BAL51 ok timeline=true minis=true spawn30=true niveles=true luna=true topes=true xp=true
+CLUCK_RANGED52_FALLO patron-rat=true patron-fox=false patron-raccoon=true patron-bat=true capsRanged=true proporcionRanged=true rangedMuestra=7/64 alcance-fox=57 alcance-rat=54 alcance-raccoon=55 rangedAlcanzable=true
+CLUCK_LAYOUT52_FALLO textoCorto=true SEVerRecetaPausa=true SEVerRecetaCarta=true SECartaCentrada=true SERecetaContenida=true SERecetaNoTapa=true SEHUD=true IslaVerRecetaPausa=true IslaVerRecetaCarta=true IslaCartaCentrada=true IslaRecetaContenida=true IslaRecetaNoTapa=true IslaHUD=true MaxVerRecetaPausa=true MaxVerRecetaCarta=true MaxCartaCentrada=true MaxRecetaContenida=true MaxRecetaNoTapa=true MaxHUD=true recetaCartaVuelve=true recetaPausaVuelve=true patron-rat=true patron-fox=false patron-raccoon=true patron-bat=true capsRanged=true proporcionRanged=true rangedMuestra=7/64 alcance-fox=57 alcance-rat=54 alcance-raccoon=55 rangedAlcanzable=true fallos=SE-resultados:boton a5History (-87.0999984741211, -340.6000003814697, 174.1999969482422, 48.20000076293945)|patron-fox
+SMOKE-APP: LAYOUT52 FALLO pantallas=SE/Isla/Max receta=carta+pausa textoMax=48
+SMOKE-APP: cartas slots llenos=3 [Patas Ligeras, Corazón de Gallina, Tornado de Plumas]
+SMOKE-APP: fase A-legacy, enemigos 85, props 96, chunks 25, maiz 120, nodos 1029, estado=playing
+CLUCK_PERF fase=A-legacy t=4.3 frames=53 fps=24.5 frameMed=40.9 p50=24.2 p95=144.1 peor=196.8 slow20=31 slow33=22 upd=7.99 ene=1.14 arm=0.68 pro=0.49 dro=0.32 env=0.12 hud=0.47 act=0.18 fin=0.00 enemigos=85 props=96 chunks=25 proy=0 maiz=66 drops=69 fx=45 etiq=39 nodos=1108 calidad=0 sndN=56 sndMs=27.04 sndMax=167.0 sndNew=6 sndDrop=4 estado=playing
+CLUCK_PERF fase=A-legacy t=6.3 frames=61 fps=30.4 frameMed=32.9 p50=16.7 p95=75.1 peor=217.3 slow20=22 slow33=16 upd=4.19 ene=1.00 arm=0.24 pro=0.19 dro=0.15 env=0.55 hud=0.37 act=0.44 fin=0.01 enemigos=85 props=97 chunks=25 proy=2 maiz=63 drops=65 fx=24 etiq=18 nodos=1049 calidad=0 sndN=99 sndMs=28.88 sndMax=167.0 sndNew=6 sndDrop=5 estado=playing
+CLUCK_PERF fase=A-legacy t=8.4 frames=72 fps=35.5 frameMed=28.2 p50=16.7 p95=105.4 peor=159.6 slow20=21 slow33=17 upd=5.35 ene=1.21 arm=0.37 pro=0.28 dro=0.22 env=0.13 hud=0.44 act=0.25 fin=0.03 enemigos=85 props=90 chunks=25 proy=2 maiz=60 drops=64 fx=14 etiq=9 nodos=1009 calidad=0 sndN=133 sndMs=30.41 sndMax=172.2 sndNew=7 sndDrop=8 estado=playing
+CLUCK_PERF fase=A-legacy t=10.4 frames=80 fps=39.8 frameMed=25.1 p50=16.7 p95=68.5 peor=192.8 slow20=16 slow33=12 upd=2.79 ene=1.08 arm=0.17 pro=0.13 dro=0.10 env=0.20 hud=0.50 act=0.29 fin=0.01 enemigos=85 props=91 chunks=25 proy=1 maiz=59 drops=66 fx=15 etiq=4 nodos=999 calidad=0 sndN=149 sndMs=29.72 sndMax=172.2 sndNew=7 sndDrop=8 estado=playing
+CLUCK_PERF fase=A-legacy t=12.0 frames=67 fps=44.7 frameMed=22.4 p50=16.7 p95=44.7 peor=167.4 slow20=13 slow33=8 upd=4.21 ene=2.40 arm=0.13 pro=0.00 dro=0.16 env=0.30 hud=0.71 act=0.25 fin=0.01 enemigos=85 props=98 chunks=25 proy=0 maiz=59 drops=66 fx=0 etiq=0 nodos=1002 calidad=0 sndN=149 sndMs=29.72 sndMax=172.2 sndNew=7 sndDrop=8 estado=playing
+CLUCK_PERF_RESUMEN fase=A-legacy t=12.0 frames=333 fps=34.3 frameMed=29.2 p50=16.7 p95=77.5 peor=217.3 slow20=103 slow33=75 upd=4.71 ene=1.37 arm=0.30 pro=0.21 dro=0.18 env=0.25 hud=0.50 act=0.28 fin=0.01 enemigos=85 props=98 chunks=25 proy=0 maiz=59 drops=66 fx=0 etiq=0 nodos=1002 calidad=0 sndN=149 sndMs=29.72 sndMax=172.2 sndNew=7 sndDrop=8 estado=playing
+SMOKE-APP: cartas slots llenos=3 [Patas Ligeras, Corazón de Gallina, Picotazo Relámpago]
+SMOKE-APP: fase B-luna31, enemigos 85, props 64, chunks 16, maiz 120, nodos 929, estado=playing
+CLUCK_PERF fase=B-luna31 t=2.0 frames=73 fps=36.5 frameMed=27.4 p50=16.7 p95=58.7 peor=158.5 slow20=22 slow33=15 upd=3.17 ene=1.15 arm=0.15 pro=0.15 dro=0.16 env=0.10 hud=0.29 act=0.19 fin=0.01 enemigos=85 props=59 chunks=15 proy=0 maiz=60 drops=63 fx=7 etiq=3 nodos=893 calidad=0 sndN=106 sndMs=29.37 sndMax=110.6 sndNew=1 sndDrop=6 estado=playing
+CLUCK_PERF fase=B-luna31 t=4.0 frames=67 fps=33.3 frameMed=30.0 p50=16.7 p95=141.5 peor=145.9 slow20=20 slow33=12 upd=2.32 ene=0.93 arm=0.17 pro=0.14 dro=0.07 env=0.11 hud=0.34 act=0.21 fin=0.01 enemigos=85 props=66 chunks=16 proy=2 maiz=59 drops=62 fx=22 etiq=8 nodos=929 calidad=0 sndN=144 sndMs=29.78 sndMax=127.5 sndNew=1 sndDrop=6 estado=playing
+CLUCK_PERF fase=B-luna31 t=6.0 frames=60 fps=29.9 frameMed=33.4 p50=16.7 p95=141.7 peor=255.3 slow20=16 slow33=11 upd=9.01 ene=5.30 arm=0.12 pro=0.20 dro=0.12 env=0.11 hud=0.34 act=0.27 fin=0.01 enemigos=85 props=66 chunks=15 proy=1 maiz=59 drops=65 fx=13 etiq=4 nodos=912 calidad=0 sndN=155 sndMs=29.75 sndMax=127.5 sndNew=1 sndDrop=6 estado=playing
+CLUCK_PERF fase=B-luna31 t=8.0 frames=61 fps=30.2 frameMed=33.1 p50=16.7 p95=89.0 peor=182.5 slow20=22 slow33=16 upd=2.65 ene=1.11 arm=0.07 pro=0.04 dro=0.35 env=0.14 hud=0.47 act=0.28 fin=0.01 enemigos=85 props=55 chunks=12 proy=1 maiz=59 drops=66 fx=0 etiq=0 nodos=873 calidad=0 sndN=162 sndMs=30.01 sndMax=127.5 sndNew=1 sndDrop=6 estado=playing
+CLUCK_PERF fase=B-luna31 t=10.2 frames=43 fps=19.4 frameMed=51.5 p50=16.7 p95=160.0 peor=401.4 slow20=17 slow33=11 upd=5.51 ene=0.90 arm=3.24 pro=0.07 dro=0.06 env=0.11 hud=0.46 act=0.21 fin=0.01 enemigos=85 props=64 chunks=15 proy=2 maiz=59 drops=66 fx=1 etiq=2 nodos=906 calidad=0 sndN=172 sndMs=30.13 sndMax=127.5 sndNew=1 sndDrop=6 estado=playing
+CLUCK_PERF_RESUMEN fase=B-luna31 t=14.4 frames=304 fps=29.7 frameMed=33.7 p50=16.7 p95=141.5 peor=401.4 slow20=97 slow33=65 upd=4.36 ene=1.88 arm=0.57 pro=0.12 dro=0.16 env=0.11 hud=0.37 act=12.43 fin=0.01 enemigos=85 props=64 chunks=15 proy=2 maiz=59 drops=66 fx=1 etiq=1 nodos=905 calidad=0 sndN=173 sndMs=30.12 sndMax=127.5 sndNew=1 sndDrop=6 estado=playing
+SMOKE-APP: medicion terminada, estado=playing
+CLUCK_SAFE size=420x912 insets t=68 b=34 pillTopDesdeBorde=83
 SMOKE AVISO: ATLAS NO OK (falta 'CLUCK_ATLAS ok')
-SMOKE AVISO: SIN RESUMEN A (falta 'CLUCK_PERF_RESUMEN fase=A')
-SMOKE AVISO: SIN RESUMEN B (falta 'CLUCK_PERF_RESUMEN fase=B')
-SMOKE FALLO A4: falta el marcador 'CLUCK_A4_ok'
 SMOKE FALLO A5: falta el marcador 'CLUCK_A5_ok'
-SMOKE FALLO NOPET: falta el marcador 'CLUCK_NOPET_ok'
+SMOKE FALLO A5: CLUCK_A5_FALLO menu=true lunaToggle=true coopToggle=true screens=true upgrades=true skins=true missions=true levels=true maizal=true carniceria=true ceiba=true lunaQuebrantador=true chefPhases=true levels7=true legendary=true weather=true nopet=true rangedArmed=false stats=true audio=true nospecial=true haptics=true
 SMOKE FALLO RANGED: falta el marcador 'CLUCK_RANGED_ok'
-SMOKE FALLO LEVELS: falta el marcador 'CLUCK_LEVELS_ok'
-SMOKE FALLO NOSPECIAL: falta el marcador 'CLUCK_NOSPECIAL_ok'
-SMOKE FALLO SYS51: falta el marcador 'CLUCK_SYS51_ok'
-SMOKE FALLO NUTRIA: falta el marcador 'CLUCK_NUTRIA_ok'
-SMOKE FALLO PINGUINO: falta el marcador 'CLUCK_PINGUINO_ok'
-SMOKE FALLO BAL51: falta el marcador 'CLUCK_BAL51_ok'
-SMOKE FALLO HAPTIC: falta el marcador 'CLUCK_HAPTIC_ok'
+SMOKE FALLO RANGED: CLUCK_RANGED_FALLO rata=false zorro=true mapache=true chef=true cuervo=true sombra=true carnicero=true jefeCarnicero=true quebrantador=true offscreen=true distancia=false
+SMOKE FALLO RANGED: CLUCK_RANGED52_FALLO patron-rat=true patron-fox=false patron-raccoon=true patron-bat=true capsRanged=true proporcionRanged=true rangedMuestra=7/64 alcance-fox=57 alcance-rat=54 alcance-raccoon=55 rangedAlcanzable=true
 SMOKE FALLO LAYOUT52: falta el marcador 'CLUCK_LAYOUT52_ok'
+SMOKE FALLO LAYOUT52: CLUCK_LAYOUT52_FALLO textoCorto=true SEVerRecetaPausa=true SEVerRecetaCarta=true SECartaCentrada=true SERecetaContenida=true SERecetaNoTapa=true SEHUD=true IslaVerRecetaPausa=true IslaVerRecetaCarta=true IslaCartaCentrada=true IslaRecetaContenida=true IslaRecetaNoTapa=true IslaHUD=true MaxVerRecetaPausa=true MaxVerRecetaCarta=true MaxCartaCentrada=true MaxRecetaContenida=true MaxRecetaNoTapa=true MaxHUD=true recetaCartaVuelve=true recetaPausaVuelve=true patron-rat=true patron-fox=false patron-raccoon=true patron-bat=true capsRanged=true proporcionRanged=true rangedMuestra=7/64 alcance-fox=57 alcance-rat=54 alcance-raccoon=55 rangedAlcanzable=true fallos=SE-resultados:boton a5History (-87.0999984741211, -340.6000003814697, 174.1999969482422, 48.20000076293945)|patron-fox
 SMOKE FALLO RANGED52: falta el marcador 'CLUCK_RANGED52_ok'
-SMOKE FALLO A31: falta el marcador 'A31 menu ok'
-SMOKE FALLO A31: falta el marcador 'A31 rangos ok'
-SMOKE FALLO A31: falta el marcador 'A31 especiales ok'
-SMOKE FALLO A31: falta el marcador 'A31 reroll ok'
-SMOKE FALLO A31: falta el marcador 'A31 flechas ok'
+SMOKE FALLO RANGED52: CLUCK_RANGED52_FALLO patron-rat=true patron-fox=false patron-raccoon=true patron-bat=true capsRanged=true proporcionRanged=true rangedMuestra=7/64 alcance-fox=57 alcance-rat=54 alcance-raccoon=55 rangedAlcanzable=true
 SMOKE FALLO A31: falta el marcador 'A31 luna ok'
+SMOKE FALLO A31: SMOKE-APP: A31 luna FALLO zorroHP=45.14 miniHP=5676 chef=19800/40/122 nivel=2 puntos=3600 tope=85 sinEvento430=true
