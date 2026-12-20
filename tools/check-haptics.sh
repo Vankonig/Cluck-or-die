@@ -50,6 +50,11 @@ grep -q 'CLUCK_HAPTIC_ok' tools/smoke-test.sh \
   || { echo "FALLO HAPTIC: smoke no exige CLUCK_HAPTIC_ok" >&2; fail=1; }
 grep -q 'bal51_faltan or bal51_fallos' tools/smoke-test.sh \
   || { echo "FALLO HAPTIC: smoke no tumba por BAL51" >&2; fail=1; }
+# Trampa de sintaxis (run 24): llave de trailing closure dentro de un
+# comentario, p. ej. once("storm", at: 150) // 2:30 {  -> no compila.
+if grep -rnE '\)[[:space:]]+//.*\{[[:space:]]*$' CluckOrDie/*.swift; then
+  echo "FALLO HAPTIC: llave dentro de comentario (trailing closure)" >&2; fail=1
+fi
 if [ "$fail" -ne 0 ]; then
   echo "CHECK HAPTIC: FALLO" >&2; exit 1
 fi

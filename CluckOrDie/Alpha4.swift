@@ -1949,7 +1949,7 @@ extension GameScene {
                 a4EventDone.insert(key); body()
             }
         }
-        once("storm", at: 150)   // 2:30 {
+        once("storm", at: 150) {   // 2:30
             a4StormUntil = elapsed + 18
             showBanner("¡TORMENTA!", sub: "Los rayos avisan. No te quedes en el círculo",
                        color: Palette.xpCyan)
@@ -1983,7 +1983,7 @@ extension GameScene {
                 SKAction.removeFromParent()
             ]))
         }
-        once("fire", at: 450)   // 7:30 {
+        once("fire", at: 450) {   // 7:30
             let center = a4NearestPlayerPosition(to: cameraNode.position)
             a4FirePoint = CGPoint(x: center.x + randF(-180, 180),
                                   y: center.y + randF(220, 320))
@@ -2021,13 +2021,13 @@ extension GameScene {
                 }
             }
         }
-        once("fullmoon", at: 1350)   // 22:30 {
+        once("fullmoon", at: 1350) {   // 22:30
             a4FullMoonUntil = elapsed + 35
             showBanner("¡LUNA LLENA!", sub: "Todo corre. El maíz vale más",
                        color: Palette.cream)
             sound.play("horn", minInterval: 0, volume: 0.8)
         }
-        once("bulls", at: 1050)   // 17:30 {
+        once("bulls", at: 1050) {   // 17:30
             showBanner("¡ESTAMPIDA DE TOROS!", sub: "Carriles marcados: sal de en medio",
                        color: Palette.lantern)
             sound.play("horn", minInterval: 0); shake(8)
