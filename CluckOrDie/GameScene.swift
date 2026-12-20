@@ -3210,7 +3210,7 @@ final class GameScene: SKScene {
         let safeTopY = h / 2 - max(safeTop, 12)
         let safeBottomY = -h / 2 + max(safeBottom, 12)
         let compact = (safeTopY - safeBottomY) < 700
-        let heroSize: CGFloat = compact ? 86 : 118
+        let heroSize: CGFloat = compact ? 72 : 118
         let heroY = safeTopY - heroSize / 2 - 6
         let hero = makeSprite(endedInVictory ? a4P1Character.prefix + "1" : "chef1",
                               size: heroSize)
@@ -3264,7 +3264,7 @@ final class GameScene: SKScene {
         }
 
         let panelWidth = min(320, w - 52)
-        let panelHeight: CGFloat = compact ? 196 : 216
+        let panelHeight: CGFloat = compact ? 176 : 216
         let panelY = subY - 30 - 18 - panelHeight / 2
         let panel = makePanel(width: panelWidth, height: panelHeight)
         panel.position = CGPoint(x: 0, y: panelY)
@@ -3303,15 +3303,15 @@ final class GameScene: SKScene {
         }
 
         let again = makeButton(id: "play", text: "JUGAR OTRA VEZ",
-                               width: min(272, w - 80), height: compact ? 52 : 60,
+                               width: min(272, w - 80), height: compact ? 48 : 60,
                                fill: Palette.buttonGreen, fontSize: 21)
-        again.position = CGPoint(x: 0, y: panelY - panelHeight / 2 - 36)
+        again.position = CGPoint(x: 0, y: panelY - panelHeight / 2 - (compact ? 30 : 36))
         again.zPosition = 2
         overlayNode.addChild(again)
 
         let menu = makeButton(id: "menu", text: "Menú principal",
                               width: min(272, w - 80), height: 48, fontSize: 17)
-        menu.position = CGPoint(x: 0, y: again.position.y - 56)
+        menu.position = CGPoint(x: 0, y: again.position.y - (compact ? 50 : 56))
         menu.zPosition = 2
         overlayNode.addChild(menu)
         a5EndOverlayHook(belowY: menu.position.y - 24)

@@ -2719,7 +2719,8 @@ extension GameScene {
                                  width: 170, height: 44,
                                  fill: Palette.panelSoft, fontSize: 15,
                                  textColor: Palette.gold)
-        history.position = CGPoint(x: 0, y: belowY - 72)
+        let minHistoryY = -size.height / 2 + max(safeBottom, 12) + 26
+        history.position = CGPoint(x: 0, y: max(belowY - 72, minHistoryY))
         history.zPosition = 3
         overlayNode.addChild(history)
     }
@@ -3067,6 +3068,9 @@ extension GameScene {
         let closeRat = spawnEnemy(
             kind: .rat, at: CGPoint(x: playerNode.position.x,
                                     y: playerNode.position.y + 110))
+        // Forzar arma: este check mide comportamiento ranged, no el
+        // patrón de asignación (ese lo cubre RANGED52 con muestra real).
+        a4ArmEnemy(closeRat, weapon: .slingshot)
         closeRat.rangedCooldown = 999
         for _ in 0..<60 { updateEnemies(dt: 0.016) }
         let keepsDistanceOK = vDist(closeRat.position, playerNode.position) > 150
