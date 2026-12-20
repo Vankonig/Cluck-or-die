@@ -1,4 +1,4 @@
 result: failure
-sha: 1118134fd02014d77ba76a9231a039b0a6b4e8b1
+sha: 8e61cd1d041c68dafda1c66af9a3212ae28b3123
 xcodebuild_exit_code: 65
 error_log: ci-output/error-log.txt (últimas 300 líneas de xcodebuild)
