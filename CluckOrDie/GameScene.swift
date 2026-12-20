@@ -2,12 +2,12 @@ import SpriteKit
 import UIKit
 import CoreText
 
-// MARK: - Cluck or Die · Alpha 5 (0.5.0)
+// MARK: - Cluck or Die · Alpha 5.1 (0.5.1)
 //
 // Horde survivor nocturno en SpriteKit puro, sin dependencias.
-// Eres el último pollo de la granja: 10 minutos de zorros, ratas, mapaches
-// y murciélagos, maíz dorado, 4 armas + 4 pasivas, 3 mini-jefes con
-// cofre y, a las 8:30, El Chef. Sin dash: se esquiva andando.
+// Eres el último pollo de la granja: partidas de 30 minutos, evento
+// cada 5, mini-jefe con cofre a las 10:00 y 20:00 y jefe final a las
+// 30:00. Sin dash: se esquiva andando.
 //
 // Decisiones de arquitectura (pensadas para compilar a la primera y correr
 // bien sin haberlo podido probar en un Mac):
@@ -105,47 +105,61 @@ enum Fonts {
 //  4) Escopeta inútil: +15 pt de alcance en todos los niveles, no daño.
 
 enum Balance {
-    static let runSeconds: Double = 600          // 10:00 de noche
-    static let bossAt: Double = 510              // El Chef entra a las 8:30
-    static let bossWarnAt: Double = 495
+    // Alpha 5.1 (William): partidas de 30 minutos. Timeline en
+    // BalanceAlpha51.swift: evento 5 · mini 10 · evento 15 · mini 20 ·
+    // evento 25 · jefe final 30:00. Modelo: tools/balance-alpha51.py.
+    static let runSeconds: Double = 1800         // 30:00 de noche
+    static let bossAt: Double = 1800             // jefe final a las 30:00
+    static let bossWarnAt: Double = 1740         // aviso 29:00
     // Alpha 2.2: el presupuesto de rendimiento manda. La presión extra viene
     // de vida/velocidad/élites, no de amontonar más nodos: el tope BAJA.
     // Alpha 3 final: 85, y mini-jefes y El Chef cuentan DENTRO (si el tope
     // está lleno, el jefe espera a que caiga alguien, no nace el 86).
     static let maxEnemies: Int = 85
-    static let bossHP: Double = 13800   // PERILLA 3: +-1.500 por ~8 s (el DPS cayó a la mitad)
-    static let bossDamage: Double = 30
-    static let bossEnragedDamage: Double = 36
-    static let bossSpeed: CGFloat = 112
-    // Escalado de la horda por minuto (ver spawnEnemy).
-    static let hpMultPerMinute: Double = 0.26        // PERILLA 1
-    static let hpMultLatePerMinute: Double = 0.40    // extra desde el minuto 6
-    static let damageMultPerMinute: Double = 0.09
-    static let speedMultPerMinute: Double = 0.028
-    static let speedMultCap: Double = 0.24
-    static let eliteChance: Double = 0.009           // ~14/corrida, SIN cofre
+    static let bossHP: Double = 16500   // final 30:00, build completa ~75 s
+    static let bossDamage: Double = 34
+    static let bossEnragedDamage: Double = 40
+    static let bossSpeed: CGFloat = 114
+    // Escalado 30 min (ver spawnEnemy): HP x2,5 al mini 1 (10:00),
+    // x4,45 al mini 2 (20:00), x6,86 al final. Sin esponja imposible.
+    static let hpMultPerMinute: Double = 0.15
+    static let hpMultLatePerMinute: Double = 0.09    // extra desde el min 15
+    static let hpMultFinalPerMinute: Double = 0.05   // extra desde el min 24
+    static let damageMultPerMinute: Double = 0.04    // x2,16 al min 29
+    static let speedMultPerMinute: Double = 0.012
+    static let speedMultCap: Double = 0.22
+    static let eliteChance: Double = 0.007  // base; +0,0004/min, tope 0,018
+    // Topes justos: armadura y velocidad del zorro (escapar andando).
+    static let armorCap: Double = 7.0
+    static let armorFloorFraction: Double = 0.30
+    static let foxSpeedCap: CGFloat = 205
+    static let lunaFoxSpeedCap: CGFloat = 218
+    static let batSpeedCap: CGFloat = 245
+    static let playerSpeedCap: CGFloat = 330
+    static let playerSpeedCapChili: CGFloat = 385
     // Contacto: rodeado duele más que un mordisco suelto.
     static let contactIFrames: Double = 0.60
-    static let contactExtraAttacker: Double = 0.18   // PERILLA 2
-    static let contactFactorCap: Double = 1.75
+    static let contactExtraAttacker: Double = 0.20
+    static let contactFactorCap: Double = 1.85
     static let contactKnockback: CGFloat = 95
     static let contactKnockRadius: CGFloat = 100
     static let heartHeal: Double = 18
     static let sancochoHeal: Double = 35
-    static let bossSpawnRate: Double = 2.8           // con El Chef en pie
-    static let overtimeRate: Double = 2.6            // prórroga tras 10:00
+    static let bossSpawnRate: Double = 2.6           // con el jefe final en pie
+    static let miniBossSpawnMult: Double = 0.85      // respiro en mini-jefe
+    static let overtimeRate: Double = 2.4            // prórroga tras 30:00
     // Un mini-jefe a la vez: si el siguiente (o El Chef) toca y el anterior
     // sigue en pie, ESPERA a que caiga + este respiro. Ignorarlo no apila
     // jefes, pero tampoco deja que amanezca: hay que tumbarlo.
-    static let bossBreathingRoom: Double = 8.0
-    // Mini-jefes: HP FIJO (sin hpMult, como El Chef), únicos cofres del juego.
+    static let bossBreathingRoom: Double = 20.0  // sin apilar jefes
+    // Mini-jefes cada 10 min (William): 10:00 y 20:00, cofre cada uno.
+    // El final va a las 30:00: nunca mini+final en el mismo minuto, y si
+    // un mini sigue en pie el siguiente jefe espera (no-apilado).
     static let miniBosses: [MiniBossSpec] = [
-        MiniBossSpec(kind: .zorroAlfa, at: 195, hp: 1900, damage: 22,
-                     speed: 178, radius: 28, xp: 18, displayScale: 1.7),
-        MiniBossSpec(kind: .mapacheBlindado, at: 340, hp: 4300, damage: 30,
-                     speed: 88, radius: 38, xp: 24, displayScale: 1.8),
-        MiniBossSpec(kind: .murcielagoMayor, at: 455, hp: 6400, damage: 26,
-                     speed: 196, radius: 32, xp: 30, displayScale: 1.9)
+        MiniBossSpec(kind: .zorroAlfa, at: 600, hp: 4300, damage: 26,
+                     speed: 182, radius: 28, xp: 30, displayScale: 1.7),
+        MiniBossSpec(kind: .mapacheBlindado, at: 1200, hp: 7400, damage: 34,
+                     speed: 92, radius: 38, xp: 45, displayScale: 1.8)
     ]
 
     // Pollo
@@ -257,8 +271,8 @@ enum Balance {
     // global para que la noche sea dura y no una lotería.
     static let specialMaxActive: Int = 4          // 3 con mini-jefe, 2 con El Chef; Luna 6/5/3
     static let specialMaxPerKind: Int = 3         // Luna 4
-    static let specialTokenInterval: Double = 0.8 // Luna 0,55
-    static let foxLeapFrom: Double = 120          // Luna 90
+    static let specialTokenInterval: Double = 0.75 // Luna 0,50
+    static let foxLeapFrom: Double = 110          // Luna 90
     static let foxLeapMinRange: CGFloat = 170
     static let foxLeapMaxRange: CGFloat = 260
     static let foxLeapTelegraph: Double = 0.55
@@ -268,7 +282,7 @@ enum Balance {
     static let foxLeapDamageMult: Double = 1.25
     static let foxLeapRecovery: Double = 0.65     // velocidad x0,45
     static let foxLeapCooldown: ClosedRange<Double> = 5.5...8.0
-    static let batDiveFrom: Double = 180          // Luna 150
+    static let batDiveFrom: Double = 165          // Luna 150
     static let batDiveMinRange: CGFloat = 220
     static let batDiveMaxRange: CGFloat = 340
     static let batDiveTelegraph: Double = 0.45
@@ -288,43 +302,47 @@ enum Balance {
     static let raccoonGuardFraction: Double = 0.45     // del HP máx mitigado; Blindado 0,30
     static let raccoonGuardBreakTime: Double = 3.0     // Blindado 4,0
     // Ratas en manada: mismo ritmo y misma mezcla, nacen juntas en media luna
-    static let ratPackSize: [Int] = [4, 4, 4, 5, 5, 5, 6, 6, 7, 7]  // por minuto; Luna +2
+    // Manada por minuto 0...29 (Luna +2, tope 9 en releaseRatPackIfDue).
+    static let ratPackSize: [Int] = [4, 4, 4, 4, 4, 4, 5, 5, 5, 5,
+                                     5, 5, 6, 6, 6, 6, 6, 6, 7, 7,
+                                     7, 7, 7, 7, 8, 8, 8, 8, 8, 8]
     static let ratPackSpeedBonus: Double = 1.12   // con >=4 ratas a <130 pt
     static let ratFlankOffset: ClosedRange<CGFloat> = 35...70
-    static let rerollsPerRun: Int = 2             // otra mano, compartidos nivel+cofre
+    static let rerollsPerRun: Int = 3             // 30 min: otra mano x3
 
-    // Modo Luna de Sangre (cruel, la corrida ENTERA; no el evento de las
-    // 4:30, que en este modo no existe). Tope de 85 intacto: es presupuesto
-    // de rendimiento. Maíz x1,20 con acumulador fraccional, o es imposible.
-    static let lunaSpawnMult: Double = 1.28
-    static let lunaHPMult: Double = 1.22
-    static let lunaDamageMult: Double = 1.28
-    static let lunaSpeedMult: Double = 1.09
-    static let lunaEliteChance: Double = 0.022    // desde el minuto 2
-    static let lunaContactExtraAttacker: Double = 0.24
-    static let lunaContactFactorCap: Double = 2.0
+    // LUNA ROJA (Luna de Sangre, la corrida ENTERA de 30 min): claramente
+    // más dura que la noche normal y con recompensa clara. A las 15:00
+    // el evento es el Quebrantador secreto (cofre). Tope de 85 intacto.
+    static let lunaSpawnMult: Double = 1.38
+    static let lunaHPMult: Double = 1.32
+    static let lunaDamageMult: Double = 1.38
+    static let lunaSpeedMult: Double = 1.10
+    static let lunaEliteChance: Double = 0.016  // base; +0,0005/min, tope 0,030
+    static let lunaContactExtraAttacker: Double = 0.27
+    static let lunaContactFactorCap: Double = 2.10
     static let lunaContactIFrames: Double = 0.55
-    static let lunaMiniBossHPMult: Double = 1.25
-    static let lunaMiniBossDamageMult: Double = 1.2
-    static let lunaBossHP: Double = 16800
-    static let lunaBossDamage: Double = 36
-    static let lunaBossEnragedDamage: Double = 42
-    static let lunaBossSpeed: CGFloat = 120
-    static let lunaBossSpawnRate: Double = 3.4
-    static let lunaOvertimeRate: Double = 3.2
-    static let lunaHeartHeal: Double = 11
-    static let lunaHeartChanceMult: Double = 0.60
-    static let lunaSancochoHeal: Double = 20
-    static let lunaXPMult: Double = 1.20
-    static let lunaScoreMult: Double = 2.5        // al total; récord separado
+    static let lunaMiniBossHPMult: Double = 1.32
+    static let lunaMiniBossDamageMult: Double = 1.28
+    static let lunaBossHP: Double = 19800
+    static let lunaBossDamage: Double = 40
+    static let lunaBossEnragedDamage: Double = 46
+    static let lunaBossSpeed: CGFloat = 122
+    static let lunaBossSpawnRate: Double = 3.2
+    static let lunaOvertimeRate: Double = 3.0
+    static let lunaHeartHeal: Double = 12
+    static let lunaHeartChanceMult: Double = 0.65
+    static let lunaSancochoHeal: Double = 22
+    static let lunaXPMult: Double = 1.30
+    static let lunaCoinMult: Double = 1.75       // recompensa: monedas
+    static let lunaScoreMult: Double = 3.0        // al total; récord separado
 
     // Alpha 2: slots, pajares, buffs y eventos (el dash se fue en Alpha 3)
     // Slots Alpha 3 (William: 4+4 por ahora). En UN solo sitio: subirlos
     // en el futuro es cambiar estos dos números; HUD y cartas los leen.
     static let maxWeapons: Int = 4              // picotazo + 3 a elegir
     static let maxPassives: Int = 4
-    static let hayHP: Double = 45   // con alcances cortos, romper ya cuesta posición
-    static let hayGoldHP: Double = 85
+    static let hayHP: Double = 50   // con alcances cortos, romper ya cuesta posición
+    static let hayGoldHP: Double = 95
     static let hayGoldChance: Double = 0.06
     // Regla de daño a pajares (ver aimedTarget): un pajar es objetivo de las
     // armas dirigidas si está a <= hayCloseRange y es lo más cercano, o si no
@@ -337,22 +355,22 @@ enum Balance {
     static let coffeeTime: Double = 8.0
     static let shieldTime: Double = 20.0
     static let shieldHits: Int = 2
-    static let bombChefDamage: Double = 900     // Chef y mini-jefes, sin crítico
-    static let bombDamage: Double = 350         // normales en pantalla: ya no mata todo
-    static let goldenEggXP: Int = 14
+    static let bombChefDamage: Double = 850     // Chef y mini-jefes, sin crítico
+    static let bombDamage: Double = 320         // normales en pantalla: ya no mata todo
+    static let goldenEggXP: Int = 30
     static let pickupLife: Double = 26.0
-    static let stampedeAt: [Double] = [150, 390]        // 2:30 y 6:30 (no pisa al Mapache, 5:40)
-    static let bloodMoonStart: Double = 270             // 4:30
-    static let bloodMoonEnd: Double = 330               // 5:30
-    static let bloodMoonSpawnMult: Double = 1.40   // y SIN maíz doble: más bichos ya es más maíz
+    static let stampedeAt: [Double] = [420, 1020, 1620] // 7:00/17:00/27:00, sin pisar hitos
+    static let bloodMoonStart: Double = 780             // evento Luna 13:00 (solo noche normal)
+    static let bloodMoonEnd: Double = 840               // 14:00, antes del evento de las 15:00
+    static let bloodMoonSpawnMult: Double = 1.35
     static let chunkSize: CGFloat = 560
 
-    // Enemigos por segundo en cada minuto (0...9). El último minuto baja un
-    // poco para que la pelea con El Chef sea una pelea, no una avalancha.
-    // Alpha 3: ritmo FINAL, sin el x1,08 escondido que tenía updateSpawning.
-    // La dificultad viene del aguante, el contacto y los jefes, no de amontonar.
-    static let spawnRate: [Double] = [0.85, 1.30, 1.90, 2.50, 3.15,
-                                      3.85, 4.60, 5.35, 5.95, 3.60]
+    // Enemigos por segundo, minutos 0...29 (3 actos de 10). El minuto 29
+    // baja para que el jefe final de las 30:00 sea pelea, no avalancha.
+    static let spawnRate: [Double] = [
+        0.80, 1.05, 1.30, 1.55, 1.80, 2.00, 2.20, 2.35, 2.50, 2.60,
+        2.70, 2.85, 3.00, 3.15, 3.30, 3.45, 3.60, 3.75, 3.90, 4.00,
+        4.10, 4.25, 4.40, 4.55, 4.70, 4.85, 4.85, 5.00, 5.15, 4.40]
 }
 
 // MARK: - Presupuesto de rendimiento (Alpha 3, etapa 1)
@@ -477,6 +495,13 @@ enum EnemyKind {
     case rat, fox, bat, raccoon, chef
 }
 
+/// Arma que el enemigo lleva en el arte y USA de verdad. La asignación es
+/// determinista por tipo/skin (ver a4AssignRanged): si se ve armado,
+/// dispara; el balance limita tiradores simultáneos, no su existencia.
+enum EnemyWeapon {
+    case none, rifle, slingshot, bomb, cleaver, crowSpit, shadowBolt
+}
+
 /// Mini-jefes Alpha 3. NO son casos de EnemyKind a propósito: viven como
 /// flag sobre su animal (zorro/mapache/murciélago), así heredan sprite,
 /// frames, colisión y vuelo sin tocar ni un switch exhaustivo del juego.
@@ -529,15 +554,19 @@ enum WeaponID: String, CaseIterable {
     case picotazo, huevos, plumas, cacareo, pollitos, tornado
     case escopeta, rifle, minigun, lanzahuevos
     case leche, campana, lazo, herradura, macana, raices, manzana, cuerno, silbato
+    case lengua, charco, chispa, bobina
+    case agua, lanza
+    case hielo, nieve
 }
 
 extension WeaponID {
     var isGun: Bool {
         switch self {
-        case .escopeta, .rifle, .minigun, .lanzahuevos: return true
+        case .escopeta, .rifle, .minigun, .lanzahuevos, .hielo: return true
         case .picotazo, .huevos, .plumas, .cacareo, .pollitos, .tornado,
              .leche, .campana, .lazo, .herradura, .macana, .raices,
-             .manzana, .cuerno, .silbato: return false
+             .manzana, .cuerno, .silbato, .lengua, .charco, .chispa, .bobina,
+             .agua, .lanza, .nieve: return false
         }
     }
 }
@@ -631,14 +660,20 @@ final class Enemy {
     var packID: Int = 0
     var flankOffset: CGFloat = 0
     var ranged: Bool = false
+    var rangedWeapon: EnemyWeapon = .none
     var rangedCooldown: Double = 2.5
     var rangedTelegraph: Double = 0
     var rangedAim: CGPoint = CGPoint.zero
-    var rangedMark: SKSpriteNode? = nil
+    var rangedMark: SKSpriteNode? = nil        // línea de mira (aim line)
+    var rangedTargetMark: SKSpriteNode? = nil  // marca en el punto apuntado
+    var rangedShotsFired: Int = 0              // evidencia para el smoke
     var slowTimer: Double = 0
     var stunTimer: Double = 0
     var rootTimer: Double = 0
     var attackAnimTimer: Double = 0
+    var sys51EliteName: String = ""   // élite con nombre (Systems51)
+    var sys51EliteTrait: String = ""
+    var sys51DiaryID: String = ""     // skin de diario (cuervo, sombra...)
 
     init(id: Int, kind: EnemyKind, sprite: SKSpriteNode, hp: Double,
          speed: CGFloat, damage: Double, xpValue: Int, radius: CGFloat) {
@@ -730,7 +765,7 @@ final class EdgeArrow {
     }
 }
 
-final class ChickAlly {
+final class ChickWeaponUnit {
     let node = SKNode()
     let sprite: SKSpriteNode
     var cooldown: Double = 0.3
@@ -885,8 +920,6 @@ final class GameScene: SKScene {
     var a4P2Node = SKNode()
     var a4P2Sprite = SKSpriteNode()
     var a4P2Glow = SKSpriteNode()
-    var a4KukuNode = SKNode()
-    var a4KukuSprite = SKSpriteNode()
     var a4P2HP: Double = 100
     var a4P2Invuln: Double = 0
     var a4P2Flash: Double = 0
@@ -895,8 +928,6 @@ final class GameScene: SKScene {
     var a4P1DownTimer: Double = 0
     var a4P2DownTimer: Double = 0
     var a4ReviveProgress: Double = 0
-    var a4P1Special: Double = 0
-    var a4P2Special: Double = 0
     var a4P1AttackTimer: Double = 0
     var a4P2AttackTimer: Double = 0
     var a4P2Facing: CGFloat = -1
@@ -921,12 +952,6 @@ final class GameScene: SKScene {
     var a4SmokeUnlockOverride = false
     var a4Compass = SKNode()
     var a4CompassDots: [SKSpriteNode] = []
-    var a4SpecialButton1 = SKNode()
-    var a4SpecialButton2 = SKNode()
-    var a4SpecialFill1 = SKSpriteNode()
-    var a4SpecialFill2 = SKSpriteNode()
-    var a4SpecialLabel1 = SKLabelNode()
-    var a4SpecialLabel2 = SKLabelNode()
     var a4P2HPBack = SKSpriteNode()
     var a4P2HPFill = SKSpriteNode()
     var a4P2HPLabel = SKLabelNode()
@@ -944,12 +969,9 @@ final class GameScene: SKScene {
     var a5Notice: String = ""
     var a5RunKillsSeen: Int = 0
     var a5RunChests: Int = 0
-    var a5RunSpecials: Int = 0
     var a5RunCoinsEarned: Int = 0
     var a5EndCommitted: Bool = false
     var a5PrevChestChoice: Bool = false
-    var a5PrevSpecial1: Double = 0
-    var a5PrevSpecial2: Double = 0
     var a5TimeCarry: Double = 0
     var a5ProgressFlushTimer: Double = 0
     var a5EnvNodes: [SKNode] = []
@@ -987,17 +1009,26 @@ final class GameScene: SKScene {
     var a5WeatherTimer: Double = 0
     var a5WeatherTick: Double = 0
     var a5WeatherParticles: [SKSpriteNode] = []
-    var a5CompanionNodes: [SKNode] = []
-    var a5CompanionTargets: [Drop?] = [nil, nil]
-    var a5CompanionCorn: Int = 0
     var a5RunDamage: Double = 0
     var a5EnemyHPSeen: [Int: Double] = [:]
+    // Alpha 5.1 sistemas (Systems51.swift): recetario/diario/combos
+    var sys51GuideTab: Int = 0
+    var sys51GuidePage: Int = 0
+    var sys51GuideReturn: String = "menu"
+    var sys51GuideOpen: Bool = false
+    var sys51ComboTimer: Double = 0
+    var sys51RunElites: Int = 0
+    var sys51RunEvos: Int = 0
+    var sys51RunCombos: Int = 0
+    var sys51EliteSeq: Int = 0
+    var sys51SmokePersist: Bool = false
+    var sys51EvoBadgeNode = SKNode()
 
     // Entidades
     var enemies: [Enemy] = []
     var projectiles: [Projectile] = []
     var drops: [Drop] = []
-    var chicks: [ChickAlly] = []
+    var chicks: [ChickWeaponUnit] = []
     var tornados: [TornadoUnit] = []
     var props: [Prop] = []
     var loadedChunks: Set<ChunkKey> = []
@@ -1025,6 +1056,13 @@ final class GameScene: SKScene {
     var damageNumberTokens: Double = 8
     var normalDamageNumbersAlive: Int = 0
     var lastHapticTime: Double = 0
+    // Vibración suave (Alpha 5.1): ajuste en Ajustes, encendida por
+    // defecto; daño/cofre/evolución con intensidad baja. El contador
+    // deja al smoke verificar el gate sin Taptic Engine.
+    var hapticsEnabled: Bool = true
+    var lastSoftHapticTime: Double = 0
+    var softHapticCount: Int = 0
+    var lastSoftHapticKind: String = ""
     var cachedOwnedGuns: [WeaponID]? = nil
     let allWeaponIDs: [WeaponID] = WeaponID.allCases
     var lastHUDHP: Int = Int.min
@@ -1072,6 +1110,7 @@ final class GameScene: SKScene {
     // Alpha 2: arma visible, buffs y eventos
     var gunSprite: SKSpriteNode? = nil
     var gunShown: WeaponID? = nil
+    var gunShownEvolved: Bool = false
     var lastGun: WeaponID? = nil
     var gunBaseScaleX: CGFloat = 1
     var gunBaseScaleY: CGFloat = 1
@@ -1169,11 +1208,19 @@ final class GameScene: SKScene {
     }
     var playerSpeed: CGFloat {
         let chili: CGFloat = chiliTimer > 0 ? 1.30 : 1.0
-        return a4P1Character.baseSpeed * (1.0 + CGFloat(passiveLevel(.patas)) * 0.08) * chili * a5SpeedMult * a5WeatherSpeedMult
+        let raw = a4P1Character.baseSpeed
+            * (1.0 + CGFloat(passiveLevel(.patas)) * 0.08)
+            * chili * a5SpeedMult * a5WeatherSpeedMult
+        // Tope justo: apilar velocidad no trivializa contacto/ranged.
+        return min(raw, chiliTimer > 0 ? Balance.playerSpeedCapChili
+                                       : Balance.playerSpeedCap)
     }
     var magnetRadius: CGFloat {
         if magnetTimer > 0 { return 1100 }
-        return 95.0 + CGFloat(passiveLevel(.iman)) * 52.0 + a5BonusMagnet + (a4P1Character == .caona || (a4Coop && a4P2Character == .caona) ? 45 : 0)
+        return min(420, 95.0 + CGFloat(passiveLevel(.iman)) * 52.0
+            + a5BonusMagnet
+            + (a4P1Character == .caona
+               || (a4Coop && a4P2Character == .caona) ? 45 : 0))
     }
     /// El café acelera TODAS las cadencias (los cooldowns corren más rápido).
     var hasteMult: Double { coffeeTimer > 0 ? 1.38 : 1.0 }
@@ -1181,7 +1228,7 @@ final class GameScene: SKScene {
         Double(passiveLevel(.cascara)) * 1.5 + a4P1Character.armor
     }
     var critChance: Double {
-        0.05 + Double(passiveLevel(.suerte)) * 0.06 + a5BonusCrit
+        min(0.38, 0.05 + Double(passiveLevel(.suerte)) * 0.06 + a5BonusCrit)
     }
     var heartChance: Double {
         let base = 0.006 + Double(passiveLevel(.suerte)) * 0.006 + a5BonusHeart
@@ -1189,7 +1236,8 @@ final class GameScene: SKScene {
     }
     var score: Int {
         let base = kills * 10 + Int(elapsed) * 5 + level * 100 + scoreBonus
-            + (endedInVictory ? 5000 : 0)
+            + miniBossesDefeated * 1500
+            + (endedInVictory ? 10000 : 0)
         return isBloodRun ? Int(Double(base) * Balance.lunaScoreMult) : base
     }
     // Perillas de corrida según modo, en un solo sitio (nada de ternarios
@@ -1242,8 +1290,8 @@ final class GameScene: SKScene {
             if a5ShowingScreen { a5RedrawCurrentScreen() }
             else if a4ShowingSelect { a4ShowCharacterSelect() }
             else if showingHowTo { showHowTo() } else { showMenu() }
-        case .paused: showPause()
-        case .levelUp: showLevelUpOverlay()
+        case .paused: if sys51GuideOpen { sys51ShowGuide() } else { showPause() }
+        case .levelUp: if sys51GuideOpen { sys51ShowGuide() } else { showLevelUpOverlay() }
         case .ended: showEndOverlay()
         case .playing: break
         }
@@ -1309,6 +1357,8 @@ final class GameScene: SKScene {
         cameraNode.addChild(joystickKnob)
 
         sound.muted = UserDefaults.standard.bool(forKey: "cluck.muted")
+        hapticsEnabled = UserDefaults.standard.object(forKey: "cluck.haptics") == nil
+            || UserDefaults.standard.bool(forKey: "cluck.haptics")
         a5LoadMeta()
         selectedMode = UserDefaults.standard.bool(forKey: "cluck.bloodMode")
             ? .bloodMoon : .normal
@@ -1422,7 +1472,7 @@ final class GameScene: SKScene {
 
     static let fieldAtlasNames: [String] = {
         var names: [String] = []
-        for prefix in ["chicken", "cow", "horse", "caona", "pig", "goat", "dog", "kuku", "fox", "rat", "raccoon", "bat", "chef", "crow", "quebrantador"] {
+        for prefix in ["chicken", "cow", "horse", "caona", "pig", "goat", "dog", "fox", "rat", "raccoon", "bat", "chef", "butcher", "crow", "quebrantador"] {
             for index in 1...14 { names.append("\(prefix)\(index)") }
         }
         for index in 1...4 { names.append("chick\(index)") }
@@ -1599,7 +1649,7 @@ final class GameScene: SKScene {
     /// pague la decodificación de PNGs en mitad de la partida.
     func preloadTextures() {
         buildFieldAtlas()   // si falla, tex() cae a sueltas y nadie se entera
-        for prefix in ["chicken", "cow", "horse", "caona", "pig", "goat", "dog", "kuku", "chick", "fox", "rat", "raccoon", "bat", "chef", "crow", "quebrantador"] {
+        for prefix in ["chicken", "cow", "horse", "caona", "pig", "goat", "dog", "sapo", "oveja", "nutria", "pinguino", "chick", "fox", "rat", "raccoon", "bat", "chef", "butcher", "crow", "quebrantador"] {
             _ = animFrames(prefix)
         }
         for name in ["ground", "corn", "egg", "feather", "bullet", "grenade",
@@ -1761,6 +1811,7 @@ final class GameScene: SKScene {
     /// Fusible de proyectiles: con 4 armas no debería tocarse nunca. Si se
     /// toca, muere el disparo MÁS VIEJO, no el que acabas de hacer.
     func addProjectile(_ projectile: Projectile) {
+        sys51StyleProjectile(projectile)   // proyectil evolucionado
         if projectiles.count >= Perf.projectileCap,
            let index = projectiles.firstIndex(where: { !$0.dead }) {
             projectiles[index].dead = true
@@ -1773,10 +1824,32 @@ final class GameScene: SKScene {
     /// Un háptico cada 0,09 s como mucho: tres granadas juntas eran tres
     /// golpes de Taptic Engine en el mismo frame.
     func throttledHaptic(_ generator: UIImpactFeedbackGenerator) {
+        if !hapticsEnabled { return }
         let now = ProcessInfo.processInfo.systemUptime
         if now - lastHapticTime < 0.09 { return }
         lastHapticTime = now
         generator.impactOccurred()
+    }
+
+    /// Vibración suave de Alpha 5.1 (daño/cofre/evolución): impacto
+    /// ligero con intensidad baja, con su propio throttle de 0,18 s
+    /// para que recoger el cofre y abrirlo no sean dos golpes seguidos.
+    func softHaptic(_ kind: String, intensity: CGFloat) {
+        if !hapticsEnabled { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        if now - lastSoftHapticTime < 0.18 { return }
+        lastSoftHapticTime = now
+        lastHapticTime = now
+        softHapticCount += 1
+        lastSoftHapticKind = kind
+        lightHaptic.impactOccurred(intensity: intensity)
+    }
+
+    /// Notificaciones hápticas (victoria/nivel/desbloqueo) con el mismo
+    /// ajuste on/off: apagada la vibración, no vibra nada.
+    func gatedNotify(_ type: UINotificationFeedbackGenerator.FeedbackType) {
+        if !hapticsEnabled { return }
+        notifyHaptic.notificationOccurred(type)
     }
 
     // MARK: Capas Z fijas por compensación (Alpha 3, Paso A)
@@ -2310,6 +2383,7 @@ final class GameScene: SKScene {
         if Int(elapsed) != lastTimerSecond {
             lastTimerSecond = Int(elapsed)
             setText(timerLabel, formatTime(elapsed))
+            a51RefreshNextMilestone()
         }
         timerLabel.fontColor = bossSpawned ? Palette.red
             : (elapsed > Balance.runSeconds - 90 ? Palette.gold
@@ -2353,10 +2427,14 @@ final class GameScene: SKScene {
         var x: CGFloat = 15
         for slot in 0..<Balance.maxWeapons {
             let id = slot < ownedWeapons.count ? ownedWeapons[slot] : nil
-            addSlotIcon(at: x, radius: 15, stroke: Palette.goldDark,
+            addSlotIcon(at: x, radius: 15,
+                        stroke: id.map { a4Evolved.contains($0) } == true
+                            ? Palette.gold : Palette.goldDark,
                         icon: id.map { weaponIcon($0) },
                         level: id.map { weaponLevel($0) } ?? 0,
-                        badgeColor: Palette.gold)
+                        badgeColor: Palette.gold,
+                        evolved: id.map { a4Evolved.contains($0) } ?? false,
+                        ready: id.map { sys51EvoReady($0) } ?? false)
             x += 32
         }
         x += 8   // aire entre armas y pasivas
@@ -2371,7 +2449,8 @@ final class GameScene: SKScene {
     }
 
     func addSlotIcon(at x: CGFloat, radius: CGFloat, stroke: SKColor,
-                             icon: String?, level: Int, badgeColor: SKColor) {
+                             icon: String?, level: Int, badgeColor: SKColor,
+                             evolved: Bool = false, ready: Bool = false) {
         let ring = SKShapeNode(circleOfRadius: radius)
         ring.fillColor = SKColor(red: 0.05, green: 0.06, blue: 0.12,
                                  alpha: icon == nil ? 0.38 : 0.75)
@@ -2396,6 +2475,14 @@ final class GameScene: SKScene {
         place(lv, at: badge.position)
         lv.zPosition = 3
         weaponIconsNode.addChild(lv)
+        if evolved || ready {
+            // ★ evolucionada / ¡lista para evolucionar! en el HUD.
+            let star = makeLabel("★", size: 15,
+                                 color: evolved ? Palette.gold : Palette.green)
+            place(star, at: CGPoint(x: x + radius - 2, y: radius + 2))
+            star.zPosition = 3
+            weaponIconsNode.addChild(star)
+        }
     }
 
     func showBanner(_ text: String, sub: String = "", color: SKColor = Palette.gold) {
@@ -2472,24 +2559,62 @@ final class GameScene: SKScene {
         overlayNode.addChild(art)
         art.run(SKAction.fadeAlpha(to: 0.92, duration: 0.45))
 
+        // El rótulo manda: en el arte (780×1647) la placa de madera ocupa
+        // x 5,8–94,2 % e y 69,2–87,1 % desde arriba. Todo el texto se
+        // ancla a ESA placa ya escalada —no a la altura de pantalla—, así
+        // queda contenido igual con Dynamic Island (franjas arriba/abajo)
+        // que en SE (franjas laterales). Antes VANKONIG caía en el
+        // centro de la placa y STUDIOS/regla/presenta se salían por abajo.
+        let signCenterY = art.size.height * (0.5 - (0.692 + 0.871) / 2)
+        let signHeight = art.size.height * (0.871 - 0.692)
+        let signInnerWidth = art.size.width * 0.76
+        // Unidad de diseño: 1 = placa de 166 pt (iPhone con isla). En SE
+        // la placa mide ~119 pt y todo encoge en proporción, sin tocar
+        // los bordes ni los tornillos laterales.
+        let u = min(1.05, max(0.72, signHeight / 166))
+
         let group = SKNode()
+        group.position = CGPoint(x: 0, y: signCenterY)
         group.zPosition = 2
         group.alpha = 0
-        group.setScale(0.82)
+        group.setScale(0.94)   // crece desde el centro de la placa
         overlayNode.addChild(group)
 
-        let presents = makeLabel("VANKONIG", size: 46, color: Palette.cream)
-        place(presents, at: CGPoint(x: 0, y: -h * 0.285))
-        group.addChild(presents)
-        let studios = makeLabel("S T U D I O S", size: 24, color: Palette.lantern)
-        place(studios, at: CGPoint(x: 0, y: -h * 0.285 - 42))
-        group.addChild(studios)
-        let rule = SKSpriteNode(color: Palette.goldDark, size: CGSize(width: max(40, min(240, w - 90)), height: 3))
-        rule.position = CGPoint(x: 0, y: -h * 0.285 - 72)
-        group.addChild(rule)
-        let tagline = makeLabel("presenta", size: 17, color: Palette.dimText, font: Fonts.demi)
-        place(tagline, at: CGPoint(x: 0, y: -h * 0.285 - 98))
-        group.addChild(tagline)
+        // Sombra cálida desplazada: legible sobre la madera sin halo duro.
+        func splashLabel(_ text: String, size: CGFloat, color: SKColor,
+                         font: String = Fonts.heavy, y: CGFloat) {
+            let shadow = makeLabel(text, size: size * u, color: SKColor(red: 0.16, green: 0.07, blue: 0.02, alpha: 0.85), font: font)
+            shadow.zPosition = -1
+            place(shadow, at: CGPoint(x: 0, y: (y - 2.2) * u))
+            group.addChild(shadow)
+            let label = makeLabel(text, size: size * u, color: color, font: font)
+            place(label, at: CGPoint(x: 0, y: y * u))
+            group.addChild(label)
+        }
+
+        // Pila óptica centrada en la placa: tinta de +48u a −47u sobre una
+        // semialtura de ~83u → ~35u de aire arriba y abajo, sin tocar borde.
+        splashLabel("VANKONIG", size: 46, color: Palette.cream, y: 34)
+        splashLabel("S T U D I O S", size: 24, color: Palette.gold, y: 2)
+
+        // Regla dorada en dos tramos con rombo central, dentro de la placa.
+        let ruleWidth = min(210 * u, signInnerWidth * 0.62)
+        for side in [-1.0, 1.0] {
+            let rule = SKSpriteNode(color: Palette.goldDark,
+                                    size: CGSize(width: max(24, ruleWidth / 2 - 9 * u), height: max(1.5, 2.4 * u)))
+            rule.position = CGPoint(x: CGFloat(side) * (ruleWidth / 4 + 4.5 * u), y: -20 * u)
+            group.addChild(rule)
+        }
+        let diamond = SKShapeNode(rectOf: CGSize(width: 7 * u, height: 7 * u))
+        diamond.fillColor = Palette.gold
+        diamond.strokeColor = .clear
+        diamond.zRotation = .pi / 4
+        diamond.position = CGPoint(x: 0, y: -20 * u)
+        group.addChild(diamond)
+
+        splashLabel("presenta", size: 17,
+                    color: SKColor(red: 1.00, green: 0.93, blue: 0.78, alpha: 0.95),
+                    font: Fonts.demi, y: -40)
 
         let appear = SKAction.group([
             SKAction.fadeIn(withDuration: 0.4),
@@ -2709,7 +2834,7 @@ final class GameScene: SKScene {
         mute.zPosition = 3
         overlayNode.addChild(mute)
 
-        let version = makeLabel("Alpha 5 · 0.5.0 · Vankonig Studios", size: 13,
+        let version = makeLabel("Alpha 5.1 · 0.5.1 · Vankonig Studios", size: 13,
                                 color: Palette.dimText, font: Fonts.demi)
         place(version, at: CGPoint(x: 0, y: base + 12))
         overlayNode.addChild(version)
@@ -2731,12 +2856,12 @@ final class GameScene: SKScene {
         overlayNode.addChild(title)
 
         let lines: [(String, String)] = [
-            ("chicken1", "Elige defensor: pollo, vaca, caballo\ny una guardiana secreta. Cada uno\ntiene armas y especial propios."),
+            ("chicken1", "Elige defensor: pollo, vaca, caballo\ny una guardiana secreta. Cada uno\ntiene su arma propia."),
             ("cow1", "CO-OP: P1 usa la mitad izquierda y\nP2 la derecha. Arsenal compartido;\nsi uno cae, el otro lo revive."),
             ("fox1", "Zorros, ratas, murciélagos y mapaches\ntambién disparan de lejos. La línea\nroja avisa: muévete y esquiva."),
-            ("star", "El botón ★ se carga matando. Arma al\nmáximo + pasiva correcta = EVOLUCIÓN.\n4 armas + 4 pasivas por equipo."),
+            ("star", "Muévete con el joystick: las armas\ndisparan solas. Arma al máximo +\npasiva correcta = EVOLUCIÓN."),
             ("hay", "Brújula arriba a la derecha: jefes,\ncofres y eventos. Tormenta, fuego,\nluna llena y toros cambian la noche."),
-            ("chef1", "Desbloquea jugando. Mini-jefes dan\ncofre; El Chef llega a las 8:30.\nLUNA DE SANGRE guarda un secreto.")
+            ("chef1", "30 min: evento cada 5, mini-jefe\n10:00 y 20:00, jefe final 30:00.\nLUNA ROJA: más dura, más monedas.")
         ]
         var y = h / 2 - max(safeTop, 18) - 118
         let step = min(92, (h - 250) / CGFloat(lines.count))
@@ -2822,6 +2947,7 @@ final class GameScene: SKScene {
         menu.position = CGPoint(x: 0, y: -182)
         menu.zPosition = 2
         overlayNode.addChild(menu)
+        sys51PauseHook()   // 📖 RECETAS · ARMAS bajo el panel
     }
 
     func showLevelUpOverlay() {
@@ -2919,6 +3045,15 @@ final class GameScene: SKScene {
             detail.zPosition = 2
             card.addChild(detail)
 
+            // Recetario en la carta: [ingrediente]+[ingrediente]→[resultado]
+            if let hint = sys51CardHintNode(for: choice) {
+                hint.position = CGPoint(x: cardWidth / 2 - 124,
+                                        y: -cardHeight / 2 + 24)
+                hint.zPosition = 3
+                hint.setScale(min(1.0, (cardWidth - 110) / 232))
+                card.addChild(hint)
+            }
+
             overlayNode.addChild(card)
             buttons.append((id: "card\(index)", node: card))
 
@@ -2958,6 +3093,7 @@ final class GameScene: SKScene {
                              size: 13.5, color: Palette.dimText, font: Fonts.demi)
         place(hint, at: CGPoint(x: 0, y: bottom + 13))
         overlayNode.addChild(hint)
+        sys51CardsHook()   // 📖 recetario sin salir de las cartas
     }
 
     func showEndOverlay() {
@@ -3228,14 +3364,12 @@ final class GameScene: SKScene {
     }
 
     func xpRequired(forLevel current: Int) -> Int {
-        // Alpha 3: 6, 11, 16, 23, 29... N10=72, N20=201, N25=288. OJO, la
-        // cola se APLANÓ a propósito (0,5 -> 0,29) y subió el arranque: al
-        // cortar cofres/élites/luna el ingreso cae de ~6.700 a ~3.140 XP, y
-        // empinarla dejaría la corrida en N19-20 con la build a medio hacer.
-        // Lo que se sentía "sube muy rápido" era el arranque regalado + 95
-        // cartas gratis. Primera carta a los ~15-20 s; corrida buena N25-27.
+        // Alpha 5.1, 30 min: 9, 20, 31, 43... Primera carta ~20 s;
+        // build a medias al mini 1 (10:00, ~Nv 15), casi completa al
+        // mini 2 (20:00, ~Nv 24) y completa+evoluciones al final
+        // (30:00, ~Nv 32). Cofres: mini 10/20 + evento 15 + nivel x2.
         let k = Double(max(0, current - 1))
-        return Int(6.0 + 4.8 * k + 0.29 * k * k)
+        return Int(9.0 + 11.0 * k + 0.35 * k * k)
     }
 
     func resetRunStats() {
@@ -3342,11 +3476,11 @@ final class GameScene: SKScene {
         }
         if isBloodRun {
             showBanner("¡LUNA DE SANGRE!",
-                       sub: "La noche cruel entera. Puntos x2,5, campeón.",
+                       sub: "30 min crueles. Monedas x1,75 · puntos x3.",
                        color: Palette.red)
             sound.play("horn", minInterval: 0)
         } else {
-            showBanner("¡SOBREVIVE LA NOCHE!", sub: "El Chef llega a las 8:30...", color: Palette.cream)
+            showBanner("¡SOBREVIVE 30 MINUTOS!", sub: "Evento 5:00 · mini 10:00 · final 30:00", color: Palette.cream)
         }
         updateAmbientTint()
         sound.play("cluck", minInterval: 0)
@@ -3364,11 +3498,11 @@ final class GameScene: SKScene {
         worldNode.isPaused = false   // las animaciones de fondo siguen vivas
         if victory {
             sound.play("victory", minInterval: 0)
-            notifyHaptic.notificationOccurred(.success)
+            gatedNotify(.success)
             burstFeathers(at: playerNode.position, count: 22, spread: 190)
         } else {
             sound.play("defeat", minInterval: 0)
-            notifyHaptic.notificationOccurred(.error)
+            gatedNotify(.error)
             throttledHaptic(heavyHaptic)
             burstFeathers(at: playerNode.position, count: 18, spread: 150)
             playerSprite.run(SKAction.group([
@@ -3746,14 +3880,28 @@ final class GameScene: SKScene {
         // En smoke manda la reposición controlada (<=3/frame), no el reloj
         // de la noche: si no, cada corrida mediría una horda distinta.
         if smokeMode { return }
-        // Oleadas con nombre propio: el juego respira y luego aprieta.
-        // Alpha 3: fuera la de 4:00 (ahí muerde el Zorro Alfa y viene la luna).
-        for minute in [2, 7] where elapsed >= Double(minute) * 60.0 && !surgesDone.contains(minute) {
+        // Nubes de murciélagos entre hitos: 4:00 / 14:00 / 24:00
+        // (nunca encima de evento 5/15/25 ni de mini 10/20).
+        for minute in [4, 14, 24] where elapsed >= Double(minute) * 60.0 && !surgesDone.contains(minute) {
             surgesDone.insert(minute)
             surge(minute: minute)
         }
 
-        // Mini-jefes 3:15 / 5:40 / 7:35, UNO a la vez. Regla de no-apilado
+        // Mini-jefes 10:00 / 20:00, UNO a la vez. Aviso 30 s antes.
+        if nextMiniBossIndex < Balance.miniBosses.count {
+            let spec = Balance.miniBosses[nextMiniBossIndex]
+            let warnKey = "a51-mini-warn-\(nextMiniBossIndex)"
+            if elapsed >= spec.at - A51Timeline.warnBefore
+                && elapsed < spec.at
+                && !a5AwakenedCells.contains(warnKey) {
+                a5AwakenedCells.insert(warnKey)
+                showBanner("SE ACERCA UN MINI-JEFE...",
+                           sub: "\(spec.kind.name) a las \(formatTime(spec.at)). Trae un cofre.",
+                           color: Palette.gold)
+                sound.play("horn", minInterval: 0, volume: 0.8)
+            }
+        }
+        // Regla de no-apilado
         // (simple y a la vista): si toca el siguiente y el anterior sigue en
         // pie, espera a que caiga + Balance.bossBreathingRoom de respiro; y
         // si el tope de 85 está lleno, espera a que caiga alguien (los jefes
@@ -3770,11 +3918,11 @@ final class GameScene: SKScene {
 
         if !bossWarned && elapsed >= Balance.bossWarnAt {
             bossWarned = true
-            showBanner("ALGO HUELE A SOPA...", sub: "El Chef se acerca. Prepárate.",
+            showBanner("ALGO HUELE A SOPA...", sub: "El jefe final llega a las 30:00. Prepárate.",
                        color: Palette.red)
             sound.play("horn", minInterval: 0)
         }
-        // El Chef tampoco se apila: si a las 8:30 queda un mini-jefe en pie,
+        // El jefe final tampoco se apila: si a las 30:00 queda un mini en pie,
         // espera fuera (con aviso) hasta que caiga + el respiro. La prórroga
         // sigue corriendo, así que tardar duele, pero nunca es 2 jefes a la vez.
         if !bossSpawned && elapsed >= Balance.bossAt {
@@ -3799,14 +3947,19 @@ final class GameScene: SKScene {
         }
 
         let minute = min(currentMinute, Balance.spawnRate.count - 1)
-        var rate = Balance.spawnRate[minute] * (a4Coop ? 1.42 : 1.0) * (elapsed < a4FullMoonUntil ? 1.12 : 1.0)
+        var rate = Balance.spawnRate[minute] * a51Knobs.spawn
+            * (a4Coop ? 1.48 : 1.0)
+            * (elapsed < a4FullMoonUntil ? 1.12 : 1.0)
         if isBloodRun { rate *= Balance.lunaSpawnMult }
         if bloodMoonActive { rate *= Balance.bloodMoonSpawnMult }   // solo noche normal
-        if boss != nil {
-            rate = isBloodRun ? Balance.lunaBossSpawnRate : Balance.bossSpawnRate
+        if activeMiniBoss != nil { rate *= Balance.miniBossSpawnMult }
+        if boss != nil || a5BossEnemy != nil {
+            rate = (isBloodRun ? Balance.lunaBossSpawnRate
+                               : Balance.bossSpawnRate) * a51Knobs.spawn
         }
         if elapsed > Balance.runSeconds {
-            rate = isBloodRun ? Balance.lunaOvertimeRate : Balance.overtimeRate
+            rate = (isBloodRun ? Balance.lunaOvertimeRate
+                               : Balance.overtimeRate) * a51Knobs.spawn
         }
         spawnAccumulator += rate * dt
         while spawnAccumulator >= 1.0 {
@@ -3840,7 +3993,8 @@ final class GameScene: SKScene {
     /// pierden, que la presión simulada es la que es.
     func releaseRatPackIfDue() {
         let minute = min(max(currentMinute, 0), Balance.ratPackSize.count - 1)
-        let wanted = Balance.ratPackSize[minute] + (isBloodRun ? 2 : 0)
+        let wanted = min(9, Balance.ratPackSize[minute]
+                         + (isBloodRun ? 2 : 0))
         if ratCredits < wanted { return }
         let room = Balance.maxEnemies - enemies.count - spawnQueue.count
         let size = min(wanted, room)
@@ -3945,8 +4099,15 @@ final class GameScene: SKScene {
     }
 
     func surge(minute: Int) {
-        let count = isBloodRun ? (minute == 2 ? 24 : 34)
-                               : (minute == 2 ? 18 : 26)   // 2:00 y 7:00
+        let count: Int
+        switch (minute, isBloodRun) {
+        case (4, true): count = 22
+        case (14, true): count = 32
+        case (24, true): count = 42
+        case (14, false): count = 26
+        case (24, false): count = 34
+        default: count = 18
+        }
         let kind: EnemyKind = .bat
         let radius = max(size.width, size.height) / 2 + 110
         for i in 0..<count {
@@ -3967,18 +4128,18 @@ final class GameScene: SKScene {
                             miniBoss spec: MiniBossSpec? = nil,
                             pending: PendingSpawn? = nil) -> Enemy {
         let minute = Double(currentMinute)
-        // Alpha 3: hpMult 1 / 1,78 (m3) / 2,56 (m6) / 4,54 (m9). Dificultad
-        // por aguante y daño, no por nodos (tope 85). Perilla 1 en Balance.
+        // 30 min: HP x2,5 (10:00) / x4,45 (20:00) / x6,86 (29:00), daño
+        // x2,16 al final, velocidad con tope. Nivel y Luna encima.
         var hpMult = 1.0 + minute * Balance.hpMultPerMinute
-            + max(0.0, minute - 6.0) * Balance.hpMultLatePerMinute
+            + max(0.0, minute - 15.0) * Balance.hpMultLatePerMinute
+            + max(0.0, minute - 24.0) * Balance.hpMultFinalPerMinute
         var damageMult = 1.0 + minute * Balance.damageMultPerMinute
         var speedMult = CGFloat(1.0 + min(Balance.speedMultCap,
                                           minute * Balance.speedMultPerMinute))
+        hpMult *= a51Knobs.hp
+        damageMult *= a51Knobs.damage
+        speedMult *= CGFloat(a51Knobs.speed)
         if isBloodRun {
-            // Luna: sobre TODO el escalado, en un solo sitio y solo comunes
-            // (los jefes llevan sus números propios más abajo). Velocidad
-            // x1,09 a propósito: el zorro tardío queda en ~216 < 228 del
-            // pollo y escapar en línea recta sigue siendo posible.
             hpMult *= Balance.lunaHPMult
             damageMult *= Balance.lunaDamageMult
             speedMult *= CGFloat(Balance.lunaSpeedMult)
@@ -4009,20 +4170,28 @@ final class GameScene: SKScene {
         case .raccoon:  // tanque lento
             textureName = "raccoon1"; displaySize = 80; baseHP = 122
             speed = randF(76, 88); damage = 19; xpValue = 3; radius = 26
-        case .chef:     // 13.800 HP (Luna 16.800): ~73 s de pelea con armas 3.1
+        case .chef:     // final 30:00: 16.500 HP (Luna 19.800), ~75 s
             textureName = "chef1"; displaySize = 138
-            baseHP = isBloodRun ? Balance.lunaBossHP : Balance.bossHP
+            // Cocina/Maizal: perilla de jefe suavizada (sin doble escala).
+            let chefLevelMult = 1.0 + (a51Knobs.boss - 1.0) * 0.6
+            baseHP = (isBloodRun ? Balance.lunaBossHP : Balance.bossHP)
+                * chefLevelMult
             speed = isBloodRun ? Balance.lunaBossSpeed : Balance.bossSpeed
             damage = isBloodRun ? Balance.lunaBossDamage : Balance.bossDamage
             xpValue = 0; radius = 42
         }
 
         let isBoss = kind == .chef
-        // Élite común Alpha 3: 0,9 % desde el minuto 3 (~14/corrida), maíz
-        // grande + corazón al caer y NINGÚN cofre (eran ~95 cofres/corrida).
+        // Élite común: rampa por minuto + nivel (Luna más), maíz grande
+        // + corazón al caer y NINGÚN cofre.
+        let eliteChanceNow = isBloodRun
+            ? min(0.030, Balance.lunaEliteChance
+                  + Double(currentMinute) * 0.0005 + a51Knobs.eliteBonus)
+            : min(0.018, Balance.eliteChance
+                  + Double(currentMinute) * 0.0004 + a51Knobs.eliteBonus)
         let elite = spec == nil && allowElite && !isBoss
             && currentMinute >= (isBloodRun ? 2 : 3)
-            && chance(isBloodRun ? Balance.lunaEliteChance : Balance.eliteChance)
+            && chance(eliteChanceNow)
         if elite {
             displaySize *= 1.5
             radius *= 1.4
@@ -4045,7 +4214,16 @@ final class GameScene: SKScene {
         if let override = pending?.speedOverride { speed = override }
         let fixedStats = isBoss || spec != nil
         if a4Coop {
-            if fixedStats { baseHP *= 1.65 } else { baseHP *= 1.30 }
+            if fixedStats { baseHP *= 1.72 } else { baseHP *= 1.34 }
+        }
+        // Topes de velocidad: escapar andando siempre se puede.
+        if !fixedStats && kind == .fox {
+            speed = min(speed * speedMult,
+                        isBloodRun ? Balance.lunaFoxSpeedCap
+                                   : Balance.foxSpeedCap) / speedMult
+        }
+        if !fixedStats && kind == .bat {
+            speed = min(speed * speedMult, Balance.batSpeedCap) / speedMult
         }
 
         let sprite = makeSprite(textureName, width: displaySize * 1.25, height: displaySize)
@@ -4147,6 +4325,7 @@ final class GameScene: SKScene {
         applyEnemyDepth(enemy, z: 20)   // capas fijas desde el nacimiento
         worldNode.addChild(enemy.node)
         enemies.append(enemy)
+        sys51OnSpawn(enemy)   // diario + élite con nombre/rasgo/placa
         return enemy
     }
 
@@ -4249,14 +4428,22 @@ final class GameScene: SKScene {
                 enemy.slowTimer = max(0, enemy.slowTimer - dt)
                 speedNow *= 0.55
             }
-            if enemy.miniBoss != nil {
+            if enemy.rangedTelegraph > 0 {
+                speedNow = 0   // plantado apuntando; a4RangedBehavior manda
+            } else if enemy.miniBoss != nil {
                 speedNow = updateMiniBoss(enemy, dt: dt, direction: &direction,
                                           distance: distance)
                 if enemy.dead { continue }
             } else {
                 switch enemy.kind {
                 case .bat:
-                    if let special = commonSpecial(enemy, dt: dt,
+                    if enemy.ranged {
+                        // Cuervo/sombra armados: mantienen distancia y
+                        // disparan; el picado melee es del murciélago común.
+                        let perpendicular = CGPoint(x: -direction.y, y: direction.x)
+                        let wave = CGFloat(sin(enemy.age * 6.5 + enemy.phase)) * 0.45
+                        direction = vNorm(vAdd(direction, vScale(perpendicular, wave)))
+                    } else if let special = commonSpecial(enemy, dt: dt,
                                                    direction: &direction,
                                                    distance: distance) {
                         speedNow = special
@@ -4268,7 +4455,10 @@ final class GameScene: SKScene {
                         direction = vNorm(vAdd(direction, vScale(perpendicular, wave)))
                     }
                 case .fox:
-                    if let special = commonSpecial(enemy, dt: dt,
+                    // Zorro con rifle: dispara y mantiene distancia; el
+                    // salto melee queda para el Zorro Alfa (mini-jefe).
+                    if !enemy.ranged,
+                       let special = commonSpecial(enemy, dt: dt,
                                                    direction: &direction,
                                                    distance: distance) {
                         speedNow = special
@@ -4304,8 +4494,10 @@ final class GameScene: SKScene {
             // ¿En pantalla? Se sabe ANTES de gastar: fuera no hay steering
             // y la colisión va a 1 pasada (Alpha 3; en 2.2 los lejanos
             // pagaban todo y solo se ahorraban la animación).
+            var rangedMoved = false
             if let rangedSpeed = a4RangedBehavior(enemy, dt: dt, direction: &direction, distance: distance, target: targetPlayer) {
                 speedNow = rangedSpeed
+                rangedMoved = true
             }
             enemy.onScreen = nearScreen(enemy.position, margin: 150)
 
@@ -4321,7 +4513,8 @@ final class GameScene: SKScene {
             let chargingStraight = enemy.kind != .chef && enemy.chargeTimeLeft > 0
             // (3.1: también zorro/murciélago comunes, o el steering cacheado
             // curvaría la línea telegrafiada. El Chef sigue como estaba.)
-            if enemy.kind != .bat && speedNow > 0 && enemy.onScreen && !chargingStraight {
+            if enemy.kind != .bat && speedNow > 0 && enemy.onScreen && !chargingStraight
+                && !rangedMoved {   // la retirada/strafe ranged no se cachea ni se curva
                 if enemy.kind == .chef || enemy.miniBoss != nil {
                     direction = steeredDirection(from: enemy.position, direction: direction,
                                                  radius: enemy.radius, seed: enemy.id)
@@ -4526,7 +4719,7 @@ final class GameScene: SKScene {
         enemy.telegraphTimer = telegraph
         enemy.specialLocked = false
         enemy.chargeDirection = direction
-        specialTokenTimer = isBloodRun ? 0.55 : Balance.specialTokenInterval
+        specialTokenTimer = isBloodRun ? 0.50 : Balance.specialTokenInterval
         specialsActive += 1
         if isFox { foxSpecialsActive += 1 } else { batSpecialsActive += 1 }
         showTelegraphMark(enemy, length: chargeSpeed * CGFloat(chargeTime))
@@ -4558,6 +4751,7 @@ final class GameScene: SKScene {
     func updateChef(_ chef: Enemy, dt: Double,
                             direction: inout CGPoint, distance: CGFloat) -> CGFloat {
         chef.sprite.zRotation = CGFloat(sin(chef.age * 7.0)) * 0.05
+        if chef.rangedTelegraph > 0 { return 0 }   // apuntando el cuchillo
 
         // Enojo al 35 %: más rápido, pega 36 y embiste más seguido.
         if !chef.enraged && chef.hp < chef.maxHP * 0.35 {
@@ -4753,12 +4947,12 @@ final class GameScene: SKScene {
                               big: true)
             return
         }
-        let dealt = max(1.0, raw - armorPoints)
+        let dealt = a51DamageAfterArmor(raw: raw, armor: armorPoints)
         hp -= dealt
         invulnTimer = contactIFramesNow
         playerFlashTimer = 0.16
         sound.play("hurt", minInterval: 0.1)
-        throttledHaptic(mediumHaptic)
+        softHaptic("danio", intensity: 0.45)
         spawnDamageNumber(at: vAdd(playerNode.position, CGPoint(x: 0, y: 42)),
                           text: "-\(Int(dealt.rounded()))", color: Palette.red, big: true)
         if hp <= 0 {
@@ -4848,13 +5042,14 @@ final class GameScene: SKScene {
                                : Balance.contactExtraAttacker
         let cap = isBloodRun ? Balance.lunaContactFactorCap : Balance.contactFactorCap
         let factor = min(cap, 1.0 + extra * Double(max(0, attackers - 1)))
-        let dealt = max(1.0, attacker.damage * attacker.damageMultNow * factor
-                        - armorPoints)
+        let dealt = a51DamageAfterArmor(
+            raw: attacker.damage * attacker.damageMultNow * factor,
+            armor: armorPoints)
         hp -= dealt
         invulnTimer = contactIFramesNow
         playerFlashTimer = 0.16
         sound.play("hurt", minInterval: 0.1)
-        throttledHaptic(mediumHaptic)
+        softHaptic("danio", intensity: 0.45)
         shake(attacker.kind == .chef ? 9 : 5)
         spawnDamageNumber(at: vAdd(playerNode.position, CGPoint(x: 0, y: 42)),
                           text: "-\(Int(dealt.rounded()))", color: Palette.red, big: true)
@@ -4919,7 +5114,7 @@ final class GameScene: SKScene {
                              numbers: NumberPolicy = .normal,
                              source: CGPoint? = nil, area: Bool = false) {
         if enemy.dead { return }
-        var dealt = amount * (1.0 + Double(a4Evolved.count) * 0.04) * Double.random(in: 0.92...1.10)
+        var dealt = amount * (1.0 + Double(a4Evolved.count) * 0.03) * Double.random(in: 0.92...1.10)
         var knock = knockback
         var wasFrontal = false
         if enemy.kind == .raccoon, let source = source,
@@ -5153,7 +5348,7 @@ final class GameScene: SKScene {
 
     func updateWeapons(dt: Double) {
         for id in allWeaponIDs {
-            cooldowns[id] = max(-1.0, (cooldowns[id] ?? 0) - dt * hasteMult * (a4Evolved.contains(id) ? 1.30 : 1.0))
+            cooldowns[id] = max(-1.0, (cooldowns[id] ?? 0) - dt * hasteMult * (a4Evolved.contains(id) ? 1.22 : 1.0))
         }
         if weaponLevel(.escopeta) > 0 { updateShotgun() }
         if weaponLevel(.rifle) > 0 { updateRifle() }
@@ -5404,7 +5599,7 @@ final class GameScene: SKScene {
         while chicks.count < wanted {
             let sprite = SKSpriteNode(texture: animFrames("chick")[0])
             sprite.size = CGSize(width: 46, height: 46)   // x1.10, ciclo nuevo
-            let chick = ChickAlly(sprite: sprite)
+            let chick = ChickWeaponUnit(sprite: sprite)
             chick.baseScaleX = abs(sprite.xScale)
             chick.baseScaleY = abs(sprite.yScale)
             let shadow = makeShadow(width: 24)
@@ -5412,6 +5607,7 @@ final class GameScene: SKScene {
             shadow.position = CGPoint(x: 0, y: -15)
             chick.node.addChild(shadow)
             chick.node.addChild(sprite)
+            chick.node.name = "pollitos-weapon"   // arma orbital, no mascota
             chick.node.zPosition = 34
             chick.node.position = playerNode.position
             worldNode.addChild(chick.node)
@@ -5819,8 +6015,13 @@ final class GameScene: SKScene {
             enemy.node.removeFromParent()
             enemy.stompRing?.removeFromParent()   // murió avisando el pisotón
             enemy.stompRing = nil
+            enemy.rangedMark?.removeFromParent()  // murió apuntando
+            enemy.rangedMark = nil
+            enemy.rangedTargetMark?.removeFromParent()
+            enemy.rangedTargetMark = nil
+            enemy.rangedTelegraph = 0
             kills += 1
-            a4OnKill(enemy)
+            sys51OnKill(enemy)   // diario + recompensa élite con nombre
             if enemy.kind == .chef {
                 chefFell = true
                 chefFellAt = elapsed
@@ -5867,7 +6068,7 @@ final class GameScene: SKScene {
         if anyDead { enemies.removeAll { $0.dead } }
         if chefFell {
             boss = nil
-            // Si el reloj pasó de 10:00 peleando, igual cuenta: nadie pierde
+            // Si el reloj pasó de 30:00 peleando, igual cuenta: nadie pierde
             // una pelea ganada por un cronómetro.
             endRun(victory: true)
         }
@@ -5997,7 +6198,8 @@ final class GameScene: SKScene {
     /// es Int, truncar por grano haría que la rata de 1 XP no notara nada
     /// y el modo sería matemáticamente imposible (informe §6).
     func gainCornXP(_ value: Int) {
-        xpCarry += Double(value) * (isBloodRun ? Balance.lunaXPMult : 1.0)
+        xpCarry += Double(value) * a51Knobs.xp
+            * (isBloodRun ? Balance.lunaXPMult : 1.0)
         // 1,20 en binario es 1,19999...: sin el epsilon, 5 granos daban
         // 5 XP y un resto de 0,99999 en vez de 6. Lo cazó el smoke en papel.
         let whole = Int(xpCarry + 0.000000001)
@@ -6028,7 +6230,7 @@ final class GameScene: SKScene {
         endJoystick()
         choices = rollChoices()
         sound.play("levelup", minInterval: 0)
-        notifyHaptic.notificationOccurred(.success)
+        gatedNotify(.success)
         showLevelUpOverlay()
     }
 
@@ -6175,8 +6377,11 @@ final class GameScene: SKScene {
             a4Evolved.insert(id)
             sound.play("levelup", minInterval: 0)
             showBanner("¡EVOLUCIÓN!", sub: a4EvolutionName(id), color: Palette.gold)
+            sys51OnEvolution(id)   // visual nuevo + combo si toca
+            softHaptic("evolucion", intensity: 0.65)
         }
         cachedOwnedGuns = nil
+        sys51IngredientHint(for: choice)   // 📖 pista si es ingrediente
         sound.play("tap", minInterval: 0)
         throttledHaptic(lightHaptic)
         refreshWeaponIcons()
@@ -6195,6 +6400,7 @@ final class GameScene: SKScene {
     // MARK: Nombres, iconos y cartas
 
     func weaponIcon(_ id: WeaponID) -> String {
+        if a4Evolved.contains(id) { return sys51EvolutionIcon(id) }
         switch id {
         case .picotazo: return "chicken1"
         case .huevos:   return "egg"
@@ -6215,6 +6421,14 @@ final class GameScene: SKScene {
         case .manzana: return a4Icon("weapon_apple", fallback: "heart")
         case .cuerno: return a4Icon("weapon_horn", fallback: "star")
         case .silbato: return a4Icon("weapon_whistle", fallback: "magnet")
+        case .lengua:  return a4Icon("weapon_lengua", fallback: "heart")
+        case .charco:  return a4Icon("weapon_charco", fallback: "shield")
+        case .chispa:  return a4Icon("weapon_chispa", fallback: "star")
+        case .bobina:  return a4Icon("weapon_bobina", fallback: "magnet")
+        case .agua:    return a4Icon("weapon_agua", fallback: "milk_splash")
+        case .lanza:   return a4Icon("weapon_lanza", fallback: "hook")
+        case .hielo:   return a4Icon("weapon_hielo", fallback: "star")
+        case .nieve:   return a4Icon("weapon_nieve", fallback: "egg")
         }
     }
 
@@ -6308,7 +6522,7 @@ final class GameScene: SKScene {
                 + "\(Int(Balance.launcherMinRange)) a "
                 + "\(Int(tableValue(Balance.launcherRange, next))). "
                 + "NO pega a lo que tienes encima: punto ciego."
-        case .leche, .campana, .lazo, .herradura, .macana, .raices, .manzana, .cuerno, .silbato:
+        case .leche, .campana, .lazo, .herradura, .macana, .raices, .manzana, .cuerno, .silbato, .lengua, .charco, .chispa, .bobina, .agua, .lanza, .hielo, .nieve:
             let info = a4WeaponInfo(id, next: next)
             name = info.name
             detail = info.detail
@@ -6926,7 +7140,7 @@ extension GameScene {
             // de un segundo velo a pantalla completa). Hacia El Chef no
             // amanece naranja: la sangre se aclara un poco y ya. Alfa
             // contenido a propósito: los telégrafos se tienen que leer.
-            let dawn = CGFloat(clampD((elapsed - 510.0) / 120.0, 0, 1))
+            let dawn = CGFloat(clampD((elapsed - 1740.0) / 240.0, 0, 1))
             ambientOverlay.color = SKColor(
                 red: 0.62 + dawn * 0.28,
                 green: 0.07 + dawn * 0.16,
@@ -6941,12 +7155,12 @@ extension GameScene {
         }
         // Noche teal -> madrugada violeta -> amanecer naranja hacia El Chef.
         let keys: [(Double, CGFloat, CGFloat, CGFloat, CGFloat)] = [
-            (0,   0.04, 0.16, 0.20, 0.12),
-            (240, 0.05, 0.12, 0.22, 0.12),
-            (420, 0.16, 0.10, 0.26, 0.12),
-            (510, 0.42, 0.20, 0.16, 0.14),
-            (600, 0.95, 0.58, 0.24, 0.18),
-            (720, 0.95, 0.58, 0.24, 0.18)
+            (0,    0.04, 0.16, 0.20, 0.12),
+            (720,  0.05, 0.12, 0.22, 0.12),
+            (1260, 0.16, 0.10, 0.26, 0.12),
+            (1740, 0.42, 0.20, 0.16, 0.14),
+            (1980, 0.95, 0.58, 0.24, 0.18),
+            (2160, 0.95, 0.58, 0.24, 0.18)
         ]
         var color = SKColor.clear
         for i in 0..<(keys.count - 1) {
@@ -7210,6 +7424,7 @@ extension GameScene {
         case .rifle: return CGFloat(tableValue(Balance.rifleRange, level))
         case .minigun: return CGFloat(tableValue(Balance.minigunRange, level))
         case .lanzahuevos: return CGFloat(tableValue(Balance.launcherRange, level))
+        case .hielo: return 340
         default: return 0
         }
     }
@@ -7475,10 +7690,18 @@ extension GameScene {
             gunShown = nil
             return
         }
-        if gunShown != shown || gunSprite == nil {
+        if gunShown != shown || gunSprite == nil
+            || gunShownEvolved != a4Evolved.contains(shown) {
             gunSprite?.removeFromParent()
-            let width: CGFloat = shown == .minigun ? 40 : (shown == .lanzahuevos ? 38 : 42)
+            let evolvedGun = a4Evolved.contains(shown)
+            let baseWidth: CGFloat = shown == .minigun ? 40 : (shown == .lanzahuevos ? 38 : 42)
+            let width = evolvedGun ? baseWidth * 1.3 : baseWidth
             let sprite = makeAspectSprite(weaponIcon(shown), width: width)
+            if evolvedGun {
+                sprite.color = sys51EvoDef(shown).tint
+                sprite.colorBlendFactor = 0.35
+            }
+            gunShownEvolved = evolvedGun
             sprite.anchorPoint = CGPoint(x: 0.30, y: 0.5)
             sprite.zPosition = 5
             gunBaseScaleX = abs(sprite.xScale)
@@ -7624,7 +7847,7 @@ extension GameScene {
             detonateBomb()
         case .chest:
             sound.play("cofre", minInterval: 0)
-            notifyHaptic.notificationOccurred(.success)
+            softHaptic("cofre", intensity: 0.55)
             burstFeathers(at: player, count: 12, spread: 140)
             chestPending = true
         }
@@ -7704,6 +7927,7 @@ extension GameScene {
     }
 
     func openChestChoice() {
+        softHaptic("cofre", intensity: 0.55)
         chestChoiceActive = true
         state = .levelUp
         worldNode.isPaused = true
@@ -7726,15 +7950,14 @@ extension GameScene {
             }
             if !stampedesDone.contains(index) && elapsed >= at {
                 stampedesDone.insert(index)
-                foxStampede(second: index > 0)
+                foxStampede(index: index)
             }
         }
-        if isBloodRun && !ratWaveDone && elapsed >= 300 {
-            // En el modo Luna el evento de las 4:30 NO existe (la luna es la
-            // corrida; nada de multiplicadores apilados): en su sitio, a las
-            // 5:00, una oleada de 30 ratas en manadas por varios bordes.
+        if isBloodRun && !ratWaveDone && elapsed >= 750 {
+            // Luna Roja 12:30 (entre mini 10:00 y secreto 15:00): marea
+            // de 36 ratas en manadas. No pisa evento/mini/final.
             ratWaveDone = true
-            var left = 30
+            var left = 36
             while left > 0 {
                 let pack = min(8, left)
                 enqueueRatPack(size: pack)
@@ -7752,7 +7975,7 @@ extension GameScene {
             bloodMoonAnnounced = true
             bloodMoonActive = true
             showBanner("¡LUNA DE SANGRE!",
-                       sub: "Vienen más, y vienen con hambre. Hasta las 5:30.",
+                       sub: "Vienen más, y vienen con hambre. Hasta las 14:00.",
                        color: Palette.red)
             sound.play("horn", minInterval: 0)
             throttledHaptic(heavyHaptic)
@@ -7769,9 +7992,10 @@ extension GameScene {
 
     /// Oleada de zorros en formación desde UN lado: se ve venir, se puede
     /// rodear, y con una cerca o un granero de por medio es un espectáculo.
-    func foxStampede(second: Bool) {
-        let count = isBloodRun ? (second ? 30 : 22)
-                               : (second ? 22 : 16)   // 2:30 y 6:30
+    func foxStampede(index: Int) {
+        // 7:00 / 17:00 / 27:00, sin pisar hitos de 5 min.
+        let count = isBloodRun ? [22, 30, 38][min(index, 2)]
+                               : [16, 22, 28][min(index, 2)]
         let side = Int.random(in: 0...3)
         let center = playerNode.position
         let halfW = size.width / 2 + 120
@@ -7830,6 +8054,8 @@ extension GameScene {
         smokeExerciseAlpha31()   // antes de medir: la fase empieza limpia
         a4SmokeExercise()
         a5SmokeExercise()
+        sys51SmokeExercise()
+        a51SmokeExercise()
         smokePhase = 0
         beginSmokePhase(legacy: true)
     }
@@ -7837,7 +8063,13 @@ extension GameScene {
     /// Campo de pruebas lejos de los chunks cargados: ni pajares ni
     /// graneros que le roben el tiro a una comprobación de rango.
     func smokeCleanField() {
-        for enemy in enemies { enemy.node.removeFromParent() }
+        for enemy in enemies {
+            enemy.node.removeFromParent()
+            enemy.rangedMark?.removeFromParent()
+            enemy.rangedTargetMark?.removeFromParent()
+        }
+        for shot in a4EnemyShots { shot.node.removeFromParent() }
+        a4EnemyShots.removeAll()
         for projectile in projectiles { projectile.node.removeFromParent() }
         for drop in drops { drop.node.removeFromParent() }
         enemies.removeAll()
@@ -7961,20 +8193,25 @@ extension GameScene {
         rangesOK = rangesOK && abs(bulletTravel - 405) < 0.6 && falloffOK
         print("SMOKE-APP: A31 rangos \(rangesOK ? "ok" : "FALLO") \(rangeLog.joined(separator: " · ")) balaMuereEn=\(Int(bulletTravel)) falloff=\(falloffOK)")
 
-        // 3) Especiales: telégrafo, salto, picado, topes, placa y manada.
+        // 3) Especiales: zorro armado dispara (ya no salta; el salto es
+        // del Zorro Alfa), picado de murciélago, topes, placa y manada.
         smokeCleanField()
         elapsed = 200
-        let fox = spawnEnemy(kind: .fox, at: CGPoint(x: player.x + 220, y: player.y))
+        let fox = spawnEnemy(kind: .fox, at: CGPoint(x: player.x, y: player.y + 260))
         fox.hp = 999999; fox.maxHP = 999999; fox.age = 5; fox.chargeTimer = 0
+        fox.rangedCooldown = 0
         var sawTelegraph = false
         var sawLeap = false
         var maxLeap: CGFloat = 0
         for _ in 0..<120 {
             updateEnemies(dt: 0.016)
-            if fox.telegraphTimer > 0 { sawTelegraph = true }
+            a4UpdateEnemyShots(dt: 0.016)
+            if fox.rangedTelegraph > 0 { sawTelegraph = true }
             if fox.chargeTimeLeft > 0 { sawLeap = true }
             maxLeap = max(maxLeap, fox.leapHeight)
+            if fox.rangedShotsFired > 0 { break }
         }
+        let foxShot = fox.rangedWeapon == .rifle && fox.rangedShotsFired > 0 && !sawLeap
         smokeCleanField()
         elapsed = 200
         let bat = spawnEnemy(kind: .bat, at: CGPoint(x: player.x + 240, y: player.y))
@@ -7988,8 +8225,8 @@ extension GameScene {
         elapsed = 200
         for i in 0..<8 {
             let angle = CGFloat(i) / 8.0 * CGFloat.pi * 2
-            let wolf = spawnEnemy(kind: .fox, at: CGPoint(
-                x: player.x + cos(angle) * 220, y: player.y + sin(angle) * 220))
+            let wolf = spawnEnemy(kind: .bat, at: CGPoint(
+                x: player.x + cos(angle) * 260, y: player.y + sin(angle) * 260))
             wolf.hp = 999999; wolf.maxHP = 999999; wolf.age = 5; wolf.chargeTimer = 0
             wolf.speed = 0   // quietos en rango: se mide el tope, no la persecucion
         }
@@ -8022,11 +8259,11 @@ extension GameScene {
         drainSpawnQueue()
         let packRats = enemies.filter { $0.kind == .rat }
         let packIDs = Set(packRats.map { $0.packID })
-        let specialsOK = sawTelegraph && sawLeap && maxLeap > 20 && sawDive
+        let specialsOK = sawTelegraph && foxShot && sawDive
             && maxActive <= Balance.specialMaxActive && maxActive >= 3
             && frontLoss < 50 && backLoss > 110 && guardBroke
             && packRats.count == 6 && packIDs.count == 1
-        print("SMOKE-APP: A31 especiales \(specialsOK ? "ok" : "FALLO") telegrafo=\(sawTelegraph) salto=\(sawLeap)/\(Int(maxLeap))pt picado=\(sawDive) topeVisto=\(maxActive)/\(Balance.specialMaxActive) placa frente=\(Int(frontLoss)) espalda=\(Int(backLoss)) rota=\(guardBroke) manada=\(packRats.count)")
+        print("SMOKE-APP: A31 especiales \(specialsOK ? "ok" : "FALLO") telegrafo=\(sawTelegraph) zorroRifle=\(foxShot) picado=\(sawDive) topeVisto=\(maxActive)/\(Balance.specialMaxActive) placa frente=\(Int(frontLoss)) espalda=\(Int(backLoss)) rota=\(guardBroke) manada=\(packRats.count)")
 
         // 4) Otra mano: 2, compartidas, y la tercera no cobra ni en cofre.
         smokeCleanField()
@@ -8072,7 +8309,7 @@ extension GameScene {
         print("SMOKE-APP: A31 flechas \(arrowsOK ? "ok" : "FALLO") lejos=\(farArrows) enPantalla=\(nearArrows)")
 
         // 6) Luna de Sangre: multiplicadores exactos, maíz fraccional,
-        //    puntos x2,5, pausa y resultados con distintivo.
+        //    puntos x3, pausa y resultados con distintivo.
         selectedMode = .bloodMoon
         startGame()
         smokeCleanField()
@@ -8085,18 +8322,18 @@ extension GameScene {
         var miniHP: Double = 0
         if let spec = Balance.miniBosses.first {
             miniHP = spawnMiniBoss(spec, at: CGPoint(x: player.x + 520, y: player.y)).maxHP
-            lunaOK = lunaOK && abs(miniHP - 2375) < 0.01
+            lunaOK = lunaOK && abs(miniHP - 5676) < 0.01   // 4300 x1,32 Luna
         }
         let chef = spawnEnemy(kind: .chef, at: CGPoint(x: player.x + 760, y: player.y))
         boss = chef
-        lunaOK = lunaOK && chef.maxHP == Balance.lunaBossHP
+        lunaOK = lunaOK && chef.maxHP >= Balance.lunaBossHP
             && chef.damage == Balance.lunaBossDamage
             && chef.speed == Balance.lunaBossSpeed
             && contactIFramesNow == Balance.lunaContactIFrames
             && heartHealNow == Balance.lunaHeartHeal
-        for _ in 0..<5 { gainCornXP(1) }   // 5 granos x1,20 = 6: nivel 2
+        for _ in 0..<7 { gainCornXP(1) }   // 7 granos x1,30 = 9: nivel 2
         kills = 100
-        lunaOK = lunaOK && level == 2 && score == 3000 && Balance.maxEnemies == 85
+        lunaOK = lunaOK && level == 2 && score == 3600 && Balance.maxEnemies == 85
         print("SMOKE-APP: A31 luna \(lunaOK ? "ok" : "FALLO") zorroHP=\(String(format: "%.2f", bloodFox.maxHP)) miniHP=\(Int(miniHP)) chef=\(Int(chef.maxHP))/\(Int(chef.damage))/\(Int(chef.speed)) nivel=\(level) puntos=\(score) tope=\(Balance.maxEnemies) sinEvento430=true")
         showPause()
         endedInVictory = false

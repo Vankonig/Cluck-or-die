@@ -1,18 +1,103 @@
 # Cluck or Die 🐔🌙
 
-**Alpha 4 · 0.4.0** — horde survivor nocturno para iPhone, en Swift + SpriteKit
+**Alpha 5.1 · 0.5.1 (build 9)** — horde survivor nocturno para iPhone, en Swift + SpriteKit
 nativo, sin dependencias.
 
-La granja entera se defiende: pollo, vaca y caballo humanoides, y una guardiana secreta con Kukú. La noche dura **10 minutos** y cada minuto
-aprieta más: ratas en avalancha, zorros rápidos, murciélagos en zigzag y
-mapaches tanque. Recoge maíz dorado, sube de nivel, arma tu corral… y a las
-**8:30 llega El Chef**. Derróbalo y amanece; si el reloj pasa de 10:00
-peleando, la pelea sigue hasta que uno caiga. Nadie pierde por un cronómetro.
+11 defensores humanoides de 2 patas (pollo, vaca, caballo, cerdo, cabra,
+perro pastor, sapo, oveja, nutria, pingüino y Caona secreta de blanco, sin
+mascotas y **sin ataque especial**: solo joystick y armas automáticas).
+Los enemigos armados disparan de verdad: zorro con rifle, rata con honda,
+mapache con bomba, Chef/Carnicero con cuchillo, cuervo y sombra a
+distancia, todo telegrafiado y esquivable. La partida dura **30 minutos**:
+evento cada 5:00, mini-jefe con cofre a las 10:00 y 20:00 y jefe final a
+las **30:00**. **Luna Roja**: más dura, más monedas y un secreto a las
+15:00. **Vibración suave** al recibir daño, abrir cofre y evolucionar,
+con ajuste **VIBRACIÓN: SÍ/NO** en Ajustes (apaga toda vibración).
+
+## Niveles 1-7 (Alpha 5.1)
+
+Cadena que se desbloquea **jugando** (menú NIVELES, 7 tarjetas): cada
+nivel tiene arte/props con colisión, enemigos propios, eventos con nombre
+cada 5:00, clima, música y sonidos propios, legendaria y jefe final a las
+**30:00** cuya derrota gana la noche y abre el siguiente.
+
+1. **La Granja** — desde el inicio. Jefe: El Chef.
+2. **El Maizal** — sobrevive 10:00 o gana en La Granja. Jefe: El Chef.
+3. **La Carnicería** — sobrevive 15:00 o gana en El Maizal. Jefe: El Carnicero.
+4. **La Ceiba** — derrota a El Carnicero. Jefe: El Quebrantador.
+5. **Cementerio de la Granja** — derrota a El Quebrantador. Tumbas que
+   despiertan, espíritus, ratas fantasma. Jefa: La Llorona.
+6. **Río de Borikén** — derrota a La Llorona. Corriente que empuja,
+   puentes, cangrejos y peces voladores. Jefe: El Caimán de Borikén.
+7. **Cocina del Chef** — derrota a El Caimán. Estufas, ollas y cocineros
+   armados. Jefe: El Chef potenciado en su cocina.
+
+Sin mascotas ni compañeros. Código en `CluckOrDie/Levels.swift`, arte en
+`tools/make_level_art.py`, preview en `previews/niveles-1-7-preview.png`,
+check local `tools/check-levels.sh` y marcador de smoke `CLUCK_LEVELS_ok`.
+
+## Sistemas 5.1
+
+- **Recetario visual ⚔ ARMAS** (`CluckOrDie/Systems51.swift`): iconos
+  grandes y poco texto en menú principal, pausa (📖 RECETAS), cartas
+  (botón 📖 + tira [ingrediente]+[ingrediente]→[resultado] en la carta)
+  y Mejoras/Misiones. Pestañas Evoluciones / Combos / Diario; lo que
+  ya tienes brilla ✓, lo que falta se apaga ✗, y las recetas con un
+  ingrediente en mano suben arriba con pista.
+- **Evoluciones visuales**: al evolucionar cambian icono HUD/carta,
+  arma en las alas, insignia sobre el jugador y textura/tinte/tamaño
+  del proyectil (las 27 armas, incluidas las de la Nutria y el Pingüino).
+- **Élites con nombre**: placa ♛ con nombre propio y rasgo real
+  (VELOZ/BLINDADO/FURIOSO/DORADO), recompensa en monedas al caer.
+- **8 legendarias combinadas**: 2 armas evolucionadas en la misma
+  noche desbloquean el combo para siempre (se equipa en el recetario;
+  pega solo si esa noche tienes las dos evoluciones).
+- **Diario de enemigos**: 23 entradas con foto, vistos/caídos, consejo
+  corto y colección de nombres de élites. Sin mascotas ni final secreto.
+- **Vibración suave**: daño (P1/contacto/P2), cofre y evolución con
+  impacto ligero; ajuste **VIBRACIÓN: SÍ/NO** en Ajustes que apaga toda
+  vibración y se guarda. Smoke `CLUCK_HAPTIC_ok`, check local
+  `tools/check-haptics.sh`.
+- Smoke: `CLUCK_SYS51_ok` en simulador (obligatorio en CI) y chequeo
+  local `tools/check-systems51.sh`. Previews en `previews/recetario-*.png`
+  y `previews/diario-enemigos-preview.png`.
+- **Nutria, Guardiana del río** (10ª defensora, humanoide de 2 patas,
+  sin mascota y **sin ataque especial**): vida 110, vel 246, se
+  desbloquea derrotando 2.700 enemigos. **Cañón de Agua** inicial
+  (cono que empapa, frena y aparta; evoluciona a **RÍO BRAVO** con
+  Corazón N2) y **Lanza de Pesca** segunda exclusiva (atraviesa la
+  fila; evoluciona a **LANZA DEL CAIMÁN** con Trébol N2). Ambas
+  evolucionadas desbloquean la legendaria **CORRIENTE DE LA
+  GUARDIANA**. Selección 3×4 con la Nutria centrada en la última
+  fila, co-op P1/P2 como el resto, skin Guardiana de Luna (200).
+  Arte `tools/make_nutria_art.py`, preview
+  `previews/nutria-select-preview.png`, smoke `CLUCK_NUTRIA_ok`.
+- **Pingüino, El errante del hielo** (11º defensor, humanoide de
+  2 patas con bufanda roja y gafas de latón, sin mascota y sin ataque
+  especial): vida 110, vel 232, armadura 1, se desbloquea
+  sobreviviendo 25:00. **Cañón de Hielo** inicial en las aletas
+  (esquirlas que perforan y frenan; evoluciona a **GLACIAR ERRANTE**
+  con Cáscara N2 y congela un instante) y **Lanzabolas de Nieve**
+  segunda exclusiva (salva que salpica, aparta y frena; evoluciona a
+  **VENTISCA DEL CORRAL** con Imán N2 y deja zona de nieve). Ambas
+  evolucionadas desbloquean la legendaria **VENTISCA GLACIAL**.
+  Caminar 1-12 con patas y aletas alternando, retrato en medallón,
+  selección y co-op P1/P2 como el resto, skin Glaciar Errante (200).
+  Arte `tools/make_pinguino_art.py`, preview
+  `previews/pinguino-preview.png`, check
+  `tools/check-pinguino-alpha51.py`, smoke `CLUCK_PINGUINO_ok`.
+- **Caona con vestimenta blanca** como antes (top + falda blancos con
+  dorado, likeness establecida): sprites 1–14 con piernas/manos,
+  retrato de selección e intro actualizados; el Diario es de enemigos
+  y no aplica. Sin especial ni mascota, sin cambios de código. Arte
+  `art-alpha51/caona-blanca/`, preview
+  `previews/caona-blanca-alpha51-preview.png`.
 
 ## Novedades Alpha 4 (0.4.0)
 
 - Roster híbrido granja + Caona secreta, selección P1/P2, co-op local 2P
-  mismo iPhone con revive, especiales por personaje y desbloqueos jugando.
+  mismo iPhone con revive y desbloqueos jugando. Sin botón de ataque
+  especial: solo joystick y armas automáticas.
 - Armas exclusivas + compartidas, 6 armas nuevas, evoluciones, enemigos
   humanoides y ranged telegrafiados, brújula y eventos de granja.
 - Personajes/enemigos más pequeños, ciclos 1-6 caminar, 7 idle, 8 ataque.
@@ -28,7 +113,7 @@ peleando, la pelea sigue hasta que uno caiga. Nadie pierde por un cronómetro.
   porque el DPS cayó a la mitad).
 - **Comportamientos**: zorro que salta telegrafiado, murciélago que pica en
   recta, mapache con placa frontal que se flanquea y se rompe, ratas en
-  manada en media luna. Topes de especiales y todo esquivable andando.
+  manada en media luna. Topes de especiales enemigos y todo esquivable andando.
 - **Otra mano x2** por corrida (niveles y cofres), **flechas de borde** para
   jefes y cofres, y **modo Luna de Sangre** entero: spawn x1,28, más aguante
   y daño, menos cura, maíz x1,20, puntos x2,5 y récord aparte.
@@ -82,7 +167,7 @@ peleando, la pelea sigue hasta que uno caiga. Nadie pierde por un cronómetro.
 2. **Huevos Explosivos** — explotan en área y rebotan de enemigo en enemigo.
 3. **Plumas Boomerang** — atraviesan la manada… y regresan cortando otra vez.
 4. **Cacareo Sónico** — ¡CO-CO-RO-CÓ! Onda que daña y empuja a todos.
-5. **Pollitos Valientes** — aliados que orbitan contigo y disparan maíz.
+5. **Pollitos Valientes** — arma orbital: pollitos que orbitan contigo y disparan maíz (no recogen, no son mascotas).
 6. **Tornado de Plumas** — deambula a tu alrededor, daña continuo y succiona.
 
 ### Las 5 pasivas (niveles 1–5; 4 slots)

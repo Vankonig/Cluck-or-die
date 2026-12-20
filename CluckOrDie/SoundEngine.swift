@@ -507,33 +507,33 @@ final class SoundEngine {
             note(523, at: 0.12, dur: 0.3, vol: 0.36, wave: .square)])
         sounds["silbato"] = render([
             note(2637, dur: 0.1, vol: 0.3), note(2637, at: 0.14, dur: 0.16, vol: 0.3)])
+        sounds["lengua"] = render([
+            note(900, end: 300, dur: 0.14, vol: 0.34, wave: .sine),
+            note(500, end: 1200, at: 0.1, dur: 0.1, vol: 0.26, wave: .sine)])
+        sounds["charco"] = render([
+            note(320, end: 180, dur: 0.22, vol: 0.3, wave: .sine),
+            note(0, at: 0.05, dur: 0.18, vol: 0.18, wave: .noise)])
+        sounds["chispa"] = render([
+            note(2400, end: 900, dur: 0.09, vol: 0.3, wave: .square),
+            note(0, dur: 0.07, vol: 0.22, wave: .noise)])
+        sounds["bobina"] = render([
+            note(180, end: 720, dur: 0.26, vol: 0.34, wave: .triangle),
+            note(1440, at: 0.2, dur: 0.14, vol: 0.24, wave: .square)])
+        sounds["agua"] = render([
+            note(0, dur: 0.24, vol: 0.3, wave: .noise),
+            note(900, end: 480, dur: 0.22, vol: 0.24, wave: .sine)])
+        sounds["lanza"] = render([
+            note(0, dur: 0.16, vol: 0.26, wave: .noise),
+            note(1568, at: 0.12, dur: 0.14, vol: 0.3, wave: .triangle)])
+        sounds["hielo"] = render([
+            note(2637, end: 1568, dur: 0.16, vol: 0.3, wave: .triangle),
+            note(0, dur: 0.1, vol: 0.2, wave: .noise),
+            note(3136, at: 0.06, dur: 0.12, vol: 0.2, wave: .sine)])
+        sounds["nieve"] = render([
+            note(0, dur: 0.2, vol: 0.3, wave: .noise),
+            note(420, end: 210, dur: 0.18, vol: 0.3, wave: .sine)])
         sounds["toc"] = render([note(620, end: 380, dur: 0.07, vol: 0.36, wave: .triangle)])
         sounds["tump"] = render([note(180, end: 80, dur: 0.14, vol: 0.48, wave: .sine)])
-        // ---- Alpha 5: especiales por personaje ----
-        sounds["special_pollo"] = render([
-            note(660, end: 520, dur: 0.08, vol: 0.38, wave: .square),
-            note(990, end: 1568, at: 0.1, dur: 0.26, vol: 0.42, wave: .square)])
-        sounds["special_vaca"] = render([
-            note(165, dur: 0.4, vol: 0.5, wave: .square),
-            note(110, at: 0.08, dur: 0.4, vol: 0.44, wave: .sine)])
-        sounds["special_caballo"] = render([
-            note(587, dur: 0.1, vol: 0.36, wave: .triangle),
-            note(880, at: 0.09, dur: 0.1, vol: 0.36, wave: .triangle),
-            note(1175, at: 0.18, dur: 0.24, vol: 0.4, wave: .triangle)])
-        sounds["special_caona"] = render([
-            note(392, dur: 0.24, vol: 0.4, wave: .triangle),
-            note(523, at: 0.16, dur: 0.24, vol: 0.38, wave: .triangle),
-            note(784, at: 0.32, dur: 0.36, vol: 0.4, wave: .sine)])
-        sounds["special_cerdo"] = render([
-            note(330, end: 220, dur: 0.16, vol: 0.44, wave: .square),
-            note(330, end: 220, at: 0.18, dur: 0.2, vol: 0.44, wave: .square)])
-        sounds["special_cabra"] = render([
-            note(740, end: 1100, dur: 0.2, vol: 0.38, wave: .square),
-            note(1100, end: 740, at: 0.18, dur: 0.2, vol: 0.34, wave: .square)])
-        sounds["special_perro"] = render([
-            note(520, end: 390, dur: 0.09, vol: 0.42, wave: .square),
-            note(520, end: 390, at: 0.13, dur: 0.09, vol: 0.42, wave: .square),
-            note(780, at: 0.26, dur: 0.2, vol: 0.4, wave: .triangle)])
         // ---- Alpha 5: niveles / jefes / clima ----
         sounds["crow"] = render([
             note(880, end: 620, dur: 0.12, vol: 0.34, wave: .square),
@@ -568,6 +568,43 @@ final class SoundEngine {
             note(185, at: 0.26, dur: 0.44, vol: 0.48, wave: .square)])
         sounds["weather"] = render([note(0, dur: 0.6, vol: 0.22, wave: .noise),
                                     note(440, end: 660, dur: 0.4, vol: 0.16, wave: .sine)])
+        // ---- Niveles 5-7: cementerio / rio / cocina ----
+        sounds["ghost"] = render([
+            note(880, end: 1320, dur: 0.34, vol: 0.22, wave: .sine),
+            note(1175, end: 784, at: 0.22, dur: 0.4, vol: 0.18, wave: .sine)])
+        sounds["grave"] = render([
+            note(82, end: 49, dur: 0.5, vol: 0.55, wave: .triangle),
+            note(0, dur: 0.42, vol: 0.34, wave: .noise)])
+        sounds["llorona_cry"] = render([
+            note(1047, end: 1568, dur: 0.34, vol: 0.34, wave: .sine),
+            note(1568, end: 880, at: 0.3, dur: 0.55, vol: 0.36, wave: .sine),
+            note(784, end: 523, at: 0.78, dur: 0.6, vol: 0.3, wave: .sine)])
+        sounds["bell_dead"] = render([
+            note(523, dur: 0.7, vol: 0.42, wave: .sine),
+            note(784, dur: 0.55, vol: 0.24, wave: .sine),
+            note(392, at: 0.36, dur: 0.7, vol: 0.36, wave: .sine)])
+        sounds["splash"] = render([
+            note(0, dur: 0.3, vol: 0.4, wave: .noise),
+            note(620, end: 310, dur: 0.24, vol: 0.24, wave: .sine)])
+        sounds["river"] = render([
+            note(0, dur: 0.8, vol: 0.3, wave: .noise),
+            note(392, end: 587, dur: 0.7, vol: 0.16, wave: .sine),
+            note(587, end: 440, at: 0.3, dur: 0.5, vol: 0.13, wave: .sine)])
+        sounds["caiman_snap"] = render([
+            note(0, dur: 0.09, vol: 0.65, wave: .noise),
+            note(147, end: 65, dur: 0.3, vol: 0.55, wave: .square),
+            note(0, at: 0.16, dur: 0.09, vol: 0.55, wave: .noise)])
+        sounds["stove_fire"] = render([
+            note(0, dur: 0.5, vol: 0.42, wave: .noise),
+            note(220, end: 440, dur: 0.42, vol: 0.18, wave: .triangle)])
+        sounds["pot_boil"] = render([
+            note(330, end: 495, dur: 0.16, vol: 0.26, wave: .sine),
+            note(440, end: 660, at: 0.14, dur: 0.16, vol: 0.24, wave: .sine),
+            note(0, dur: 0.36, vol: 0.16, wave: .noise)])
+        sounds["kitchen_clang"] = render([
+            note(2093, dur: 0.3, vol: 0.34, wave: .square),
+            note(1568, at: 0.07, dur: 0.34, vol: 0.28, wave: .square),
+            note(0, dur: 0.12, vol: 0.2, wave: .noise)])
     }
 
     // MARK: - Música sintetizada (loops cortos por contexto)
@@ -637,6 +674,28 @@ final class SoundEngine {
             bass: [33, 0, 33, 39, 32, 0, 38, 0, 31, 0, 37, 0, 33, 0, 40, 0],
             lead: [57, 0, 58, 0, 63, 0, 58, 0, 56, 0, 62, 0, 69, 0, 0, 0],
             bassWave: .square, leadWave: .sine)
+        // Cementerio: menor lenta con campana; Rio: pentatonica que fluye;
+        // Cocina: rapida y picante; Llorona/Caiman: jefes 5 y 6.
+        musicTracks["cementerio"] = musicLoop(bpm: 76,
+            bass: [38, 0, 0, 45, 36, 0, 0, 43, 34, 0, 0, 41, 36, 0, 0, 0],
+            lead: [62, 0, 0, 65, 0, 0, 69, 0, 67, 0, 0, 65, 62, 0, 0, 0],
+            bassWave: .sine, leadWave: .sine)
+        musicTracks["rio"] = musicLoop(bpm: 108,
+            bass: [43, 0, 50, 0, 48, 0, 55, 0, 45, 0, 52, 0, 43, 0, 50, 0],
+            lead: [67, 72, 76, 79, 76, 72, 74, 72, 69, 74, 79, 81, 79, 76, 72, 0],
+            leadWave: .sine)
+        musicTracks["cocina"] = musicLoop(bpm: 134,
+            bass: [41, 41, 0, 48, 41, 41, 0, 53, 39, 39, 0, 46, 41, 0, 55, 0],
+            lead: [65, 0, 69, 72, 70, 69, 65, 0, 63, 0, 67, 70, 72, 0, 77, 0],
+            bassWave: .square, leadWave: .square)
+        musicTracks["llorona"] = musicLoop(bpm: 84,
+            bass: [33, 0, 33, 0, 32, 0, 38, 0, 31, 0, 31, 0, 36, 0, 0, 0],
+            lead: [69, 0, 0, 68, 0, 0, 63, 0, 62, 0, 0, 61, 57, 0, 0, 0],
+            bassWave: .sine, leadWave: .sine)
+        musicTracks["caiman"] = musicLoop(bpm: 122,
+            bass: [36, 36, 0, 43, 36, 36, 0, 48, 34, 34, 0, 41, 36, 0, 46, 0],
+            lead: [60, 0, 63, 0, 67, 0, 63, 0, 58, 0, 62, 0, 70, 0, 67, 0],
+            bassWave: .square, leadWave: .square)
         musicTracks["caona"] = musicLoop(bpm: 100,
             bass: [45, 0, 52, 0, 48, 0, 55, 0, 43, 0, 50, 0, 45, 0, 0, 0],
             lead: [69, 0, 76, 0, 79, 76, 72, 0, 74, 0, 79, 0, 81, 0, 76, 0],

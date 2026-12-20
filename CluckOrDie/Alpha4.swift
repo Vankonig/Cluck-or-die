@@ -1,12 +1,12 @@
 import SpriteKit
 import UIKit
 
-// MARK: - Alpha 4: roster híbrido, co-op, especiales, evoluciones,
+// MARK: - Alpha 4: roster híbrido, co-op, evoluciones,
 // enemigos ranged, eventos y brújula. El motor Alpha 3.1 sigue mandando
 // en horda/balance/rendimiento; esto se conecta por hooks explícitos.
 
 enum CharacterID: String, CaseIterable {
-    case pollo, vaca, caballo, caona, cerdo, cabra, perro
+    case pollo, vaca, caballo, caona, cerdo, cabra, perro, sapo, oveja, nutria, pinguino
     var name: String {
         switch self {
         case .pollo: return "POLLO"
@@ -16,6 +16,10 @@ enum CharacterID: String, CaseIterable {
         case .cerdo: return "CERDO"
         case .cabra: return "CABRA"
         case .perro: return "PERRO PASTOR"
+        case .sapo: return "SAPO CONCHO"
+        case .oveja: return "OVEJA ELÉCTRICA"
+        case .pinguino: return "PINGÜINO"
+        case .nutria: return "NUTRIA"
         }
     }
     var title: String {
@@ -27,6 +31,10 @@ enum CharacterID: String, CaseIterable {
         case .cerdo: return "Artillería del lodo"
         case .cabra: return "Reina de las cercas"
         case .perro: return "Guardián del rebaño"
+        case .sapo: return "Voz del charco"
+        case .oveja: return "Tormenta de lana"
+        case .pinguino: return "El errante del hielo"
+        case .nutria: return "Guardiana del río"
         }
     }
     var prefix: String {
@@ -38,6 +46,10 @@ enum CharacterID: String, CaseIterable {
         case .cerdo: return "pig"
         case .cabra: return "goat"
         case .perro: return "dog"
+        case .sapo: return "sapo"
+        case .oveja: return "oveja"
+        case .pinguino: return "pinguino"
+        case .nutria: return "nutria"
         }
     }
     var portrait: String {
@@ -49,31 +61,43 @@ enum CharacterID: String, CaseIterable {
         case .cerdo: return "portrait_pig"
         case .cabra: return "portrait_goat"
         case .perro: return "portrait_dog"
+        case .sapo: return "portrait_sapo"
+        case .oveja: return "portrait_oveja"
+        case .pinguino: return "portrait_pinguino"
+        case .nutria: return "portrait_nutria"
         }
     }
     var baseHP: Double {
         switch self {
         case .pollo: return 100
-        case .vaca: return 155
-        case .caballo: return 92
-        case .caona: return 112
-        case .cerdo: return 128
-        case .cabra: return 98
-        case .perro: return 106
+        case .vaca: return 145
+        case .caballo: return 88
+        case .caona: return 104
+        case .cerdo: return 122
+        case .cabra: return 94
+        case .perro: return 102
+        case .sapo: return 118
+        case .oveja: return 102
+        case .pinguino: return 110
+        case .nutria: return 110
         }
     }
     var baseSpeed: CGFloat {
         switch self {
         case .pollo: return 228
         case .vaca: return 196
-        case .caballo: return 264
+        case .caballo: return 258
         case .caona: return 238
-        case .cerdo: return 208
-        case .cabra: return 252
-        case .perro: return 244
+        case .cerdo: return 206
+        case .cabra: return 248
+        case .perro: return 240
+        case .sapo: return 222
+        case .oveja: return 240
+        case .pinguino: return 232
+        case .nutria: return 246
         }
     }
-    var armor: Double { self == .vaca ? 3.0 : (self == .cerdo ? 2.0 : (self == .caona ? 1.0 : 0)) }
+    var armor: Double { self == .vaca ? 2.0 : (self == .cerdo ? 2.0 : ((self == .caona || self == .sapo || self == .pinguino) ? 1.0 : 0)) }
     var displaySize: CGFloat {
         switch self {
         case .pollo: return 64
@@ -83,6 +107,10 @@ enum CharacterID: String, CaseIterable {
         case .cerdo: return 66
         case .cabra: return 64
         case .perro: return 65
+        case .sapo: return 67
+        case .oveja: return 64
+        case .pinguino: return 66
+        case .nutria: return 66
         }
     }
     var startingWeapon: WeaponID {
@@ -94,39 +122,40 @@ enum CharacterID: String, CaseIterable {
         case .cerdo: return .manzana
         case .cabra: return .cuerno
         case .perro: return .silbato
+        case .sapo: return .lengua
+        case .oveja: return .chispa
+        case .pinguino: return .hielo
+        case .nutria: return .agua
         }
     }
     var innate: String {
         switch self {
         case .pollo: return "Suerte del corral"
-        case .vaca: return "Cuero duro · -3 daño"
+        case .vaca: return "Cuero duro · -2 daño"
         case .caballo: return "Patas de viento"
-        case .caona: return "Kukú recoge y ataca"
+        case .caona: return "Macana y raíces de la Ceiba"
         case .cerdo: return "Suerte y lodo"
         case .cabra: return "Salta cercas"
         case .perro: return "Marca presas"
-        }
-    }
-    var specialName: String {
-        switch self {
-        case .pollo: return "LLUVIA DE HUEVOS"
-        case .vaca: return "EMBESTIDA SÍSMICA"
-        case .caballo: return "ESTAMPIDA"
-        case .caona: return "RAÍCES DE LA CEIBA"
-        case .cerdo: return "LLUVIA DE MANZANAS"
-        case .cabra: return "CABEZAZO SÍSMICO"
-        case .perro: return "ESTAMPIDA DE OVEJAS"
+        case .sapo: return "Piel dura · -1 daño"
+        case .oveja: return "Lana con chispas"
+        case .pinguino: return "Bufanda roja · -1 daño"
+        case .nutria: return "Empapa y frena la horda"
         }
     }
     var unlockText: String {
         switch self {
         case .pollo: return "Disponible"
         case .vaca: return "Disponible"
-        case .caballo: return "Sobrevive 6:00"
-        case .caona: return "Gana Luna de Sangre"
-        case .cerdo: return "Derrota a El Chef"
-        case .cabra: return "Sobrevive 4:00"
-        case .perro: return "Derrota 300 enemigos"
+        case .caballo: return "Sobrevive 15:00"
+        case .caona: return "Gana en Luna Roja"
+        case .cerdo: return "Gana una partida (30:00)"
+        case .cabra: return "Sobrevive 10:00"
+        case .perro: return "Derrota 900 enemigos"
+        case .sapo: return "Derrota 1.800 enemigos"
+        case .oveja: return "Sobrevive 20:00"
+        case .pinguino: return "Sobrevive 25:00"
+        case .nutria: return "Derrota 2.700 enemigos"
         }
     }
     var allowedWeapons: Set<WeaponID> {
@@ -146,6 +175,14 @@ enum CharacterID: String, CaseIterable {
             return [.cuerno, .plumas, .cacareo, .pollitos, .rifle, .escopeta]
         case .perro:
             return [.silbato, .pollitos, .plumas, .cacareo, .rifle, .minigun]
+        case .sapo:
+            return [.lengua, .charco, .plumas, .cacareo, .tornado, .lanzahuevos]
+        case .oveja:
+            return [.chispa, .bobina, .plumas, .cacareo, .pollitos, .minigun]
+        case .pinguino:
+            return [.hielo, .nieve, .plumas, .cacareo, .tornado, .minigun]
+        case .nutria:
+            return [.agua, .lanza, .plumas, .cacareo, .tornado, .rifle]
         }
     }
 }
@@ -158,9 +195,18 @@ final class A4EnemyShot {
     var life: Double = 2.2
     var dead = false
     var trap = false
+    var hostile = true        // false = chorro amigable (leche/agua)
+    var slow: Double = 1.4    // freno al impactar (proyectil amigable)
+    var knock: CGFloat = 80   // empuje al impactar (proyectil amigable)
+    var sourceWeapon: WeaponID = .leche
+    var spin: CGFloat = 0     // cuchillo del Chef/Carnicero girando
     var target = CGPoint.zero
     var start = CGPoint.zero
     var flight: Double = 0.8
+    var pierce = 0                // enemigos extra que atraviesa (hielo)
+    var hitIDs: Set<Int> = []
+    var splash: CGFloat = 0       // radio de salpicadura al impactar (nieve)
+    var stun: Double = 0          // congelado breve (hielo evolucionado)
     init(node: SKSpriteNode, velocity: CGPoint, damage: Double) {
         self.node = node; self.velocity = velocity; self.damage = damage
     }
@@ -190,6 +236,22 @@ extension GameScene {
         if character == .pollo || character == .vaca || a4SmokeUnlockOverride { return true }
         let defaults = UserDefaults.standard
         if defaults.bool(forKey: "cluck.unlock.\(character.rawValue)") { return true }
+        // Migración 5.1 (una vez): quien ya cumplía las puertas de la
+        // partida de 10 min conserva su personaje; las puertas nuevas
+        // son de 30 min y no re-bloquean a nadie.
+        if !defaults.bool(forKey: "cluck.a51.unlockMigration") {
+            defaults.set(true, forKey: "cluck.a51.unlockMigration")
+            let n = loadRecords(.normal), b = loadRecords(.bloodMoon)
+            let t = max(n.time, b.time), k = max(n.kills, b.kills)
+            if t >= 240 { defaults.set(true, forKey: "cluck.unlock.cabra") }
+            if t >= 360 { defaults.set(true, forKey: "cluck.unlock.caballo") }
+            if t >= 480 { defaults.set(true, forKey: "cluck.unlock.oveja") }
+            if k >= 300 { defaults.set(true, forKey: "cluck.unlock.perro") }
+            if k >= 600 { defaults.set(true, forKey: "cluck.unlock.sapo") }
+            if defaults.bool(forKey: "cluck.unlock.\(character.rawValue)") {
+                return true
+            }
+        }
         // Migración Alpha 3.1: el progreso viejo cuenta, nunca se bloquea todo.
         let normal = loadRecords(.normal)
         let blood = loadRecords(.bloodMoon)
@@ -197,15 +259,23 @@ extension GameScene {
         case .vaca:
             return normal.kills > 0 || blood.kills > 0 || normal.victories > 0
         case .caballo:
-            return normal.time >= 360 || blood.time >= 360
+            return normal.time >= 900 || blood.time >= 900
         case .caona:
             return blood.victories > 0
         case .cerdo:
             return normal.victories > 0 || blood.victories > 0
         case .cabra:
-            return normal.time >= 240 || blood.time >= 240
+            return normal.time >= 600 || blood.time >= 600
         case .perro:
-            return normal.kills >= 300 || blood.kills >= 300
+            return normal.kills >= 900 || blood.kills >= 900
+        case .sapo:
+            return normal.kills >= 1800 || blood.kills >= 1800
+        case .oveja:
+            return normal.time >= 1200 || blood.time >= 1200
+        case .pinguino:
+            return normal.time >= 1500 || blood.time >= 1500
+        case .nutria:
+            return normal.kills >= 2700 || blood.kills >= 2700
         case .pollo:
             return true
         }
@@ -294,7 +364,7 @@ extension GameScene {
         overlayNode.addChild(title)
         let sub = makeLabel(selectedMode == .bloodMoon
                             ? "LUNA DE SANGRE · puntos x2,5"
-                            : "Noche normal · El Chef a las 8:30",
+                            : "Noche normal · 30 min · final 30:00",
                             size: 15, color: Palette.cream, font: Fonts.demi)
         place(sub, at: CGPoint(x: 0, y: top - 56)); sub.zPosition = 2
         overlayNode.addChild(sub)
@@ -319,7 +389,7 @@ extension GameScene {
                                      width: modeW, height: 38,
                                      fill: a4SelectPlayer == player
                                         ? Palette.wood : Palette.buttonDark,
-                                     fontSize: 14)
+                                     fontSize: character.name.count > 11 ? 11 : 14)
                 tab.position = CGPoint(x: player == 1 ? -modeW / 2 - 4 : modeW / 2 + 4,
                                        y: top - 136)
                 tab.zPosition = 3
@@ -327,13 +397,23 @@ extension GameScene {
             }
         }
 
+        let bottom = -h / 2 + max(safeBottom, 14)
         let gridTop = top - (a4Coop ? 178 : 132)
         let cardW = min(118, (w - 36) / 3)
-        let cardH = min(190, max(142, (h - (a4Coop ? 390 : 330)) / 3))
+        // 10 defensores: 4 filas que caben entre la cabecera y los
+        // botones de abajo, sin tapar VOLVER / A DEFENDER.
+        let rows = CGFloat((CharacterID.allCases.count + 2) / 3)
+        let gridBottom = bottom + 70
+        let cardH = min(190, max(104,
+            (gridTop - gridBottom - (rows - 1) * 10) / rows))
         let selected = a4SelectPlayer == 1 ? a4P1Character : a4P2Character
         for (index, character) in CharacterID.allCases.enumerated() {
             let col = index % 3, row = index / 3
-            let x = CGFloat(col - 1) * (cardW + 8)
+            // Ultima fila incompleta (1 o 2 cartas): centrada.
+            let lastRowCount = CharacterID.allCases.count % 3
+            let rowOffset = (row == Int(rows) - 1 && lastRowCount != 0)
+                ? CGFloat(3 - lastRowCount) * (cardW + 8) / 2 : 0
+            let x = CGFloat(col - 1) * (cardW + 8) + rowOffset
             let y = gridTop - cardH / 2 - CGFloat(row) * (cardH + 10)
             let unlocked = a4IsUnlocked(character)
             let isSelected = selected == character
@@ -357,13 +437,16 @@ extension GameScene {
             }
             overlayNode.addChild(portrait)
             if character == .caona && unlocked {
-                let kuku = makeSprite("kuku1", size: 34)
-                kuku.position = CGPoint(x: x + cardW * 0.30, y: y + cardH * 0.10)
-                kuku.zPosition = 3
-                overlayNode.addChild(kuku)
+                // Kukú solo como portrait/lore en la carta de Caona:
+                // no existe en partida, no recoge ni ataca.
+                let kukuPortrait = makeSprite("kuku1", size: 34)
+                kukuPortrait.name = "kuku-portrait-lore"
+                kukuPortrait.position = CGPoint(x: x + cardW * 0.30, y: y + cardH * 0.10)
+                kukuPortrait.zPosition = 3
+                overlayNode.addChild(kukuPortrait)
             }
             let name = makeLabel(unlocked ? character.name : "???",
-                                 size: 15, color: unlocked ? Palette.cream : Palette.dimText)
+                                 size: character.name.count > 11 ? 11 : 15, color: unlocked ? Palette.cream : Palette.dimText)
             place(name, at: CGPoint(x: x, y: y - cardH * 0.035)); name.zPosition = 3
             overlayNode.addChild(name)
             let detailText: String
@@ -372,7 +455,8 @@ extension GameScene {
             } else {
                 detailText = "🔒 \(character.unlockText)"
             }
-            let detail = makeTextBlock(detailText, size: 14.5,
+            let detail = makeTextBlock(detailText,
+                                       size: cardH < 140 ? 12.5 : 14.5,
                                        color: unlocked ? Palette.dimText : Palette.gold,
                                        font: Fonts.demi, maxWidth: cardW - 18,
                                        maxHeight: cardH * 0.34)
@@ -390,7 +474,6 @@ extension GameScene {
             buttons.append((id: "a4Char-\(character.rawValue)", node: hit))
         }
 
-        let bottom = -h / 2 + max(safeBottom, 14)
         let back = makeButton(id: "a4Back", text: "VOLVER", width: 118, height: 52,
                               fill: Palette.buttonDark, fontSize: 15)
         back.position = CGPoint(x: -w / 2 + 74, y: bottom + 34); back.zPosition = 5
@@ -420,10 +503,6 @@ extension GameScene {
         case "a4Start":
             a4ShowingSelect = false; sound.play("cluck", minInterval: 0)
             startGame(); return true
-        case "a4Special1":
-            a4UseSpecial(player: 1); return true
-        case "a4Special2":
-            a4UseSpecial(player: 2); return true
         default:
             if id.hasPrefix("a4Char-"),
                let character = CharacterID(rawValue: String(id.dropFirst(7))) {
@@ -464,15 +543,21 @@ extension GameScene {
         case .manzana: return "Manzanas Explosivas"
         case .cuerno: return "Cuerno de Cabra"
         case .silbato: return "Silbato Pastor"
+        case .lengua: return "Lengua del Charco"
+        case .charco: return "Charco Venenoso"
+        case .chispa: return "Chispa de Lana"
+        case .bobina: return "Bobina del Corral"
+        case .hielo: return "Cañón de Hielo"
+        case .nieve: return "Lanzabolas de Nieve"
+        case .agua: return "Cañón de Agua"
+        case .lanza: return "Lanza de Pesca"
         }
     }
 
-    // MARK: Preparación de jugadores / Kukú / HUD Alpha 4
+    // MARK: Preparación de jugadores / HUD Alpha 4
     func a4PreparePlayers() {
         a4P2Node.removeFromParent()
-        a4KukuNode.removeFromParent()
         a4P2Node = SKNode()
-        a4KukuNode = SKNode()
         if a4Coop {
             a4P2Node.position = CGPoint(x: 72, y: 0)
             a4P2Node.zPosition = 31
@@ -494,20 +579,12 @@ extension GameScene {
             a4P2Node.addChild(tag)
             worldNode.addChild(a4P2Node)
         }
-        let caonaPresent = a4P1Character == .caona || (a4Coop && a4P2Character == .caona)
-        if caonaPresent {
-            a4KukuNode.zPosition = 34
-            a4KukuSprite = makeSprite("kuku1", size: 34)
-            a4KukuNode.addChild(a4KukuSprite)
-            worldNode.addChild(a4KukuNode)
-        }
+        // Caona juega sola, sin mascota/compañero: macana + raíces.
         a4BuildHUD()
     }
 
     func a4BuildHUD() {
         a4Compass.removeFromParent()
-        a4SpecialButton1.removeFromParent()
-        a4SpecialButton2.removeFromParent()
         a4P2HPBack.removeFromParent(); a4P2HPFill.removeFromParent()
         a4P2HPLabel.removeFromParent()
         a4Compass = SKNode(); a4CompassDots = []
@@ -526,33 +603,7 @@ extension GameScene {
         a4Compass.zPosition = 30
         hudNode.addChild(a4Compass)
 
-        func specialButton(player: Int) -> (SKNode, SKSpriteNode, SKLabelNode) {
-            let node = SKNode()
-            let circle = SKShapeNode(circleOfRadius: 37)
-            circle.fillColor = SKColor(red: 0.05, green: 0.08, blue: 0.10, alpha: 0.82)
-            circle.strokeColor = player == 1 ? Palette.gold : Palette.xpCyan
-            circle.lineWidth = 3
-            node.addChild(circle)
-            let fill = fxSprite(softDiscTexture(), width: 66, height: 66,
-                                color: Palette.gold, alpha: 0.25)
-            fill.blendMode = .add; fill.zPosition = 1
-            node.addChild(fill)
-            let label = makeLabel("★", size: 24, color: Palette.cream)
-            place(label, at: CGPoint(x: 0, y: 2)); label.zPosition = 2
-            node.addChild(label)
-            let tag = makeLabel(a4Coop ? "P\(player)" : "ESPECIAL",
-                                size: 10, color: Palette.dimText, font: Fonts.demi)
-            place(tag, at: CGPoint(x: 0, y: -28)); tag.zPosition = 2
-            node.addChild(tag)
-            node.zPosition = 35
-            hudNode.addChild(node)
-            return (node, fill, label)
-        }
-        let first = specialButton(player: 1)
-        a4SpecialButton1 = first.0; a4SpecialFill1 = first.1; a4SpecialLabel1 = first.2
         if a4Coop {
-            let second = specialButton(player: 2)
-            a4SpecialButton2 = second.0; a4SpecialFill2 = second.1; a4SpecialLabel2 = second.2
             let bar = makeBar(height: 13, fillColor: Palette.xpCyan)
             a4P2HPBack = bar.back; a4P2HPFill = bar.fill
             a4P2HPLabel = makeLabel("P2", size: 12, color: SKColor.white, font: Fonts.bold)
@@ -565,17 +616,12 @@ extension GameScene {
     func a4LayoutHUD() {
         let w = size.width, h = size.height
         let top = h / 2 - max(safeTop, 14)
-        let bottom = -h / 2 + max(safeBottom, 14)
         a4Compass.position = CGPoint(x: w / 2 - 52, y: top - 132)
         if a4Coop {
-            a4SpecialButton1.position = CGPoint(x: -w / 2 + 52, y: bottom + 152)
-            a4SpecialButton2.position = CGPoint(x: w / 2 - 52, y: bottom + 152)
             let barW = min(126, w * 0.32)
             setBar(a4P2HPBack, a4P2HPFill, x: -w / 2 + 15, y: top - 58, width: barW)
             place(a4P2HPLabel, at: CGPoint(x: -w / 2 + 15 + barW / 2, y: top - 58))
             place(levelLabel, at: CGPoint(x: -w / 2 + 16, y: top - 86))
-        } else {
-            a4SpecialButton1.position = CGPoint(x: w / 2 - 52, y: bottom + 152)
         }
     }
 
@@ -584,10 +630,10 @@ extension GameScene {
         a4P2Invuln = 0; a4P2Flash = 0
         a4P1Down = false; a4P2Down = false
         a4P1DownTimer = 0; a4P2DownTimer = 0; a4ReviveProgress = 0
-        a4P1Special = 0; a4P2Special = 0
         a4P1AttackTimer = 0; a4P2AttackTimer = 0
         a4P2Move = .zero; a4P2WalkPhase = 0; a4P2Frame = 0
         a4Evolved = []
+        sys51ResetRun()   // stats/insignias de evoluciones y combos
         for shot in a4EnemyShots { shot.node.removeFromParent() }
         a4EnemyShots = []
         for zone in a4Zones { zone.node.removeFromParent() }
@@ -605,23 +651,12 @@ extension GameScene {
         }
     }
 
-    func a4OnKill(_ enemy: Enemy) {
-        let gain = enemy.miniBoss != nil ? 35.0 : (enemy.elite ? 8.0 : 1.15)
-        a4P1Special = min(100, a4P1Special + gain)
-        if a4Coop { a4P2Special = min(100, a4P2Special + gain) }
-    }
 }
 
 extension GameScene {
-    // MARK: Entrada co-op / especiales
+    // MARK: Entrada co-op (solo joysticks, sin botones en pantalla)
     func a4HandlePlayingTouch(_ touch: UITouch, point: CGPoint) -> Bool {
-        // Botones de especial primero.
-        if vDist(point, a4SpecialButton1.position) < 48 {
-            a4UseSpecial(player: 1); return true
-        }
-        if a4Coop && vDist(point, a4SpecialButton2.position) < 48 {
-            a4UseSpecial(player: 2); return true
-        }
+        // Solo: todo toque es joystick P1. Co-op: mitad derecha = P2.
         if !a4Coop { return false }
         // P1 mitad izquierda, P2 mitad derecha. Si un lado ya tiene dedo,
         // el otro jugador puede usar el suyo aunque cruce un poco.
@@ -675,17 +710,20 @@ extension GameScene {
 
     // MARK: Update Alpha 4
     func a4Update(dt: Double) {
-        if elapsed >= 360 { a4Unlock(.caballo, reason: "¡CABALLO DESBLOQUEADO!") }
-        a4P1Special = min(100, a4P1Special + dt * 0.55)
-        if a4Coop { a4P2Special = min(100, a4P2Special + dt * 0.55) }
+        if elapsed >= 600 { a4Unlock(.cabra, reason: "¡CABRA DESBLOQUEADA!") }
+        if elapsed >= 900 { a4Unlock(.caballo, reason: "¡CABALLO DESBLOQUEADO!") }
+        if elapsed >= 1200 { a4Unlock(.oveja, reason: "¡OVEJA ELÉCTRICA DESBLOQUEADA!") }
+        if elapsed >= 1500 { a4Unlock(.pinguino, reason: "¡PINGÜINO DESBLOQUEADO!") }
+        if kills >= 900 { a4Unlock(.perro, reason: "¡PERRO PASTOR DESBLOQUEADO!") }
+        if kills >= 1800 { a4Unlock(.sapo, reason: "¡SAPO CONCHO DESBLOQUEADO!") }
+        if kills >= 2700 { a4Unlock(.nutria, reason: "¡NUTRIA DESBLOQUEADA!") }
         a4P1AttackTimer = max(0, a4P1AttackTimer - dt)
         a4P2AttackTimer = max(0, a4P2AttackTimer - dt)
         a4UpdateP2(dt: dt)
-        a4UpdateKuku(dt: dt)
         a4UpdateEnemyShots(dt: dt)
         a4UpdateZones(dt: dt)
         a4UpdateDownRevive(dt: dt)
-        // Animación de ataque/especial del P1 sobre el ciclo de caminar.
+        // Animación de ataque del P1 sobre el ciclo de caminar.
         if a4P1AttackTimer > 0 && !a4P1Down {
             let frames = animFrames(a4P1Character.prefix)
             if frames.count > 13 { playerSprite.texture = frames[13] }
@@ -695,6 +733,7 @@ extension GameScene {
             playerSprite.alpha = 0.65
         }
         a5Update(dt: dt)
+        sys51Update(dt: dt)   // legendaria combinada equipada
     }
 
     func a4UpdateP2(dt: Double) {
@@ -709,9 +748,12 @@ extension GameScene {
         let moving = vLength(a4P2Move) > 0.05
         if moving {
             a4P2LastDirection = vNorm(a4P2Move)
-            let speed = a4P2Character.baseSpeed
+            let speed = min(a4P2Character.baseSpeed
                 * (1 + CGFloat(passiveLevel(.patas)) * 0.08)
-                * (chiliTimer > 0 ? 1.3 : 1)
+                * (chiliTimer > 0 ? 1.3 : 1) * a5SpeedMult
+                * a5WeatherSpeedMult,
+                chiliTimer > 0 ? Balance.playerSpeedCapChili
+                               : Balance.playerSpeedCap)
             a4P2Node.position = resolveCollision(
                 vAdd(a4P2Node.position, vScale(a4P2Move, speed * CGFloat(dt))),
                 radius: 17)
@@ -800,6 +842,7 @@ extension GameScene {
         a4P2Invuln = contactIFramesNow
         a4P2Flash = 0.16
         sound.play("hurt", minInterval: 0.1)
+        softHaptic("danio", intensity: 0.45)
         spawnDamageNumber(at: vAdd(a4P2Node.position, CGPoint(x: 0, y: 42)),
                           text: "-\(Int(dealt.rounded()))", color: Palette.red, big: true)
         if a4P2HP <= 0 {
@@ -857,156 +900,6 @@ extension GameScene {
         }
     }
 
-    func a4UpdateKuku(dt: Double) {
-        guard a4KukuNode.parent != nil else { return }
-        let owner = a4P1Character == .caona ? playerNode.position : a4P2Node.position
-        let angle = elapsed * 2.4
-        let target = CGPoint(x: owner.x + CGFloat(cos(angle)) * 58,
-                             y: owner.y + 34 + CGFloat(sin(angle * 1.7)) * 16)
-        a4KukuNode.position = vAdd(a4KukuNode.position,
-                                   vScale(vSub(target, a4KukuNode.position),
-                                          CGFloat(min(1, dt * 7))))
-        let frames = animFrames("kuku")
-        let frame = Int(elapsed * 5) % 8
-        if frame < frames.count { a4KukuSprite.texture = frames[frame] }
-        // Kukú picotea cerca y ayuda con el maíz sin robar protagonismo.
-        if Int(elapsed * 2) != Int((elapsed - dt) * 2) {
-            if let enemy = nearestEnemies(to: a4KukuNode.position,
-                                          maxDistance: 150, count: 1).first {
-                applyDamage(enemy, 9, knockback: .zero, canCrit: false,
-                            source: a4KukuNode.position)
-            }
-        }
-    }
-
-    // MARK: Especiales
-    func a4UseSpecial(player: Int) {
-        guard state == .playing else { return }
-        let character = player == 1 ? a4P1Character : a4P2Character
-        let charge = player == 1 ? a4P1Special : a4P2Special
-        let down = player == 1 ? a4P1Down : a4P2Down
-        if down { return }
-        if charge < 100 {
-            sound.play("tap", minInterval: 0, volume: 0.45)
-            floatingTextAt(player == 1 ? playerNode.position : a4P2Node.position,
-                           "ESPECIAL \(Int(charge))%")
-            return
-        }
-        if player == 1 { a4P1Special = 0; a4P1AttackTimer = 0.45 }
-        else { a4P2Special = 0; a4P2AttackTimer = 0.45 }
-        let origin = player == 1 ? playerNode.position : a4P2Node.position
-        showBanner(character.specialName, sub: character.name, color: Palette.gold)
-        throttledHaptic(heavyHaptic); shake(7)
-        switch character {
-        case .pollo:
-            sound.play("egg", minInterval: 0)
-            for i in 0..<26 {
-                let angle = CGFloat(i) / 26 * CGFloat.pi * 2
-                let radius = randF(60, 285)
-                let point = CGPoint(x: origin.x + cos(angle) * radius,
-                                    y: origin.y + sin(angle) * radius)
-                let egg = makeSprite("egg", size: 26)
-                egg.position = CGPoint(x: point.x, y: point.y + 260)
-                egg.zPosition = 72; worldNode.addChild(egg)
-                egg.run(SKAction.sequence([
-                    SKAction.wait(forDuration: Double(i) * 0.035),
-                    SKAction.move(to: point, duration: 0.34),
-                    SKAction.run { [weak self] in
-                        guard let self = self else { return }
-                        self.a4AreaDamage(center: point, radius: 68, damage: 58,
-                                          knock: 120, source: origin)
-                        self.spawnRing(at: point, radius: 68, color: Palette.yolk,
-                                       duration: 0.3, lineWidth: 5, fillAlpha: 0.16)
-                    },
-                    SKAction.removeFromParent()
-                ]))
-            }
-        case .vaca:
-            sound.play("horn", minInterval: 0)
-            let direction = player == 1 ? lastMoveDirection : a4P2LastDirection
-            for step in 0..<7 {
-                let center = vAdd(origin, vScale(direction, CGFloat(step) * 52))
-                a4AreaDamage(center: center, radius: 105, damage: 72,
-                             knock: 330, source: origin)
-                spawnRing(at: center, radius: 105, color: Palette.lantern,
-                           duration: 0.45, lineWidth: 7, fillAlpha: 0.12)
-            }
-            a4AddZone(center: origin, radius: 150, dps: 18, life: 3, kind: "quake")
-        case .caballo:
-            sound.play("horn", minInterval: 0)
-            let direction = player == 1 ? lastMoveDirection : a4P2LastDirection
-            let side = CGPoint(x: -direction.y, y: direction.x)
-            for lane in -2...2 {
-                let start = vAdd(vSub(origin, vScale(direction, 330)),
-                                 vScale(side, CGFloat(lane) * 72))
-                let ghost = makeSprite("horse1", width: 82, height: 66)
-                ghost.position = start; ghost.alpha = 0.72; ghost.zPosition = 66
-                ghost.xScale = abs(ghost.xScale) * (direction.x < 0 ? -1 : 1)
-                worldNode.addChild(ghost)
-                ghost.run(SKAction.sequence([
-                    SKAction.move(by: CGVector(dx: direction.x * 760,
-                                               dy: direction.y * 760), duration: 0.85),
-                    SKAction.removeFromParent()
-                ]))
-                for step in 0..<8 {
-                    let center = vAdd(start, vScale(direction, CGFloat(step) * 92))
-                    a4AreaDamage(center: center, radius: 76, damage: 46,
-                                 knock: 260, source: origin)
-                }
-            }
-        case .caona:
-            sound.play("levelup", minInterval: 0)
-            for enemy in enemies where !enemy.dead
-                && vDist(enemy.position, origin) < 340 {
-                enemy.rootTimer = max(enemy.rootTimer, enemy.miniBoss == nil && enemy.kind != .chef ? 2.6 : 0.7)
-                applyDamage(enemy, 64, knockback: .zero, canCrit: false,
-                            source: origin, area: true)
-                let root = makeSprite(a4Icon("weapon_roots", fallback: "tree"), size: 58)
-                root.position = enemy.position; root.zPosition = 58
-                worldNode.addChild(root)
-                root.run(SKAction.sequence([
-                    SKAction.wait(forDuration: 2.4),
-                    SKAction.fadeOut(withDuration: 0.4),
-                    SKAction.removeFromParent()
-                ]))
-            }
-            spawnRing(at: origin, radius: 340, color: Palette.green,
-                       duration: 0.7, lineWidth: 9, fillAlpha: 0.10)
-            hp = min(maxHP, hp + 12)
-            if a4Coop { a4P2HP = min(a4P2MaxHP, a4P2HP + 12) }
-        case .cerdo:
-            sound.play("egg", minInterval: 0)
-            for i in 0..<20 {
-                let angle = CGFloat(i) / 20 * CGFloat.pi * 2
-                let point = CGPoint(x: origin.x + cos(angle) * randF(70, 270),
-                                    y: origin.y + sin(angle) * randF(70, 270))
-                a4AreaDamage(center: point, radius: 74, damage: 54, knock: 150, source: origin)
-                spawnRing(at: point, radius: 74, color: Palette.red, duration: 0.35, lineWidth: 5, fillAlpha: 0.14)
-            }
-            a4AddZone(center: origin, radius: 170, dps: 16, life: 3.5, kind: "mud")
-        case .cabra:
-            sound.play("horn", minInterval: 0)
-            let direction = player == 1 ? lastMoveDirection : a4P2LastDirection
-            for step in 0..<6 {
-                let center = vAdd(origin, vScale(direction, CGFloat(step) * 58))
-                a4AreaDamage(center: center, radius: 96, damage: 66, knock: 360, source: origin)
-                spawnRing(at: center, radius: 96, color: Palette.gold, duration: 0.4, lineWidth: 7, fillAlpha: 0.12)
-            }
-        case .perro:
-            sound.play("horn", minInterval: 0)
-            let direction = player == 1 ? lastMoveDirection : a4P2LastDirection
-            for lane in -2...2 {
-                let start = CGPoint(x: origin.x - direction.x * 320 - direction.y * CGFloat(lane) * 64,
-                                    y: origin.y - direction.y * 320 + direction.x * CGFloat(lane) * 64)
-                for step in 0..<7 {
-                    let center = vAdd(start, vScale(direction, CGFloat(step) * 92))
-                    a4AreaDamage(center: center, radius: 70, damage: 42, knock: 240, source: origin)
-                }
-                spawnRing(at: vAdd(origin, vScale(direction, 120)), radius: 150, color: Palette.cream, duration: 0.5, lineWidth: 6, fillAlpha: 0.10)
-            }
-        }
-    }
-
     func a4AreaDamage(center: CGPoint, radius: CGFloat, damage: Double,
                       knock: CGFloat, source: CGPoint) {
         for enemy in enemies where !enemy.dead
@@ -1023,24 +916,12 @@ extension GameScene {
         a4LayoutHUD()
         let show = state == .playing || state == .paused || state == .levelUp
         a4Compass.isHidden = !show
-        a4SpecialButton1.isHidden = !show
-        a4SpecialButton2.isHidden = !show || !a4Coop
         a4P2HPBack.isHidden = !show || !a4Coop
         a4P2HPFill.isHidden = !show || !a4Coop
         a4P2HPLabel.isHidden = !show || !a4Coop
         a5RefreshVisuals()
         guard show else { return }
-        a4SpecialFill1.alpha = 0.12 + CGFloat(a4P1Special / 100) * 0.55
-        a4SpecialFill1.setScale(0.45 + CGFloat(a4P1Special / 100) * 0.55)
-        a4SpecialLabel1.text = a4P1Special >= 100 ? "★" : "\(Int(a4P1Special))"
-        a4SpecialButton1.setScale(a4P1Special >= 100
-            ? 1 + CGFloat(sin(elapsed * 7)) * 0.07 : 1)
         if a4Coop {
-            a4SpecialFill2.alpha = 0.12 + CGFloat(a4P2Special / 100) * 0.55
-            a4SpecialFill2.setScale(0.45 + CGFloat(a4P2Special / 100) * 0.55)
-            a4SpecialLabel2.text = a4P2Special >= 100 ? "★" : "\(Int(a4P2Special))"
-            a4SpecialButton2.setScale(a4P2Special >= 100
-                ? 1 + CGFloat(sin(elapsed * 7)) * 0.07 : 1)
             let barW = min(126, size.width * 0.32)
             fillBar(a4P2HPFill, width: barW, fraction: a4P2HP / a4P2MaxHP)
             a4P2HPLabel.text = a4P2Down ? "P2 CAÍDO \(Int(a4P2DownTimer))"
@@ -1080,28 +961,52 @@ extension GameScene {
         switch id {
         case .leche:
             return ("Chorro de Leche",
-                    "Cono corto que empapa y frena la horda. Daño \(14 + next * 6), alcance 190.\(evo)")
+                    "Cono corto que empapa y frena la horda. Daño \(10 + next * 3), alcance 190.\(evo)")
         case .campana:
             return ("Campana del Corral",
-                    "Onda que aturde y aparta enemigos cerca. Daño \(12 + next * 7), radio \(105 + next * 14).\(evo)")
+                    "Onda que aturde y aparta enemigos cerca. Daño \(10 + next * 5), radio \(100 + next * 12).\(evo)")
         case .lazo:
             return ("Lazo del Llano",
-                    "Atrapa al más peligroso y lo trae a tus patas. Daño \(18 + next * 9), alcance 300.\(evo)")
+                    "Atrapa al más peligroso y lo trae a tus patas. Daño \(20 + next * 9), alcance 300.\(evo)")
         case .herradura:
             return ("Herraduras",
-                    "\(1 + next / 2) herraduras que rebotan entre enemigos. Daño \(16 + next * 8).\(evo)")
+                    "\(1 + next / 2) herraduras que rebotan entre enemigos. Daño \(13 + next * 6).\(evo)")
         case .macana:
             return ("Macana de Caona",
-                    "Arco amplio cuerpo a cuerpo con Kukú mirando. Daño \(20 + next * 10), alcance 122.\(evo)")
+                    "Arco amplio cuerpo a cuerpo. Daño \(14 + next * 6), alcance 132.\(evo)")
         case .raices:
             return ("Raíces Vivas",
-                    "Raíces que agarran y dañan en zona. Daño \(10 + next * 6)/s, alcance 285.\(evo)")
+                    "Raíces que agarran y dañan en zona. Daño \(8 + next * 5)/s, alcance 285.\(evo)")
         case .manzana:
-            return ("Manzanas Explosivas", "Manzanas en arco que explotan y dejan lodo. Daño \(16 + next * 8).\(evo)")
+            return ("Manzanas Explosivas", "Manzanas en arco que explotan y dejan lodo. Daño \(13 + next * 6).\(evo)")
         case .cuerno:
-            return ("Cuerno de Cabra", "Cabezazo en cono que aparta y aturde. Daño \(18 + next * 9).\(evo)")
+            return ("Cuerno de Cabra", "Cabezazo en cono que aparta y aturde. Daño \(15 + next * 7).\(evo)")
         case .silbato:
-            return ("Silbato Pastor", "Marca enemigos y llama ovejas aliadas. Daño \(12 + next * 6).\(evo)")
+            return ("Silbato Pastor", "Marca enemigos y llama ovejas aliadas. Daño \(11 + next * 5).\(evo)")
+        case .lengua:
+            return ("Lengua del Charco",
+                    "Lenguetazo que atrapa y trae enemigos a tus pies. Daño \(11 + next * 5), alcance 310.\(evo)")
+        case .charco:
+            return ("Charco Venenoso",
+                    "Charco que daña y frena donde pisa la horda. Daño \(9 + next * 5)/s, radio \(74 + next * 9).\(evo)")
+        case .chispa:
+            return ("Chispa de Lana",
+                    "Rayo que salta entre enemigos y los aturde un instante. Daño \(13 + next * 6), alcance 300.\(evo)")
+        case .bobina:
+            return ("Bobina del Corral",
+                    "Pulso eléctrico en anillo que aturde alrededor. Daño \(13 + next * 6), radio \(112 + next * 12).\(evo)")
+        case .hielo:
+            return ("Cañón de Hielo",
+                    "Esquirlas que atraviesan la horda y la frenan. Daño \(16 + next * 6), alcance 340.\(evo)")
+        case .nieve:
+            return ("Lanzabolas de Nieve",
+                    "Salva de bolas que salpican, apartan y frenan. Daño \(9 + next * 4) por bola.\(evo)")
+        case .agua:
+            return ("Cañón de Agua",
+                    "Chorro a presión en cono que empapa, frena y aparta. Daño \(9 + next * 4), alcance 245.\(evo)")
+        case .lanza:
+            return ("Lanza de Pesca",
+                    "Lanza que atraviesa la fila y clava a la horda. Daño \(17 + next * 8), alcance 340.\(evo)")
         default:
             return (a4WeaponName(id), "")
         }
@@ -1110,10 +1015,10 @@ extension GameScene {
     func a4EvolutionRecipe(_ id: WeaponID) -> PassiveID {
         switch id {
         case .picotazo, .minigun, .herradura, .cuerno: return .patas
-        case .huevos, .pollitos, .rifle, .lazo, .silbato: return .suerte
-        case .plumas, .tornado, .raices: return .iman
-        case .cacareo, .leche, .macana, .manzana: return .corazon
-        case .escopeta, .lanzahuevos, .campana: return .cascara
+        case .huevos, .pollitos, .rifle, .lazo, .silbato, .chispa, .lanza: return .suerte
+        case .plumas, .tornado, .raices, .lengua, .nieve: return .iman
+        case .cacareo, .leche, .macana, .manzana, .charco, .agua: return .corazon
+        case .escopeta, .lanzahuevos, .campana, .bobina, .hielo: return .cascara
         }
     }
 
@@ -1138,6 +1043,14 @@ extension GameScene {
         case .manzana: return "HUERTO EXPLOSIVO"
         case .cuerno: return "CUERNO DEL TRUENO"
         case .silbato: return "SILBATO DEL AMANECER"
+        case .lengua: return "LENGUA INFINITA"
+        case .charco: return "PANTANO VIVO"
+        case .chispa: return "TORMENTA DE LANA"
+        case .bobina: return "NÚCLEO DEL CORRAL"
+        case .hielo: return "GLACIAR ERRANTE"
+        case .nieve: return "VENTISCA DEL CORRAL"
+        case .agua: return "RÍO BRAVO"
+        case .lanza: return "LANZA DEL CAIMÁN"
         }
     }
 
@@ -1146,10 +1059,10 @@ extension GameScene {
             && !a4Evolved.contains(id)
             && passiveLevel(a4EvolutionRecipe(id)) >= 2 {
             return LevelChoice(
-                kind: .evolution(id), icon: weaponIcon(id),
+                kind: .evolution(id), icon: sys51EvolutionIcon(id),
                 tag: "★ EVOLUCIÓN",
                 title: a4EvolutionName(id),
-                detail: "\(a4WeaponName(id)) evoluciona: +daño, cadencia y presencia. La granja lo nota.")
+                detail: "\(a4WeaponName(id)) N5 + \(sys51PassiveName(a4EvolutionRecipe(id))) N2 → cambia icono, arma y proyectil. +daño y cadencia.")
         }
         return nil
     }
@@ -1168,6 +1081,14 @@ extension GameScene {
         if weaponLevel(.manzana) > 0 { a5UpdateApple() }
         if weaponLevel(.cuerno) > 0 { a5UpdateHorn() }
         if weaponLevel(.silbato) > 0 { a5UpdateWhistle() }
+        if weaponLevel(.lengua) > 0 { a4UpdateTongue() }
+        if weaponLevel(.charco) > 0 { a4UpdatePuddle() }
+        if weaponLevel(.chispa) > 0 { a4UpdateSpark() }
+        if weaponLevel(.bobina) > 0 { a4UpdateCoil() }
+        if weaponLevel(.hielo) > 0 { a4UpdateIceCannon() }
+        if weaponLevel(.nieve) > 0 { a4UpdateSnowballs() }
+        if weaponLevel(.agua) > 0 { a4UpdateWaterCannon() }
+        if weaponLevel(.lanza) > 0 { a4UpdateSpear() }
     }
 
     func a4Ready(_ id: WeaponID, cooldown: Double) -> Bool {
@@ -1178,7 +1099,7 @@ extension GameScene {
 
     func a4UpdateMilk() {
         let level = weaponLevel(.leche)
-        guard a4Ready(.leche, cooldown: max(0.55, 1.05 - Double(level) * 0.09)) else { return }
+        guard a4Ready(.leche, cooldown: max(0.70, 1.10 - Double(level) * 0.08)) else { return }
         let origin = a4OwnerPosition(for: .leche)
         guard let target = nearestEnemies(to: origin, maxDistance: 205, count: 1).first else {
             cooldowns[.leche] = 0.12; return
@@ -1186,25 +1107,24 @@ extension GameScene {
         a4P1AttackTimer = max(a4P1AttackTimer, 0.22)
         let base = atan2(target.position.y - origin.y, target.position.x - origin.x)
         sound.play("pickup", minInterval: 0.12, volume: 0.55)
-        for i in 0..<(3 + level) {
-            let angle = base + CGFloat(i - (2 + level) / 2) * 0.16
+        for i in 0..<(2 + level) {
+            let angle = base + CGFloat(i - (1 + level) / 2) * 0.16
             let node = makeSprite(a4Icon("milk_splash", fallback: "heart"), size: 24)
             node.position = origin; node.zPosition = 64; worldNode.addChild(node)
             let shot = A4EnemyShot(node: node,
                                    velocity: CGPoint(x: cos(angle) * 330, y: sin(angle) * 330),
-                                   damage: Double(14 + level * 6) * a4EvoMult(.leche))
-            shot.life = 0.62; shot.trap = false
-            // Reutiliza el carril de proyectiles con marca amigable en kind.
-            shot.target = CGPoint(x: 99999, y: 99999)
+                                   damage: Double(10 + level * 3) * a4EvoMult(.leche))
+            shot.life = 0.62; shot.trap = false; shot.hostile = false
+            shot.sourceWeapon = .leche; shot.slow = 1.4
             a4EnemyShots.append(shot)
         }
     }
 
     func a4UpdateBell() {
         let level = weaponLevel(.campana)
-        guard a4Ready(.campana, cooldown: max(1.7, 3.1 - Double(level) * 0.26)) else { return }
+        guard a4Ready(.campana, cooldown: max(2.0, 3.3 - Double(level) * 0.26)) else { return }
         let origin = a4OwnerPosition(for: .campana)
-        let radius = CGFloat(105 + level * 14) * (a4Evolved.contains(.campana) ? 1.25 : 1)
+        let radius = CGFloat(100 + level * 12) * (a4Evolved.contains(.campana) ? 1.25 : 1)
         guard !nearestEnemies(to: origin, maxDistance: radius, count: 1).isEmpty else {
             cooldowns[.campana] = 0.18; return
         }
@@ -1215,17 +1135,17 @@ extension GameScene {
         for enemy in enemies where !enemy.dead
             && vDist(enemy.position, origin) < radius + enemy.radius {
             if enemy.miniBoss == nil && enemy.kind != .chef {
-                enemy.stunTimer = max(enemy.stunTimer, 0.55 + Double(level) * 0.12)
+                enemy.stunTimer = max(enemy.stunTimer, 0.45 + Double(level) * 0.09)
             }
-            applyDamage(enemy, Double(12 + level * 7) * a4EvoMult(.campana),
-                        knockback: vScale(vNorm(vSub(enemy.position, origin)), 190),
+            applyDamage(enemy, Double(10 + level * 5) * a4EvoMult(.campana),
+                        knockback: vScale(vNorm(vSub(enemy.position, origin)), 170),
                         source: origin, area: true)
         }
     }
 
     func a4UpdateLasso() {
         let level = weaponLevel(.lazo)
-        guard a4Ready(.lazo, cooldown: max(1.25, 2.2 - Double(level) * 0.18)) else { return }
+        guard a4Ready(.lazo, cooldown: max(1.15, 2.1 - Double(level) * 0.18)) else { return }
         let origin = a4OwnerPosition(for: .lazo)
         guard let target = nearestEnemies(to: origin, maxDistance: 300, count: 1).first else {
             cooldowns[.lazo] = 0.15; return
@@ -1247,13 +1167,13 @@ extension GameScene {
             : .zero
         target.knockback = vAdd(target.knockback, pull)
         target.slowTimer = max(target.slowTimer, 0.8)
-        applyDamage(target, Double(18 + level * 9) * a4EvoMult(.lazo),
+        applyDamage(target, Double(20 + level * 9) * a4EvoMult(.lazo),
                     source: origin)
     }
 
     func a4UpdateHorseshoe() {
         let level = weaponLevel(.herradura)
-        guard a4Ready(.herradura, cooldown: max(0.85, 1.55 - Double(level) * 0.13)) else { return }
+        guard a4Ready(.herradura, cooldown: max(0.95, 1.6 - Double(level) * 0.13)) else { return }
         let origin = a4OwnerPosition(for: .herradura)
         let targets = nearestEnemies(to: origin, maxDistance: 285, count: 1 + level / 2)
         guard !targets.isEmpty else { cooldowns[.herradura] = 0.14; return }
@@ -1262,8 +1182,8 @@ extension GameScene {
         for target in targets {
             var current: Enemy? = target
             var from = origin
-            var damage = Double(16 + level * 8) * a4EvoMult(.herradura)
-            for _ in 0..<(2 + level / 2) {
+            var damage = Double(13 + level * 6) * a4EvoMult(.herradura)
+            for _ in 0..<(1 + level / 2) {
                 guard let enemy = current else { break }
                 let shoe = makeSprite(a4Icon("weapon_horseshoe", fallback: "shield"), size: 28)
                 shoe.position = from; shoe.zPosition = 65; worldNode.addChild(shoe)
@@ -1277,7 +1197,7 @@ extension GameScene {
                 ]))
                 applyDamage(enemy, damage, source: origin)
                 from = enemy.position
-                damage *= 0.78
+                damage *= 0.72
                 current = nearestEnemies(to: from, maxDistance: 175, count: 2)
                     .first(where: { $0.id != enemy.id })
             }
@@ -1286,9 +1206,9 @@ extension GameScene {
 
     func a4UpdateMacana() {
         let level = weaponLevel(.macana)
-        guard a4Ready(.macana, cooldown: max(0.48, 0.82 - Double(level) * 0.06)) else { return }
+        guard a4Ready(.macana, cooldown: max(0.58, 0.88 - Double(level) * 0.06)) else { return }
         let origin = a4OwnerPosition(for: .macana)
-        let targets = nearestEnemies(to: origin, maxDistance: 132, count: 2 + level)
+        let targets = nearestEnemies(to: origin, maxDistance: 132, count: 2 + level / 2)
         guard !targets.isEmpty else { cooldowns[.macana] = 0.08; return }
         a4P1AttackTimer = max(a4P1AttackTimer, 0.28)
         a4P2AttackTimer = max(a4P2AttackTimer, 0.28)
@@ -1303,7 +1223,7 @@ extension GameScene {
             SKAction.removeFromParent()
         ]))
         for target in targets {
-            applyDamage(target, Double(20 + level * 10) * a4EvoMult(.macana),
+            applyDamage(target, Double(14 + level * 6) * a4EvoMult(.macana),
                         knockback: vScale(vNorm(vSub(target.position, origin)), 130),
                         source: origin)
         }
@@ -1311,21 +1231,281 @@ extension GameScene {
 
     func a4UpdateRoots() {
         let level = weaponLevel(.raices)
-        guard a4Ready(.raices, cooldown: max(1.8, 3.0 - Double(level) * 0.22)) else { return }
+        guard a4Ready(.raices, cooldown: max(2.0, 3.1 - Double(level) * 0.22)) else { return }
         let origin = a4OwnerPosition(for: .raices)
         guard let target = nearestEnemies(to: origin, maxDistance: 300, count: 1).first else {
             cooldowns[.raices] = 0.18; return
         }
-        a4AddZone(center: target.position, radius: CGFloat(72 + level * 10),
-                  dps: Double(10 + level * 6) * a4EvoMult(.raices),
-                  life: 2.6, kind: "roots")
+        a4AddZone(center: target.position, radius: CGFloat(68 + level * 9),
+                  dps: Double(8 + level * 5) * a4EvoMult(.raices),
+                  life: 2.4, kind: "roots")
         sound.play("tump", minInterval: 0.15, volume: 0.7)
+    }
+
+    // MARK: Armas Sapo Concho / Oveja Eléctrica (Alpha 5.1)
+    func a4UpdateTongue() {
+        let level = weaponLevel(.lengua)
+        guard a4Ready(.lengua, cooldown: max(0.85, 1.45 - Double(level) * 0.11)) else { return }
+        let origin = a4OwnerPosition(for: .lengua)
+        let targets = nearestEnemies(to: origin, maxDistance: 310,
+                                     count: 1 + level / 2)
+        guard !targets.isEmpty else { cooldowns[.lengua] = 0.12; return }
+        a4P1AttackTimer = max(a4P1AttackTimer, 0.3)
+        a4P2AttackTimer = max(a4P2AttackTimer, 0.3)
+        sound.play("lengua", minInterval: 0.12, volume: 0.6)
+        for target in targets {
+            let line = SKSpriteNode(
+                color: SKColor(red: 0.92, green: 0.45, blue: 0.58, alpha: 0.95),
+                size: CGSize(width: max(10, vDist(origin, target.position)), height: 7))
+            line.position = CGPoint(x: (origin.x + target.position.x) / 2,
+                                    y: (origin.y + target.position.y) / 2)
+            line.zRotation = atan2(target.position.y - origin.y,
+                                   target.position.x - origin.x)
+            line.zPosition = 66; worldNode.addChild(line)
+            line.run(SKAction.sequence([SKAction.fadeOut(withDuration: 0.22),
+                                        SKAction.removeFromParent()]))
+            if target.miniBoss == nil && target.kind != .chef {
+                target.knockback = vAdd(target.knockback,
+                    vScale(vNorm(vSub(origin, target.position)),
+                           CGFloat(90 + level * 18)))
+            }
+            target.slowTimer = max(target.slowTimer, 0.7)
+            applyDamage(target, Double(11 + level * 5) * a4EvoMult(.lengua),
+                        source: origin)
+        }
+    }
+
+    func a4UpdatePuddle() {
+        let level = weaponLevel(.charco)
+        guard a4Ready(.charco, cooldown: max(2.0, 3.2 - Double(level) * 0.24)) else { return }
+        let origin = a4OwnerPosition(for: .charco)
+        guard let target = nearestEnemies(to: origin, maxDistance: 300, count: 1).first else {
+            cooldowns[.charco] = 0.18; return
+        }
+        a4P1AttackTimer = max(a4P1AttackTimer, 0.28)
+        a4P2AttackTimer = max(a4P2AttackTimer, 0.28)
+        sound.play("charco", minInterval: 0.15, volume: 0.6)
+        a4AddZone(center: target.position, radius: CGFloat(74 + level * 9),
+                  dps: Double(9 + level * 5) * a4EvoMult(.charco),
+                  life: 3.0, kind: "charco")
+    }
+
+    func a4UpdateSpark() {
+        let level = weaponLevel(.chispa)
+        guard a4Ready(.chispa, cooldown: max(0.80, 1.3 - Double(level) * 0.1)) else { return }
+        let origin = a4OwnerPosition(for: .chispa)
+        var current = nearestEnemies(to: origin, maxDistance: 300, count: 1).first
+        guard current != nil else { cooldowns[.chispa] = 0.12; return }
+        a4P1AttackTimer = max(a4P1AttackTimer, 0.28)
+        a4P2AttackTimer = max(a4P2AttackTimer, 0.28)
+        sound.play("chispa", minInterval: 0.12, volume: 0.55)
+        var from = origin
+        var damage = Double(13 + level * 6) * a4EvoMult(.chispa)
+        var hit: Set<Int> = []
+        for _ in 0..<(2 + level / 2) {
+            guard let enemy = current else { break }
+            hit.insert(enemy.id)
+            let line = SKSpriteNode(
+                color: SKColor(red: 0.45, green: 0.75, blue: 1, alpha: 0.9),
+                size: CGSize(width: max(10, vDist(from, enemy.position)), height: 4))
+            line.position = CGPoint(x: (from.x + enemy.position.x) / 2,
+                                    y: (from.y + enemy.position.y) / 2)
+            line.zRotation = atan2(enemy.position.y - from.y,
+                                   enemy.position.x - from.x)
+            line.zPosition = 67; worldNode.addChild(line)
+            line.run(SKAction.sequence([SKAction.fadeOut(withDuration: 0.2),
+                                        SKAction.removeFromParent()]))
+            if enemy.miniBoss == nil && enemy.kind != .chef {
+                enemy.stunTimer = max(enemy.stunTimer, 0.18)
+            }
+            applyDamage(enemy, damage, source: origin)
+            from = enemy.position
+            damage *= 0.8
+            current = nearestEnemies(to: from, maxDistance: 190, count: 4)
+                .first(where: { !hit.contains($0.id) })
+        }
+    }
+
+    func a4UpdateCoil() {
+        let level = weaponLevel(.bobina)
+        guard a4Ready(.bobina, cooldown: max(1.9, 3.0 - Double(level) * 0.24)) else { return }
+        let origin = a4OwnerPosition(for: .bobina)
+        let radius = CGFloat(112 + level * 12)
+            * (a4Evolved.contains(.bobina) ? 1.2 : 1)
+        guard !nearestEnemies(to: origin, maxDistance: radius, count: 1).isEmpty else {
+            cooldowns[.bobina] = 0.18; return
+        }
+        a4P1AttackTimer = max(a4P1AttackTimer, 0.3)
+        a4P2AttackTimer = max(a4P2AttackTimer, 0.3)
+        sound.play("bobina", minInterval: 0.15, volume: 0.6)
+        spawnRing(at: origin, radius: radius, color: Palette.xpCyan,
+                   duration: 0.42, lineWidth: 7, fillAlpha: 0.10)
+        for enemy in enemies where !enemy.dead
+            && vDist(enemy.position, origin) < radius + enemy.radius {
+            if enemy.miniBoss == nil && enemy.kind != .chef {
+                enemy.stunTimer = max(enemy.stunTimer, 0.35 + Double(level) * 0.07)
+            }
+            applyDamage(enemy, Double(13 + level * 6) * a4EvoMult(.bobina),
+                        source: origin, area: true)
+        }
+    }
+
+
+    // MARK: Armas Nutria (Alpha 5.1): canon de agua + lanza de pesca.
+    // Sin ataque especial y sin mascota: solo estas dos armas automaticas.
+    func a4UpdateWaterCannon() {
+        let level = weaponLevel(.agua)
+        guard a4Ready(.agua, cooldown: max(0.72, 1.18 - Double(level) * 0.09))
+        else { return }
+        let origin = a4OwnerPosition(for: .agua)
+        guard let target = nearestEnemies(to: origin, maxDistance: 245,
+                                          count: 1).first else {
+            cooldowns[.agua] = 0.12; return
+        }
+        a4P1AttackTimer = max(a4P1AttackTimer, 0.3)
+        a4P2AttackTimer = max(a4P2AttackTimer, 0.3)
+        sound.play("agua", minInterval: 0.12, volume: 0.6)
+        let base = atan2(target.position.y - origin.y,
+                         target.position.x - origin.x)
+        let droplets = 3 + level / 2
+        for i in 0..<droplets {
+            let angle = base + CGFloat(i - (droplets - 1) / 2) * 0.13
+            let node = makeSprite(a4Icon("milk_splash", fallback: "heart"),
+                                  size: 26)
+            node.color = Palette.xpCyan; node.colorBlendFactor = 0.55
+            node.position = origin; node.zPosition = 64
+            worldNode.addChild(node)
+            let shot = A4EnemyShot(
+                node: node,
+                velocity: CGPoint(x: cos(angle) * 430, y: sin(angle) * 430),
+                damage: Double(9 + level * 4) * a4EvoMult(.agua))
+            shot.life = 0.58; shot.hostile = false
+            shot.slow = 1.0; shot.knock = 165; shot.sourceWeapon = .agua
+            a4EnemyShots.append(shot)
+        }
+    }
+
+    func a4UpdateSpear() {
+        let level = weaponLevel(.lanza)
+        guard a4Ready(.lanza, cooldown: max(1.05, 1.95 - Double(level) * 0.17))
+        else { return }
+        let origin = a4OwnerPosition(for: .lanza)
+        guard let target = nearestEnemies(to: origin, maxDistance: 340,
+                                          count: 1).first else {
+            cooldowns[.lanza] = 0.14; return
+        }
+        a4P1AttackTimer = max(a4P1AttackTimer, 0.3)
+        a4P2AttackTimer = max(a4P2AttackTimer, 0.3)
+        sound.play("lanza", minInterval: 0.12, volume: 0.6)
+        // La lanza vuela y atraviesa la fila: pega a quien este cerca
+        // de la linea origen -> objetivo (tope por nivel).
+        let dir = vNorm(vSub(target.position, origin))
+        let end = vAdd(origin, vScale(dir, 340))
+        let spear = makeSprite(a4Icon("weapon_lanza", fallback: "hook"),
+                               size: 54)
+        spear.position = origin; spear.zPosition = 66
+        spear.zRotation = atan2(dir.y, dir.x) - CGFloat.pi / 4
+        worldNode.addChild(spear)
+        spear.run(SKAction.sequence([
+            SKAction.move(to: end, duration: 0.22),
+            SKAction.fadeOut(withDuration: 0.08),
+            SKAction.removeFromParent()
+        ]))
+        var hits = 0
+        let maxHits = 3 + level
+        let sorted = enemies.filter { !$0.dead }
+            .sorted { vDistSq($0.position, origin) < vDistSq($1.position, origin) }
+        for enemy in sorted {
+            if hits >= maxHits { break }
+            let rel = vSub(enemy.position, origin)
+            let along = rel.x * dir.x + rel.y * dir.y
+            guard along > 0 && along < 340 else { continue }
+            let side = abs(rel.x * dir.y - rel.y * dir.x)
+            guard side < 36 + enemy.radius else { continue }
+            hits += 1
+            enemy.slowTimer = max(enemy.slowTimer, 0.9)
+            applyDamage(enemy,
+                        Double(17 + level * 8) * a4EvoMult(.lanza),
+                        knockback: vScale(dir, 120), source: origin)
+        }
+    }
+
+    // MARK: Armas Pinguino (Alpha 5.1): canon de hielo + lanzabolas.
+    // Sin ataque especial y sin mascota: solo estas dos armas automaticas.
+    func a4UpdateIceCannon() {
+        let level = weaponLevel(.hielo)
+        guard a4Ready(.hielo, cooldown: max(0.95, 1.5 - Double(level) * 0.11))
+        else { return }
+        let origin = a4OwnerPosition(for: .hielo)
+        guard let target = nearestEnemies(to: origin, maxDistance: 340,
+                                          count: 1).first else {
+            cooldowns[.hielo] = 0.12; return
+        }
+        a4P1AttackTimer = max(a4P1AttackTimer, 0.3)
+        a4P2AttackTimer = max(a4P2AttackTimer, 0.3)
+        sound.play("hielo", minInterval: 0.12, volume: 0.6)
+        let evolved = a4Evolved.contains(.hielo)
+        let base = atan2(target.position.y - origin.y,
+                         target.position.x - origin.x)
+        let shards = 1 + (level >= 3 ? 1 : 0) + (evolved ? 1 : 0)
+        for i in 0..<shards {
+            let angle = base + CGFloat(i - (shards - 1) / 2) * 0.14
+            let node = makeSprite(a4Icon("weapon_hielo", fallback: "star"),
+                                  size: evolved ? 40 : 34)
+            node.position = origin; node.zPosition = 65
+            node.zRotation = angle
+            worldNode.addChild(node)
+            let shot = A4EnemyShot(
+                node: node,
+                velocity: CGPoint(x: cos(angle) * 520, y: sin(angle) * 520),
+                damage: Double(16 + level * 6) * a4EvoMult(.hielo))
+            shot.life = 0.66; shot.hostile = false
+            shot.sourceWeapon = .hielo
+            shot.pierce = 1 + level / 2 + (evolved ? 1 : 0)
+            shot.slow = 1.6; shot.knock = 120
+            shot.stun = evolved ? 0.35 : 0
+            a4EnemyShots.append(shot)
+        }
+    }
+
+    func a4UpdateSnowballs() {
+        let level = weaponLevel(.nieve)
+        guard a4Ready(.nieve, cooldown: max(1.6, 2.6 - Double(level) * 0.2))
+        else { return }
+        let origin = a4OwnerPosition(for: .nieve)
+        let targets = nearestEnemies(to: origin, maxDistance: 320,
+                                     count: 2 + level)
+        guard !targets.isEmpty else { cooldowns[.nieve] = 0.15; return }
+        a4P1AttackTimer = max(a4P1AttackTimer, 0.3)
+        a4P2AttackTimer = max(a4P2AttackTimer, 0.3)
+        sound.play("nieve", minInterval: 0.12, volume: 0.6)
+        let evolved = a4Evolved.contains(.nieve)
+        for i in 0..<(2 + level) {
+            let target = targets[i % targets.count]
+            let spread = CGPoint(x: randF(-26, 26), y: randF(-26, 26))
+            let aim = vAdd(target.position, spread)
+            let dir = vNorm(vSub(aim, origin))
+            let node = makeSprite(a4Icon("weapon_nieve", fallback: "egg"),
+                                  size: evolved ? 34 : 28)
+            node.position = origin; node.zPosition = 65
+            worldNode.addChild(node)
+            let shot = A4EnemyShot(
+                node: node,
+                velocity: vScale(dir, 430),
+                damage: Double(9 + level * 4) * a4EvoMult(.nieve))
+            shot.life = 0.78; shot.hostile = false
+            shot.sourceWeapon = .nieve
+            shot.splash = CGFloat(58 + level * 7) * (evolved ? 1.25 : 1)
+            shot.slow = 1.3; shot.knock = 190
+            shot.spin = 6
+            a4EnemyShots.append(shot)
+        }
     }
 
     func a4AddZone(center: CGPoint, radius: CGFloat, dps: Double,
                    life: Double, kind: String) {
         let node = fxSprite(softDiscTexture(), width: radius * 2, height: radius * 2,
-                            color: kind == "roots" ? Palette.green : Palette.lantern,
+                            color: kind == "roots" || kind == "charco" ? Palette.green : (kind == "nieve" ? Palette.xpCyan : Palette.lantern),
                             alpha: 0.28)
         node.position = center; node.zPosition = 18
         worldNode.addChild(node)
@@ -1361,6 +1541,12 @@ extension GameScene {
                 for enemy in enemies where !enemy.dead
                     && vDistSq(enemy.position, zone.node.position)
                         < (zone.radius + enemy.radius) * (zone.radius + enemy.radius) {
+                    if zone.kind == "charco" {
+                        enemy.slowTimer = max(enemy.slowTimer, 0.6)
+                    }
+                    if zone.kind == "nieve" {
+                        enemy.slowTimer = max(enemy.slowTimer, 0.8)
+                    }
                     if zone.kind == "roots" {
                         enemy.slowTimer = max(enemy.slowTimer, 0.45)
                         if enemy.miniBoss == nil && enemy.kind != .chef {
@@ -1375,124 +1561,285 @@ extension GameScene {
         if anyDead { a4Zones.removeAll { $0.dead } }
     }
 
-    // MARK: Enemigos ranged
-    func a4AssignRanged(_ enemy: Enemy, isBoss: Bool, spec: MiniBossSpec?) {
-        guard !isBoss, spec == nil, !enemy.elite else { return }
-        let minute = currentMinute
-        let chanceByKind: Double
-        switch enemy.kind {
-        case .rat: chanceByKind = minute >= 2 ? 0.18 : 0
-        case .fox: chanceByKind = minute >= 3 ? 0.22 : 0
-        case .bat: chanceByKind = minute >= 4 ? 0.20 : 0
-        case .raccoon: chanceByKind = minute >= 5 ? 0.18 : 0
-        case .chef: chanceByKind = 0
+    // MARK: Enemigos ranged (armados que disparan de verdad)
+    //
+    // AUDITORÍA Alpha 5 (por qué casi no disparaban): el ranged era una
+    // VARIANTE aleatoria tardía — rata 18 % desde el minuto 2, zorro 22 %
+    // desde el 3, murciélago 20 % desde el 4, mapache 18 % desde el 5,
+    // élites y El Chef excluidos, y un cap de 5/7 contando TODOS los
+    // ranged vivos (también fuera de pantalla), que bloqueaba los huecos.
+    // Encima la banda de disparo era 150-330 con on-screen margin -20 y
+    // el smoke forzaba `fox.ranged = true` a mano, así que pasaba aunque
+    // la asignación real nunca ocurriera. Resultado: la mayoría de la
+    // horda armada pegaba cuerpo a cuerpo y el jugador no veía tiros.
+    //
+    // REGLA NUEVA: si el arte lleva arma, el enemigo la usa, desde el
+    // minuto 0 y sin azar: zorro=rifle, rata=honda (slingshot),
+    // mapache=bomba en arco, Chef/Carnicero=cuchillo lanzado según su
+    // arte, cuervo=escupitajo, sombra=rayo de sombra. El balance ya no
+    // limita QUIÉN es ranged: limita cuántos apuntan/disparan a la vez
+    // (caps solo/co-op/Luna), el cooldown por arma, la banda de distancia
+    // que mantienen y proyectiles esquivables andando (aim bloqueado al
+    // empezar el telégrafo, línea de mira + marca en el objetivo).
+
+    /// Tiradores apuntando a la vez: solo 3, co-op 4, Luna +1.
+    var a4RangedTelegraphCap: Int { (a4Coop ? 4 : 3) + (isBloodRun ? 1 : 0) }
+    /// Proyectiles enemigos vivos a la vez: solo 9, co-op 13, Luna +2.
+    var a4RangedShotCap: Int { (a4Coop ? 13 : 9) + (isBloodRun ? 2 : 0) }
+
+    func a4RangedBand(_ weapon: EnemyWeapon)
+        -> (min: CGFloat, preferred: CGFloat, max: CGFloat) {
+        switch weapon {
+        case .rifle:      return (165, 255, 390)
+        case .slingshot:  return (135, 215, 330)
+        case .bomb:       return (155, 245, 360)
+        case .cleaver:    return (145, 230, 350)
+        case .crowSpit:   return (145, 235, 360)
+        case .shadowBolt: return (150, 245, 370)
+        case .none:       return (0, 0, 0)
         }
-        let cap = a4Coop ? 7 : 5
-        let current = enemies.filter { $0.ranged && !$0.dead }.count
-        if current < cap && chance(chanceByKind) {
-            enemy.ranged = true
-            enemy.rangedCooldown = Double.random(in: 1.6...3.2)
-            enemy.speed *= 0.88
-            let badge = makeLabel("◎", size: 15, color: Palette.lantern)
-            place(badge, at: CGPoint(x: 0, y: enemy.radius + 24))
-            badge.zPosition = 5
-            enemy.node.addChild(badge)
+    }
+
+    func a4RangedTelegraphTime(_ weapon: EnemyWeapon) -> Double {
+        let base: Double
+        switch weapon {
+        case .rifle: base = 0.70
+        case .bomb: base = 0.75
+        case .slingshot: base = 0.60
+        case .cleaver, .crowSpit, .shadowBolt: base = 0.65
+        case .none: base = 0
+        }
+        return base * (isBloodRun ? 0.90 : 1.0)   // Luna aprieta, no ciega (>=0,54 s)
+    }
+
+    func a4RangedCooldown(_ enemy: Enemy) -> Double {
+        let range: ClosedRange<Double>
+        switch enemy.rangedWeapon {
+        case .rifle: range = 3.2...4.1
+        case .slingshot: range = 2.7...3.6
+        case .bomb: range = 4.0...5.0
+        case .cleaver: range = enemy.kind == .chef || enemy.miniBoss != nil
+            || enemy.radius >= 44 ? 4.7...5.7 : 3.5...4.4
+        case .crowSpit: range = 3.1...4.0
+        case .shadowBolt: range = enemy.radius >= 44 ? 4.5...5.5 : 3.7...4.6
+        case .none: range = 3.0...4.0
+        }
+        return Double.random(in: range)
+            * (a4Coop ? 0.95 : 1.0) * (isBloodRun ? 0.86 : 1.0)
+    }
+
+    /// Arma a un enemigo (spawn o skin A5: cuervo/sombra/carnicero/jefes).
+    /// Primer tiro escalonado por id: nadie hace una salva al nacer.
+    func a4ArmEnemy(_ enemy: Enemy, weapon: EnemyWeapon) {
+        enemy.ranged = weapon != .none
+        enemy.rangedWeapon = weapon
+        enemy.rangedCooldown = 0.85 + Double(enemy.id % 5) * 0.32
+            + Double.random(in: 0...0.45)
+            + (enemy.kind == .chef || enemy.radius >= 44 ? 1.2 : 0)
+    }
+
+    func a4DisarmEnemy(_ enemy: Enemy) {
+        enemy.ranged = false
+        enemy.rangedWeapon = .none
+        enemy.rangedTelegraph = 0
+        a4ClearRangedMarks(enemy)
+    }
+
+    func a4ClearRangedMarks(_ enemy: Enemy) {
+        enemy.rangedMark?.removeFromParent()
+        enemy.rangedMark = nil
+        enemy.rangedTargetMark?.removeFromParent()
+        enemy.rangedTargetMark = nil
+    }
+
+    /// Asignación determinista al nacer, minuto 0 incluido, élites y
+    /// mini-jefes incluidos. El murciélago común no lleva arma (pica);
+    /// sus skins armadas (cuervo/sombra) se arman en Alpha5 al nacer.
+    /// Excepciones sin arma visible se desarman tras el spawn
+    /// (espantapájaros). isBoss/spec ya no excluyen: El Chef y los
+    /// mini-jefes armados también disparan, con cooldown de jefe.
+    func a4AssignRanged(_ enemy: Enemy, isBoss: Bool, spec: MiniBossSpec?) {
+        switch enemy.kind {
+        case .rat: a4ArmEnemy(enemy, weapon: .slingshot)
+        case .fox: a4ArmEnemy(enemy, weapon: .rifle)
+        case .raccoon: a4ArmEnemy(enemy, weapon: .bomb)
+        case .chef: a4ArmEnemy(enemy, weapon: .cleaver)
+        case .bat: a4DisarmEnemy(enemy)
         }
     }
 
     func a4RangedBehavior(_ enemy: Enemy, dt: Double,
                           direction: inout CGPoint, distance: CGFloat,
                           target: CGPoint) -> CGFloat? {
-        guard enemy.ranged, !enemy.dead else { return nil }
-        let onScreen = nearScreen(enemy.position, margin: -20)
-        if enemy.rangedTelegraph > 0 {
-            enemy.rangedTelegraph -= dt
-            enemy.attackAnimTimer = max(enemy.attackAnimTimer, 0.08)
-            if enemy.rangedTelegraph <= 0 {
-                a4FireRanged(enemy, target: enemy.rangedAim)
-                enemy.rangedMark?.removeFromParent()
-                enemy.rangedMark = nil
-                enemy.rangedCooldown = Double.random(in: 3.6...4.6)
+        guard enemy.ranged, enemy.rangedWeapon != .none, !enemy.dead else {
+            return nil
+        }
+        // Aturdido/enraizado: no apunta ni dispara vendido.
+        if enemy.stunTimer > 0 || enemy.rootTimer > 0 {
+            if enemy.rangedTelegraph > 0 {
+                enemy.rangedTelegraph = 0
+                a4ClearRangedMarks(enemy)
+                enemy.rangedCooldown = max(enemy.rangedCooldown, 0.8)
             }
             return 0
         }
+        let band = a4RangedBand(enemy.rangedWeapon)
+        let onScreen = nearScreen(enemy.position, margin: -10)
+
+        if enemy.rangedTelegraph > 0 {
+            enemy.rangedTelegraph -= dt
+            enemy.attackAnimTimer = max(enemy.attackAnimTimer, 0.10)
+            if enemy.rangedTelegraph <= 0 {
+                // Solo dispara si sigue en pantalla al soltar el tiro.
+                if onScreen { a4FireRanged(enemy, target: enemy.rangedAim) }
+                a4ClearRangedMarks(enemy)
+                enemy.rangedCooldown = a4RangedCooldown(enemy)
+            }
+            return 0   // plantado apuntando: frame de ataque + línea de mira
+        }
+
         enemy.rangedCooldown -= dt
-        if onScreen && distance > 150 && distance < 330 && enemy.rangedCooldown <= 0 {
-            // Telégrafo visible y dirección bloqueada: esquivable andando.
-            enemy.rangedTelegraph = enemy.kind == .fox ? 0.62 : 0.55
-            enemy.rangedAim = target
-            let mark = SKSpriteNode(color: Palette.red.withAlphaComponent(0.55),
-                                    size: CGSize(width: max(30, distance), height: 4))
-            mark.position = CGPoint(x: (enemy.position.x + target.x) / 2,
-                                    y: (enemy.position.y + target.y) / 2)
-            mark.zRotation = atan2(target.y - enemy.position.y,
-                                   target.x - enemy.position.x)
-            mark.zPosition = 57
-            worldNode.addChild(mark)
-            enemy.rangedMark = mark
-            return 0
+        // Ni embestida ni salto/pisatón a la vez que un disparo.
+        let busyMelee = enemy.telegraphTimer > 0 || enemy.chargeTimeLeft > 0
+            || enemy.stompTelegraph > 0
+        if onScreen && !busyMelee && enemy.rangedCooldown <= 0
+            && distance >= band.min && distance <= band.max {
+            let aiming = enemies.filter { $0.rangedTelegraph > 0 && !$0.dead }.count
+            let shotsAlive = a4EnemyShots.filter { $0.hostile && !$0.dead }.count
+            if aiming < a4RangedTelegraphCap && shotsAlive < a4RangedShotCap {
+                // Telégrafo visible, aim BLOQUEADO aquí: se esquiva andando.
+                enemy.rangedTelegraph = a4RangedTelegraphTime(enemy.rangedWeapon)
+                enemy.rangedAim = target
+                enemy.attackAnimTimer = max(enemy.attackAnimTimer, 0.20)
+                let line = SKSpriteNode(
+                    color: Palette.red.withAlphaComponent(0.60),
+                    size: CGSize(width: max(30, distance), height: 5))
+                line.name = "enemy-aim-line"
+                line.position = CGPoint(x: (enemy.position.x + target.x) / 2,
+                                        y: (enemy.position.y + target.y) / 2)
+                line.zRotation = atan2(target.y - enemy.position.y,
+                                       target.x - enemy.position.x)
+                line.zPosition = 57
+                worldNode.addChild(line)
+                enemy.rangedMark = line
+                let markSize: CGFloat = enemy.rangedWeapon == .bomb ? 124 : 44
+                let mark = fxSprite(softDiscTexture(), width: markSize,
+                                    height: markSize, color: Palette.red,
+                                    alpha: enemy.rangedWeapon == .bomb ? 0.30 : 0.42)
+                mark.name = "enemy-aim-mark"
+                mark.position = target
+                mark.zPosition = 56
+                worldNode.addChild(mark)
+                enemy.rangedTargetMark = mark
+                return 0
+            }
+            // Cap lleno: reintenta pronto, escalonado, sin perder el arma.
+            enemy.rangedCooldown = 0.25 + Double(enemy.id % 4) * 0.09
         }
-        if distance < 205 {
-            direction = vScale(direction, -1) // mantiene distancia
-            return enemy.speed * 0.82
+
+        // Jefes/mini-jefes/Chef: disparan entre sus ataques, pero su
+        // movimiento sigue siendo perseguir/embestir (no kitean).
+        if enemy.kind == .chef || enemy.miniBoss != nil || enemy.radius >= 44 {
+            return nil
         }
-        if distance < 300 {
+        // Comunes armados mantienen su banda: retroceden si te pegas,
+        // orbitan en su distancia buena y se acercan si te alejas.
+        if distance < band.min {
+            direction = vScale(direction, -1)
+            return enemy.speed * 0.92
+        }
+        if distance <= band.preferred + 45 {
+            // Órbita corrigiendo hacia su distancia buena: si está cerca
+            // se abre, si está lejos se cierra, sin pegarse a melee.
             let side = CGPoint(x: -direction.y, y: direction.x)
-            direction = vNorm(vAdd(vScale(direction, 0.25),
-                                   vScale(side, enemy.id % 2 == 0 ? 0.75 : -0.75)))
-            return enemy.speed * 0.62
+            let radial: CGFloat = distance < band.preferred ? -0.35 : 0.25
+            direction = vNorm(vAdd(vScale(direction, radial),
+                                   vScale(side, enemy.id % 2 == 0 ? 0.85 : -0.85)))
+            return enemy.speed * 0.68
         }
         return nil
     }
 
     func a4FireRanged(_ enemy: Enemy, target: CGPoint) {
-        guard nearScreen(enemy.position, margin: 10) else { return }
-        enemy.attackAnimTimer = 0.32
-        let direction = vNorm(vSub(target, enemy.position))
+        guard enemy.ranged, enemy.rangedWeapon != .none,
+              nearScreen(enemy.position, margin: 10) else { return }
+        let delta = vSub(target, enemy.position)
+        guard vLength(delta) > 0.1 else { return }
+        enemy.attackAnimTimer = 0.34   // frame 14 de ataque al soltar
+        enemy.rangedShotsFired += 1
+        let direction = vNorm(delta)
         let icon: String
         let speed: CGFloat
         let damage: Double
-        switch enemy.kind {
-        case .fox:
-            icon = "bullet"; speed = 430; damage = 13
+        let size: CGFloat
+        var spin: CGFloat = 0
+        var tint: SKColor? = nil
+        switch enemy.rangedWeapon {
+        case .rifle:
+            icon = "bullet"; speed = 405; damage = 12; size = 22
             sound.play("rifle", minInterval: 0.15, volume: 0.65)
-        case .rat:
-            icon = a4Icon("slingshot_stone", fallback: "rock"); speed = 300; damage = 9
+        case .slingshot:
+            icon = a4Icon("slingshot_stone", fallback: "rock")
+            speed = 290; damage = 8; size = 20
             sound.play("toc", minInterval: 0.15, volume: 0.6)
-        case .bat:
-            icon = a4Icon("spit", fallback: "egg"); speed = 285; damage = 11
-            sound.play("egg", minInterval: 0.15, volume: 0.55)
-        case .raccoon:
-            icon = a4Icon("trap", fallback: "bomb"); speed = 0; damage = 15
+        case .bomb:
+            icon = a4Icon("bomb", fallback: "grenade")
+            speed = 0; damage = 15; size = 34
             sound.play("granada", minInterval: 0.15, volume: 0.65)
-        case .chef:
+        case .cleaver:
+            icon = a4Icon("cleaver", fallback: "feather")
+            speed = 345; damage = enemy.kind == .chef || enemy.radius >= 44 ? 17 : 14
+            size = 34; spin = 16
+            tint = SKColor(red: 0.85, green: 0.90, blue: 0.98, alpha: 1)
+            sound.play("cleaver", minInterval: 0.15, volume: 0.7)
+        case .crowSpit:
+            icon = a4Icon("spit", fallback: "egg")
+            speed = 300; damage = 10; size = 22
+            sound.play("crow", minInterval: 0.2, volume: 0.55)
+        case .shadowBolt:
+            icon = a4Icon("spit", fallback: "egg")
+            speed = 310; damage = enemy.radius >= 44 ? 16 : 12; size = 26
+            tint = SKColor(red: 0.55, green: 0.30, blue: 0.95, alpha: 1)
+            sound.play("corruption", minInterval: 0.2, volume: 0.5)
+        case .none:
             return
         }
-        let node = makeSprite(icon, size: enemy.kind == .raccoon ? 34 : 22)
+        let node = makeSprite(icon, size: size)
+        node.name = "enemy-projectile"
         node.position = enemy.position; node.zPosition = 68
         node.zRotation = atan2(direction.y, direction.x)
+        if let tint = tint {
+            node.color = tint
+            node.colorBlendFactor = 0.65
+        }
         worldNode.addChild(node)
-        let scaledDamage = damage * (1 + Double(currentMinute) * 0.055)
-            * (isBloodRun ? 1.18 : 1)
+        // Escalado con tope al minuto 18: a las 29:00 el rifle no pega
+        // el doble que al principio; la presión tardía es cantidad.
+        let scaledDamage = damage
+            * (1 + Double(min(currentMinute, 18)) * 0.045)
+            * a51Knobs.damage
+            * (isBloodRun ? 1.18 : 1.0) * (enemy.elite ? 1.2 : 1.0)
         let shot = A4EnemyShot(node: node,
                                velocity: vScale(direction, speed),
                                damage: scaledDamage)
-        if enemy.kind == .raccoon {
+        shot.hostile = true
+        shot.spin = spin
+        if enemy.rangedWeapon == .bomb {
             shot.trap = true; shot.start = enemy.position; shot.target = target
-            shot.flight = 0.85; shot.life = 0.85
+            shot.flight = 0.90; shot.life = 0.90
+        } else {
+            // Vive lo que tarda en llegar a la marca + un respiro: no
+            // cruza el mapa entero ni pega desde fuera de pantalla.
+            shot.life = min(1.7, Double(vLength(delta) / max(1, speed)) + 0.45)
         }
         a4EnemyShots.append(shot)
-        if a4EnemyShots.count > 24 {
-            let old = a4EnemyShots.removeFirst()
-            old.node.removeFromParent()
-        }
     }
 
     func a4UpdateEnemyShots(dt: Double) {
         var anyDead = false
         for shot in a4EnemyShots where !shot.dead {
             shot.age += dt
-            let friendly = shot.target.x > 90000
+            let friendly = !shot.hostile
             if shot.trap && !friendly {
                 let t = CGFloat(clampD(shot.age / shot.flight, 0, 1))
                 shot.node.position = CGPoint(
@@ -1519,19 +1866,61 @@ extension GameScene {
             }
             shot.node.position = vAdd(shot.node.position,
                                       vScale(shot.velocity, CGFloat(dt)))
+            if shot.spin != 0 { shot.node.zRotation += shot.spin * CGFloat(dt) }
             if friendly {
-                // Chorro de leche amigable.
-                for enemy in enemies where !enemy.dead {
+                // Proyectil amigable (leche/agua/hielo/nieve): frena,
+                // empuja y pega; el hielo atraviesa (pierce) y la nieve
+                // salpica en area al impactar (splash).
+                for enemy in enemies where !enemy.dead
+                    && !shot.hitIDs.contains(enemy.id) {
                     let reach = enemy.radius + 15
-                    if vDistSq(enemy.position, shot.node.position) < reach * reach {
-                        enemy.slowTimer = max(enemy.slowTimer, 1.4)
+                    guard vDistSq(enemy.position, shot.node.position)
+                        < reach * reach else { continue }
+                    shot.hitIDs.insert(enemy.id)
+                    let source = a4OwnerPosition(for: shot.sourceWeapon)
+                    if shot.splash > 0 {
+                        spawnRing(at: shot.node.position,
+                                  radius: shot.splash, color: Palette.xpCyan,
+                                  duration: 0.32, lineWidth: 5,
+                                  fillAlpha: 0.14)
+                        for other in enemies where !other.dead
+                            && vDist(other.position, shot.node.position)
+                                < shot.splash + other.radius {
+                            other.slowTimer = max(other.slowTimer, shot.slow)
+                            applyDamage(
+                                other,
+                                other.id == enemy.id
+                                    ? shot.damage : shot.damage * 0.55,
+                                knockback: vScale(
+                                    vNorm(vSub(other.position,
+                                               shot.node.position)),
+                                    shot.knock),
+                                source: source, area: true)
+                        }
+                        if a4Evolved.contains(.nieve) {
+                            a4AddZone(center: shot.node.position,
+                                      radius: shot.splash * 0.8, dps: 6,
+                                      life: 1.6, kind: "nieve")
+                        }
+                    } else {
+                        enemy.slowTimer = max(enemy.slowTimer, shot.slow)
+                        if shot.stun > 0 && enemy.miniBoss == nil
+                            && enemy.kind != .chef {
+                            enemy.stunTimer = max(enemy.stunTimer, shot.stun)
+                        }
                         applyDamage(enemy, shot.damage,
-                                    knockback: vScale(vNorm(shot.velocity), 80),
-                                    source: a4OwnerPosition(for: .leche))
+                                    knockback: vScale(vNorm(shot.velocity),
+                                                      shot.knock),
+                                    source: source)
+                    }
+                    if shot.pierce > 0 {
+                        shot.pierce -= 1
+                        shot.damage *= 0.8
+                    } else {
                         shot.dead = true; anyDead = true
                         shot.node.removeFromParent()
-                        break
                     }
+                    break
                 }
             } else {
                 if !a4P1Down && vDistSq(shot.node.position, playerNode.position) < 22 * 22 {
@@ -1560,7 +1949,7 @@ extension GameScene {
                 a4EventDone.insert(key); body()
             }
         }
-        once("storm", at: 100) {
+        once("storm", at: 150)   // 2:30 {
             a4StormUntil = elapsed + 18
             showBanner("¡TORMENTA!", sub: "Los rayos avisan. No te quedes en el círculo",
                        color: Palette.xpCyan)
@@ -1594,7 +1983,7 @@ extension GameScene {
                 SKAction.removeFromParent()
             ]))
         }
-        once("fire", at: 245) {
+        once("fire", at: 450)   // 7:30 {
             let center = a4NearestPlayerPosition(to: cameraNode.position)
             a4FirePoint = CGPoint(x: center.x + randF(-180, 180),
                                   y: center.y + randF(220, 320))
@@ -1625,20 +2014,20 @@ extension GameScene {
                     a4FirePoint = nil
                     dropPickup(.heart, at: fire)
                     dropPickup(.magnet, at: vAdd(fire, CGPoint(x: 52, y: 0)))
-                    gainXP(18)
+                    gainXP(60)
                     showBanner("¡FUEGO APAGADO!", sub: "La granja respira. Premio ganado",
                                color: Palette.green)
                     sound.play("cofre", minInterval: 0)
                 }
             }
         }
-        once("fullmoon", at: 305) {
+        once("fullmoon", at: 1350)   // 22:30 {
             a4FullMoonUntil = elapsed + 35
             showBanner("¡LUNA LLENA!", sub: "Todo corre. El maíz vale más",
                        color: Palette.cream)
             sound.play("horn", minInterval: 0, volume: 0.8)
         }
-        once("bulls", at: 365) {
+        once("bulls", at: 1050)   // 17:30 {
             showBanner("¡ESTAMPIDA DE TOROS!", sub: "Carriles marcados: sal de en medio",
                        color: Palette.lantern)
             sound.play("horn", minInterval: 0); shake(8)
@@ -1699,6 +2088,53 @@ extension GameScene {
 }
 
 extension GameScene {
+    // MARK: Smoke sin mascotas / ranged armado (CI obligatorio)
+    //
+    // Estos ejercicios NO fuerzan `enemy.ranged = true`: nacen por el
+    // spawn real en el minuto 0 y tienen que telegrafiar (línea de mira
+    // + marca) y disparar de verdad. Si alguien vuelve a esconder el
+    // ranged tras azar/minuto/cap de vivos, CLUCK_RANGED_FALLO tumba CI.
+    // Si vuelve una mascota/compañero al mundo, CLUCK_NOPET_FALLO.
+
+    func smokeWorldHasPetNode() -> Bool {
+        func scan(_ node: SKNode) -> Bool {
+            if let name = node.name?.lowercased(),
+               name.contains("pet") || name.contains("companion")
+                || name.contains("companero") || name.contains("kuku") {
+                return true
+            }
+            return node.children.contains(where: scan)
+        }
+        return scan(worldNode)
+    }
+
+    func smokeRangedShot(_ enemy: Enemy)
+        -> (telegraph: Bool, mark: Bool, fired: Bool, attackFrame: Bool) {
+        enemy.hp = 99999; enemy.maxHP = 99999
+        enemy.rangedCooldown = 0
+        invulnTimer = max(invulnTimer, 10)
+        var sawTelegraph = false
+        var sawMark = false
+        var sawAttack = false
+        for _ in 0..<180 {
+            updateEnemies(dt: 0.016)
+            a4UpdateEnemyShots(dt: 0.016)
+            if enemy.rangedTelegraph > 0 {
+                sawTelegraph = true
+                if enemy.rangedMark?.parent != nil
+                    && enemy.rangedTargetMark?.parent != nil {
+                    sawMark = true
+                }
+            }
+            if enemy.animFrame == 12 || enemy.animFrame == 13
+                || enemy.attackAnimTimer > 0 {
+                sawAttack = true
+            }
+            if enemy.rangedShotsFired > 0 { break }
+        }
+        return (sawTelegraph, sawMark, enemy.rangedShotsFired > 0, sawAttack)
+    }
+
     // MARK: Smoke Alpha 4 (CI obligatorio)
     func a4SmokeExercise() {
         a4SmokeUnlockOverride = true
@@ -1714,8 +2150,11 @@ extension GameScene {
         let selectOK = a4ShowingSelect && buttons.count >= 8
         ok = ok && selectOK; log.append("select=\(selectOK)")
 
-        // Solo con cada personaje: arranca, especial llena y se usa.
+        // Solo con cada personaje: arranca y NO existe botón de ataque
+        // especial (ni id activable ni etiqueta en el HUD). // nospecial-smoke
         a4Coop = false
+        var noSpecialOK = !a4Activate("a4Special1") // nospecial-smoke
+            && !a4Activate("a4Special2") // nospecial-smoke
         for character in CharacterID.allCases {
             a4P1Character = character
             startGame(); smokeCleanField(); elapsed = 200
@@ -1723,17 +2162,25 @@ extension GameScene {
                                    at: CGPoint(x: playerNode.position.x + 150,
                                                y: playerNode.position.y))
             dummy.hp = 99999; dummy.maxHP = 99999
-            a4P1Special = 100
-            a4UseSpecial(player: 1)
+            a4RefreshHUD(dt: 0.016)
+            func hudHasSpecial(_ node: SKNode) -> Bool { // nospecial-smoke
+                if let label = node as? SKLabelNode,
+                   (label.text ?? "").uppercased().contains("ESPECIAL") { // nospecial-smoke
+                    return true
+                }
+                return node.children.contains(where: hudHasSpecial) // nospecial-smoke
+            }
+            noSpecialOK = noSpecialOK && !hudHasSpecial(hudNode) // nospecial-smoke
             let framesOK = animFrames(character.prefix).count == 14
-            ok = ok && framesOK && a4P1Special == 0 && state == .playing
+            ok = ok && framesOK && state == .playing
             log.append("\(character.rawValue)=\(framesOK)")
         }
+        ok = ok && noSpecialOK; log.append("nospecial=\(noSpecialOK)") // nospecial-smoke
 
         // Alpha 4.1: ciclo de 12 poses distintas, idle/ataque separados y
         // sin bounce que haga brincar a los terrestres.
         var animOK = true
-        for prefix in ["chicken", "cow", "horse", "caona", "fox", "rat", "raccoon", "bat", "chef"] {
+        for prefix in ["chicken", "cow", "horse", "caona", "sapo", "oveja", "nutria", "pinguino", "fox", "rat", "raccoon", "bat", "chef"] {
             let indices = Set((0..<12).map { cycleFrame(Double($0) / 12.0) })
             animOK = animOK && indices.count == 12 && animFrames(prefix).count == 14
         }
@@ -1758,37 +2205,152 @@ extension GameScene {
         let weaponsOK = dummy2.hp < 99999 || !a4EnemyShots.isEmpty
         ok = ok && weaponsOK; log.append("weapons=\(weaponsOK)")
 
-        // Ranged: telégrafo en pantalla y proyectil esquivable.
-        smokeCleanField(); elapsed = 260
+        // Sapo/Oveja: armas exclusivas pegan de verdad y bobina evoluciona.
+        a4P1Character = .sapo; a4Coop = false
+        startGame(); smokeCleanField(); elapsed = 200
+        weapons = [.lengua: 3, .charco: 3, .chispa: 3, .bobina: 5]
+        passives = [.cascara: 2]
+        let dummy3 = spawnEnemy(kind: .rat,
+                                at: CGPoint(x: playerNode.position.x + 130,
+                                            y: playerNode.position.y))
+        dummy3.hp = 99999; dummy3.maxHP = 99999
+        let dummy4 = spawnEnemy(kind: .rat,
+                                at: CGPoint(x: playerNode.position.x + 210,
+                                            y: playerNode.position.y))
+        dummy4.hp = 99999; dummy4.maxHP = 99999
+        cooldowns = [:]
+        a4UpdateNewWeapons(dt: 0.016)
+        let evoBobina = a4AvailableEvolution()
+        if let evoBobina = evoBobina { applyChoice(evoBobina) }
+        let sapoOvejaOK = dummy3.hp < 99999 && dummy4.hp < 99999
+            && a4Evolved.contains(.bobina)
+            && CharacterID.allCases.count >= 11
+        ok = ok && sapoOvejaOK; log.append("sapoOveja=\(sapoOvejaOK)")
+
+
+        // Nutria: canon de agua + lanza pegan de verdad, agua evoluciona
+        // con Corazon N2 y no aparece mascota ni boton especial.
+        a4P1Character = .nutria; a4Coop = false
+        startGame(); smokeCleanField(); elapsed = 200
+        weapons = [.agua: 5, .lanza: 3]
+        passives = [.corazon: 2]
+        let evoAgua = a4AvailableEvolution()
+        if let evoAgua = evoAgua { applyChoice(evoAgua) }
+        let dummyN = spawnEnemy(kind: .rat,
+                                at: CGPoint(x: playerNode.position.x + 170,
+                                            y: playerNode.position.y))
+        dummyN.hp = 99999; dummyN.maxHP = 99999
+        cooldowns = [:]
+        a4UpdateNewWeapons(dt: 0.016)
+        for _ in 0..<30 { a4UpdateEnemyShots(dt: 0.016) }
+        let nutriaOK = dummyN.hp < 99999 && dummyN.slowTimer > 0
+            && a4Evolved.contains(.agua)
+            && a4EvolutionName(.lanza) == "LANZA DEL CAIMÁN"
+            && CharacterID.nutria.startingWeapon == .agua
+            && !smokeWorldHasPetNode()
+        ok = ok && nutriaOK; log.append("nutria=\(nutriaOK)")
+        print("CLUCK_NUTRIA_\(nutriaOK ? "ok" : "FALLO") hp=\(dummyN.hp) slow=\(dummyN.slowTimer) evoAgua=\(a4Evolved.contains(.agua)) roster=\(CharacterID.allCases.count)")
+
+        // Pinguino: hielo perfora y frena, nieve salpica, hielo
+        // evoluciona con Cascara N2 y en co-op pega como P2.
+        // Sin mascota ni boton especial.
+        a4P1Character = .pinguino; a4Coop = false
+        startGame(); smokeCleanField(); elapsed = 200
+        weapons = [.hielo: 5, .nieve: 3]
+        passives = [.cascara: 2]
+        let evoHielo = a4AvailableEvolution()
+        if let evoHielo = evoHielo { applyChoice(evoHielo) }
+        let dummyP = spawnEnemy(kind: .rat,
+                                at: CGPoint(x: playerNode.position.x + 150,
+                                            y: playerNode.position.y))
+        dummyP.hp = 99999; dummyP.maxHP = 99999
+        let dummyP2 = spawnEnemy(kind: .rat,
+                                 at: CGPoint(x: playerNode.position.x + 230,
+                                             y: playerNode.position.y))
+        dummyP2.hp = 99999; dummyP2.maxHP = 99999
+        cooldowns = [:]
+        a4UpdateNewWeapons(dt: 0.016)
+        for _ in 0..<40 { a4UpdateEnemyShots(dt: 0.016) }
+        let pinguinoSoloOK = dummyP.hp < 99999 && dummyP.slowTimer > 0
+            && dummyP2.hp < 99999
+            && a4Evolved.contains(.hielo)
+            && a4EvolutionName(.nieve) == "VENTISCA DEL CORRAL"
+            && CharacterID.pinguino.startingWeapon == .hielo
+            && animFrames(CharacterID.pinguino.prefix).count == 14
+            && !smokeWorldHasPetNode()
+        a4Coop = true; a4P1Character = .sapo; a4P2Character = .pinguino
+        startGame(); smokeCleanField(); elapsed = 200
+        weapons = [.hielo: 3, .nieve: 3]
+        let dummyCoop = spawnEnemy(
+            kind: .rat,
+            at: CGPoint(x: a4P2Node.position.x + 150,
+                        y: a4P2Node.position.y))
+        dummyCoop.hp = 99999; dummyCoop.maxHP = 99999
+        cooldowns = [:]
+        a4UpdateNewWeapons(dt: 0.016)
+        for _ in 0..<40 { a4UpdateEnemyShots(dt: 0.016) }
+        let pinguinoOK = pinguinoSoloOK && dummyCoop.hp < 99999
+        ok = ok && pinguinoOK; log.append("pinguino=\(pinguinoOK)")
+        print("CLUCK_PINGUINO_\(pinguinoOK ? "ok" : "FALLO") hp=\(dummyP.hp) hp2=\(dummyP2.hp) slow=\(dummyP.slowTimer) evoHielo=\(a4Evolved.contains(.hielo)) coopHp=\(dummyCoop.hp) roster=\(CharacterID.allCases.count)")
+
+        // Ranged armado SIN forzar el flag y en el minuto 0: zorro con
+        // rifle y rata con honda telegrafían (línea+marca) y disparan.
+        smokeCleanField(); elapsed = 0
         let fox = spawnEnemy(kind: .fox,
-                             at: CGPoint(x: playerNode.position.x + 150,
-                                         y: playerNode.position.y + 170))
-        fox.hp = 99999; fox.maxHP = 99999; fox.ranged = true
-        fox.rangedCooldown = 0
-        var sawTelegraph = false
-        for _ in 0..<90 {
-            updateEnemies(dt: 0.016)
-            if fox.rangedTelegraph > 0 { sawTelegraph = true }
-            a4UpdateEnemyShots(dt: 0.016)
+                             at: CGPoint(x: playerNode.position.x,
+                                         y: playerNode.position.y + 260))
+        let foxShot = smokeRangedShot(fox)
+        smokeCleanField(); elapsed = 0
+        let rat = spawnEnemy(kind: .rat,
+                             at: CGPoint(x: playerNode.position.x,
+                                         y: playerNode.position.y + 220))
+        let ratShot = smokeRangedShot(rat)
+        // Cap de tiradores simultáneos (solo/co-op/Luna), no de existencia.
+        let savedRunMode = runMode
+        a4Coop = false; runMode = .normal
+        let capSolo = a4RangedTelegraphCap == 3 && a4RangedShotCap == 9
+        a4Coop = true
+        let capCoop = a4RangedTelegraphCap == 4 && a4RangedShotCap == 13
+        runMode = .bloodMoon
+        let capCoopLuna = a4RangedTelegraphCap == 5 && a4RangedShotCap == 15
+        a4Coop = false
+        let capLuna = a4RangedTelegraphCap == 4 && a4RangedShotCap == 11
+        runMode = savedRunMode; a4Coop = false
+        smokeCleanField(); elapsed = 0
+        var capRats: [Enemy] = []
+        for i in 0..<8 {
+            let capRat = spawnEnemy(
+                kind: .rat,
+                at: CGPoint(x: playerNode.position.x + CGFloat(i % 3 - 1) * 60,
+                            y: playerNode.position.y + 220))
+            capRat.rangedCooldown = 0
+            capRats.append(capRat)
         }
-        let rangedOK = sawTelegraph
-        ok = ok && rangedOK; log.append("ranged=\(rangedOK) shots=\(a4EnemyShots.count)")
+        updateEnemies(dt: 0.016)
+        let aimingNow = capRats.filter { $0.rangedTelegraph > 0 }.count
+        let rangedOK = fox.rangedWeapon == .rifle && rat.rangedWeapon == .slingshot
+            && foxShot.telegraph && foxShot.mark && foxShot.fired && foxShot.attackFrame
+            && ratShot.telegraph && ratShot.mark && ratShot.fired
+            && capSolo && capCoop && capLuna && capCoopLuna
+            && aimingNow == 3 && capRats.allSatisfy { $0.ranged }
+        ok = ok && rangedOK
+        log.append("ranged=\\(rangedOK) foxShots=\\(fox.rangedShotsFired) ratShots=\\(rat.rangedShotsFired) aiming=\\(aimingNow)")
 
         // Eventos + brújula.
         smokeCleanField(); state = .playing; worldNode.isPaused = false
         smokeMode = false
         a4EventDone = []
-        elapsed = 101; a4UpdateEvents()
-        elapsed = 246; a4UpdateEvents()
-        elapsed = 306; a4UpdateEvents()
-        elapsed = 366; a4UpdateEvents()
+        elapsed = 151; a4UpdateEvents()
+        elapsed = 451; a4UpdateEvents()
+        elapsed = 1051; a4UpdateEvents()
+        elapsed = 1351; a4UpdateEvents()
         a4RefreshHUD(dt: 0.016)
         smokeMode = true
         let eventsOK = a4EventDone.count == 4 && !a4Compass.isHidden
         ok = ok && eventsOK; log.append("events=\(a4EventDone.count) compass=\(!a4Compass.isHidden)")
 
         // Co-op: selección, dos joysticks lógicos, down/revive, pausa/exit.
-        a4Coop = true; a4P1Character = .pollo; a4P2Character = .caballo
+        a4Coop = true; a4P1Character = .nutria; a4P2Character = .oveja
         startGame(); smokeCleanField(); elapsed = 200
         a4P2Move = CGPoint(x: -0.8, y: 0.2)
         let p2Before = a4P2Node.position
@@ -1801,7 +2363,7 @@ extension GameScene {
         let reviveOK = !a4P2Down && a4P2HP > 0
         showPause()
         let pauseOK = state == .paused
-        _ = a4Activate("a4Special1")
+            && !a4Activate("a4Special1") && !a4Activate("a4Special2") // nospecial-smoke
         clearOverlay(); worldNode.isPaused = false; state = .playing
         let coopOK = p2Moved && reviveOK && pauseOK
         ok = ok && coopOK; log.append("coop=\(coopOK) p2move=\(p2Moved) revive=\(reviveOK)")
@@ -1811,8 +2373,10 @@ extension GameScene {
         selectedMode = .bloodMoon
         a4Coop = false; a4P1Character = .caona
         startGame(); smokeCleanField()
+        // Caona jugable en Luna, sola: macana en mano, cero mascota.
         let lunaOK = isBloodRun && a4IsUnlocked(.caona)
-            && a4KukuNode.parent != nil
+            && state == .playing && weaponLevel(.macana) == 1
+            && !smokeWorldHasPetNode() && chicks.isEmpty
         ok = ok && lunaOK; log.append("lunaCaona=\(lunaOK)")
         selectedMode = .normal
         a4Coop = false; a4P1Character = .pollo; a4P2Character = .pollo

@@ -32,6 +32,8 @@ if [ "$CLUCK_SMOKE" = "0" ]; then echo "SMOKE: desactivado"; exit 0; fi
 
 cd "$SRCROOT" || exit 1
 echo "===== SMOKE TEST CLUCK OR DIE ====="
+# Sin ataque especial del jugador: guardarraíl de código antes de compilar.
+sh tools/check-no-special.sh || exit 1
 xcodebuild -version | head -2
 
 python3 - <<'PY'
@@ -122,7 +124,7 @@ print("----- CONSOLA DE LA APP -----")
 print((console or "(sin salida)")[-5000:])
 print("----- FIN CONSOLA -----")
 perf = [l for l in (console or "").splitlines()
-        if any(k in l for k in ("CLUCK_PERF", "CLUCK_ATLAS", "CLUCK_SAFE", "SMOKE-APP", "CLUCK_A4", "CLUCK_A5"))]
+        if any(k in l for k in ("CLUCK_PERF", "CLUCK_ATLAS", "CLUCK_SAFE", "SMOKE-APP", "CLUCK_A4", "CLUCK_A5", "CLUCK_NOPET", "CLUCK_RANGED", "CLUCK_LEVELS", "CLUCK_NOSPECIAL", "CLUCK_SYS51", "CLUCK_NUTRIA", "CLUCK_PINGUINO", "CLUCK_BAL51", "CLUCK_HAPTIC"))]
 perf.insert(0, f"simulador: {name} ({runtime})")
 # Avisos que no tumban el build pero hay que ver en el informe: atlas caido
 # a texturas sueltas, reloj bajo la isla, o una fase que no llego a medir.
@@ -143,6 +145,33 @@ a4_faltan = [] if any("CLUCK_A4_ok" in l for l in perf) else ["CLUCK_A4_ok"]
 a4_fallos = [l for l in perf if "CLUCK_A4" in l and "FALLO" in l]
 a5_faltan = [] if any("CLUCK_A5_ok" in l for l in perf) else ["CLUCK_A5_ok"]
 a5_fallos = [l for l in perf if "CLUCK_A5" in l and "FALLO" in l]
+# Sin mascotas/compañeros y armados que disparan de verdad (minuto 0,
+# sin forzar flags en el smoke): si falta el ok o aparece FALLO, no sale.
+nopet_faltan = [] if any("CLUCK_NOPET_ok" in l for l in perf) else ["CLUCK_NOPET_ok"]
+nopet_fallos = [l for l in perf if "CLUCK_NOPET" in l and "FALLO" in l]
+ranged_faltan = [] if any("CLUCK_RANGED_ok" in l for l in perf) else ["CLUCK_RANGED_ok"]
+ranged_fallos = [l for l in perf if "CLUCK_RANGED" in l and "FALLO" in l]
+# Niveles 1-7: cadena de desbloqueo, entorno/colision, jefes con fases.
+levels_faltan = [] if any("CLUCK_LEVELS_ok" in l for l in perf) else ["CLUCK_LEVELS_ok"]
+levels_fallos = [l for l in perf if "CLUCK_LEVELS" in l and "FALLO" in l]
+# Sin ataque especial del jugador (boton/carga/misiones/tienda/stats/save).
+nospecial_faltan = [] if any("CLUCK_NOSPECIAL_ok" in l for l in perf) else ["CLUCK_NOSPECIAL_ok"]
+nospecial_fallos = [l for l in perf if "CLUCK_NOSPECIAL" in l and "FALLO" in l]
+# Sistemas 5.1: evoluciones visuales, elites con nombre, combos, diario/recetario.
+sys51_faltan = [] if any("CLUCK_SYS51_ok" in l for l in perf) else ["CLUCK_SYS51_ok"]
+sys51_fallos = [l for l in perf if "CLUCK_SYS51" in l and "FALLO" in l]
+# Nutria (Alpha 5.1): canon de agua + lanza pegan, evolucion y roster 10.
+nutria_faltan = [] if any("CLUCK_NUTRIA_ok" in l for l in perf) else ["CLUCK_NUTRIA_ok"]
+nutria_fallos = [l for l in perf if "CLUCK_NUTRIA" in l and "FALLO" in l]
+# Pinguino (Alpha 5.1): hielo perfora/frena, nieve salpica, evo y co-op P2.
+pinguino_faltan = [] if any("CLUCK_PINGUINO_ok" in l for l in perf) else ["CLUCK_PINGUINO_ok"]
+pinguino_fallos = [l for l in perf if "CLUCK_PINGUINO" in l and "FALLO" in l]
+# Balance 5.1: partidas 30 min, evento 5/15/25, mini 10/20, final 30.
+bal51_faltan = [] if any("CLUCK_BAL51_ok" in l for l in perf) else ["CLUCK_BAL51_ok"]
+bal51_fallos = [l for l in perf if "CLUCK_BAL51" in l and "FALLO" in l]
+# Vibracion suave 5.1: danio/cofre/evolucion + ajuste on/off.
+haptic_faltan = [] if any("CLUCK_HAPTIC_ok" in l for l in perf) else ["CLUCK_HAPTIC_ok"]
+haptic_fallos = [l for l in perf if "CLUCK_HAPTIC" in l and "FALLO" in l]
 for m in a4_faltan:
     perf.append(f"SMOKE FALLO A4: falta el marcador '{m}'")
 for l in a4_fallos:
@@ -151,6 +180,42 @@ for m in a5_faltan:
     perf.append(f"SMOKE FALLO A5: falta el marcador '{m}'")
 for l in a5_fallos:
     perf.append(f"SMOKE FALLO A5: {l}")
+for m in nopet_faltan:
+    perf.append(f"SMOKE FALLO NOPET: falta el marcador '{m}'")
+for l in nopet_fallos:
+    perf.append(f"SMOKE FALLO NOPET: {l}")
+for m in ranged_faltan:
+    perf.append(f"SMOKE FALLO RANGED: falta el marcador '{m}'")
+for l in ranged_fallos:
+    perf.append(f"SMOKE FALLO RANGED: {l}")
+for m in levels_faltan:
+    perf.append(f"SMOKE FALLO LEVELS: falta el marcador '{m}'")
+for l in levels_fallos:
+    perf.append(f"SMOKE FALLO LEVELS: {l}")
+for m in nospecial_faltan:
+    perf.append(f"SMOKE FALLO NOSPECIAL: falta el marcador '{m}'")
+for l in nospecial_fallos:
+    perf.append(f"SMOKE FALLO NOSPECIAL: {l}")
+for m in sys51_faltan:
+    perf.append(f"SMOKE FALLO SYS51: falta el marcador '{m}'")
+for l in sys51_fallos:
+    perf.append(f"SMOKE FALLO SYS51: {l}")
+for m in nutria_faltan:
+    perf.append(f"SMOKE FALLO NUTRIA: falta el marcador '{m}'")
+for l in nutria_fallos:
+    perf.append(f"SMOKE FALLO NUTRIA: {l}")
+for m in pinguino_faltan:
+    perf.append(f"SMOKE FALLO PINGUINO: falta el marcador '{m}'")
+for l in pinguino_fallos:
+    perf.append(f"SMOKE FALLO PINGUINO: {l}")
+for m in bal51_faltan:
+    perf.append(f"SMOKE FALLO BAL51: falta el marcador '{m}'")
+for l in bal51_fallos:
+    perf.append(f"SMOKE FALLO BAL51: {l}")
+for m in haptic_faltan:
+    perf.append(f"SMOKE FALLO HAPTIC: falta el marcador '{m}'")
+for l in haptic_fallos:
+    perf.append(f"SMOKE FALLO HAPTIC: {l}")
 for m in a31_faltan:
     perf.append(f"SMOKE FALLO A31: falta el marcador '{m}'")
 for l in a31_fallos:
@@ -185,8 +250,8 @@ if recent:
             print("no se pudo leer:", e)
         print("----- FIN CRASH REPORT -----")
 
-if a31_faltan or a31_fallos or a4_faltan or a4_fallos or a5_faltan or a5_fallos:
-    print("SMOKE RESULTADO: FALLO ALPHA 5 (marcadores A31/A4/A5, ver arriba)")
+if a31_faltan or a31_fallos or a4_faltan or a4_fallos or a5_faltan or a5_fallos or nopet_faltan or nopet_fallos or ranged_faltan or ranged_fallos or levels_faltan or levels_fallos or sys51_faltan or sys51_fallos or nospecial_faltan or nospecial_fallos or nutria_faltan or nutria_fallos or pinguino_faltan or pinguino_fallos or bal51_faltan or bal51_fallos or haptic_faltan or haptic_fallos:
+    print("SMOKE RESULTADO: FALLO ALPHA 5.1 (marcadores, ver arriba)")
     sys.exit(1)
 
 if crashed:

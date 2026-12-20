@@ -2,20 +2,24 @@ import SpriteKit
 import UIKit
 
 // MARK: - Alpha 5: sistemas (monedas, mejoras, skins, misiones/logros,
-// niveles Granja/Maizal/Carnicería/Ceiba, jefes Carnicero/Quebrantador).
+// niveles 1-7 Granja/Maizal/Carnicería/Ceiba/Cementerio/Río/Cocina,
+// jefes por nivel; lo nuevo de niveles vive en Levels.swift).
 // Se conecta por hooks mínimos (a5* en GameScene/Alpha4); no toca
 // CharacterID/WeaponID/selección/gun overlay. Todo persiste en
 // UserDefaults con claves cluck.a5.* y degrada sin assets nuevos
 // (a4Icon + tinte sobre arte existente).
 
 enum A5Level: String, CaseIterable {
-    case granja, maizal, carniceria, ceiba
+    case granja, maizal, carniceria, ceiba, cementerio, rio, cocina
     var name: String {
         switch self {
         case .granja: return "1 · LA GRANJA"
-        case .maizal: return "1 · EL MAIZAL"
-        case .carniceria: return "2 · LA CARNICERÍA"
-        case .ceiba: return "3 · LA CEIBA"
+        case .maizal: return "2 · EL MAIZAL"
+        case .carniceria: return "3 · LA CARNICERÍA"
+        case .ceiba: return "4 · LA CEIBA"
+        case .cementerio: return "5 · CEMENTERIO DE LA GRANJA"
+        case .rio: return "6 · RÍO DE BORIKÉN"
+        case .cocina: return "7 · COCINA DEL CHEF"
         }
     }
     var shortName: String {
@@ -24,29 +28,42 @@ enum A5Level: String, CaseIterable {
         case .maizal: return "MAIZAL"
         case .carniceria: return "CARNIC."
         case .ceiba: return "CEIBA"
+        case .cementerio: return "CEMENTERIO"
+        case .rio: return "RÍO"
+        case .cocina: return "COCINA"
         }
     }
     var detail: String {
         switch self {
-        case .granja: return "La noche de siempre. El Chef a las 8:30."
+        case .granja: return "La noche de siempre, granero y cercas."
         case .maizal: return "Filas de maíz, espantapájaros y cuervos."
-        case .carniceria: return "Mesas, ganchos, freezers y sierras. Jefe: El Carnicero."
-        case .ceiba: return "Raíces, corazón, coquíes y sombras. Jefe: El Quebrantador."
+        case .carniceria: return "Mesas, ganchos, freezers y sierras."
+        case .ceiba: return "Raíces, corazón, coquíes y sombras."
+        case .cementerio: return "Tumbas que despiertan, espíritus y niebla."
+        case .rio: return "Corriente que empuja, puentes, cangrejos y palmas."
+        case .cocina: return "Estufas, ollas que hierven y cocineros armados."
         }
     }
     var unlockText: String {
         switch self {
-        case .granja, .maizal: return "Disponible desde el inicio"
-        case .carniceria: return "Sobrevive 6:00 o gana una noche en el Nivel 1"
+        case .granja: return "Disponible desde el inicio"
+        case .maizal: return "Sobrevive 10:00 o gana en La Granja"
+        case .carniceria: return "Sobrevive 15:00 o gana en El Maizal"
         case .ceiba: return "Derrota a El Carnicero en La Carnicería"
+        case .cementerio: return "Derrota a El Quebrantador en La Ceiba"
+        case .rio: return "Derrota a La Llorona en el Cementerio"
+        case .cocina: return "Derrota a El Caimán en el Río de Borikén"
         }
     }
     var coinMult: Double {
         switch self {
         case .granja: return 1.0
-        case .maizal: return 1.15
-        case .carniceria: return 1.30
-        case .ceiba: return 1.60
+        case .maizal: return 1.20
+        case .carniceria: return 1.40
+        case .ceiba: return 1.70
+        case .cementerio: return 1.85
+        case .rio: return 2.10
+        case .cocina: return 2.40
         }
     }
     var music: String {
@@ -55,6 +72,9 @@ enum A5Level: String, CaseIterable {
         case .maizal: return "maizal"
         case .carniceria: return "carniceria"
         case .ceiba: return "ceiba"
+        case .cementerio: return "cementerio"
+        case .rio: return "rio"
+        case .cocina: return "cocina"
         }
     }
 }
@@ -82,7 +102,7 @@ struct A5SkinDef {
 
 struct A5MissionDef {
     var id: String
-    var kind: String              // kills/time/chests/specials/victories
+    var kind: String              // kills/time/chests/victories
     var title: String
     var target: Int
     var reward: Int
@@ -183,6 +203,24 @@ extension GameScene {
             A5SkinDef(id: "lobo", name: "Lobo de Luna", character: .perro,
                       tint: SKColor(red: 0.55, green: 0.6, blue: 0.85, alpha: 1), blend: 0.55,
                       aura: Palette.dimText, badge: "☾",
+                      price: 200, unlockText: "200 monedas"),
+            A5SkinDef(id: "charco", name: "Rey del Charco", character: .sapo,
+                      tint: SKColor(red: 0.3, green: 0.9, blue: 0.75, alpha: 1), blend: 0.45,
+                      aura: Palette.green, badge: "❧",
+                      price: 200, unlockText: "200 monedas"),
+            A5SkinDef(id: "tormenta", name: "Nube de Tormenta", character: .oveja,
+                      tint: SKColor(red: 0.65, green: 0.55, blue: 1, alpha: 1), blend: 0.5,
+                      aura: Palette.xpCyan, badge: "⚡",
+                      price: 200, unlockText: "200 monedas"),
+            A5SkinDef(id: "guardiana", name: "Guardiana de Luna",
+                      character: .nutria,
+                      tint: SKColor(red: 0.45, green: 0.8, blue: 1, alpha: 1),
+                      blend: 0.45, aura: Palette.xpCyan, badge: "☾",
+                      price: 200, unlockText: "200 monedas"),
+            A5SkinDef(id: "glaciar", name: "Glaciar Errante",
+                      character: .pinguino,
+                      tint: SKColor(red: 0.55, green: 0.9, blue: 1, alpha: 1),
+                      blend: 0.45, aura: Palette.xpCyan, badge: "❄",
                       price: 200, unlockText: "200 monedas")
         ]
     }
@@ -192,22 +230,82 @@ extension GameScene {
             A5AchievementDef(id: "k100", kind: "kills", title: "100 derrotados", target: 100, reward: 40),
             A5AchievementDef(id: "k500", kind: "kills", title: "500 derrotados", target: 500, reward: 120),
             A5AchievementDef(id: "k2000", kind: "kills", title: "2.000 derrotados", target: 2000, reward: 400),
-            A5AchievementDef(id: "t600", kind: "time", title: "Sobrevive 10:00 en total", target: 600, reward: 60),
-            A5AchievementDef(id: "t3600", kind: "time", title: "Sobrevive 1 hora en total", target: 3600, reward: 300),
+            A5AchievementDef(id: "t600", kind: "time", title: "Sobrevive 30:00 en total", target: 1800, reward: 80),
+            A5AchievementDef(id: "t3600", kind: "time", title: "Sobrevive 2 horas en total", target: 7200, reward: 300),
             A5AchievementDef(id: "v1", kind: "victories", title: "Primera victoria", target: 1, reward: 150),
             A5AchievementDef(id: "v5", kind: "victories", title: "5 victorias", target: 5, reward: 500),
             A5AchievementDef(id: "c3", kind: "chests", title: "Abre 3 cofres", target: 3, reward: 60),
             A5AchievementDef(id: "c15", kind: "chests", title: "Abre 15 cofres", target: 15, reward: 250),
-            A5AchievementDef(id: "s10", kind: "specials", title: "Usa 10 especiales", target: 10, reward: 60),
-            A5AchievementDef(id: "s50", kind: "specials", title: "Usa 50 especiales", target: 50, reward: 250),
+            A5AchievementDef(id: "c40", kind: "chests", title: "Abre 40 cofres", target: 40, reward: 500),
+            A5AchievementDef(id: "k5000", kind: "kills", title: "5.000 derrotados", target: 5000, reward: 800),
             A5AchievementDef(id: "carnicero", kind: "carnicero", title: "Derrota a El Carnicero", target: 1, reward: 200),
-            A5AchievementDef(id: "quebrantador", kind: "quebrantador", title: "Derrota a El Quebrantador", target: 1, reward: 300)
+            A5AchievementDef(id: "quebrantador", kind: "quebrantador", title: "Derrota a El Quebrantador", target: 1, reward: 300),
+            A5AchievementDef(id: "llorona", kind: "llorona", title: "Derrota a La Llorona", target: 1, reward: 350),
+            A5AchievementDef(id: "caiman", kind: "caiman", title: "Derrota a El Caimán de Borikén", target: 1, reward: 400),
+            A5AchievementDef(id: "cocina", kind: "cocina", title: "Gana en la Cocina del Chef", target: 1, reward: 500)
         ]
     }
 
     // MARK: Persistencia / meta
 
+    /// Migración sin mascotas/compañeros: claves viejas de pet/companion
+    /// se ignoran y se borran sin tocar monedas, desbloqueos ni récords;
+    /// el historial viejo pierde su segmento de maíz de compañeros.
+    /// Pollitos Valientes es un ARMA (no recolecta): no se toca.
+    func a5MigrateLegacyPets() {
+        let d = UserDefaults.standard
+        for key in d.dictionaryRepresentation().keys where key.hasPrefix("cluck.") {
+            let lower = key.lowercased()
+            if lower.contains("companion") || lower.contains("companero")
+                || lower.contains("compañero") || lower.contains(".pet")
+                || lower.contains("kuku") {
+                d.removeObject(forKey: key)
+            }
+        }
+        if let history = d.stringArray(forKey: "cluck.a5.history") {
+            let clean = history.map { entry in
+                entry.components(separatedBy: " · ")
+                    .filter { !$0.lowercased().contains("compañeros")
+                        && !$0.lowercased().contains("companeros") }
+                    .joined(separator: " · ")
+            }
+            if clean != history {
+                d.set(clean, forKey: "cluck.a5.history")
+            }
+        }
+    }
+
+    /// Migración sin ataque especial: borra stats/diarias/reclamos de
+    /// las misiones y logros viejos, cualquier clave cluck.* de tienda
+    /// o ajuste con ese nombre y el segmento del historial. Las monedas
+    /// ya ganadas se quedan; el progreso sin reclamar desaparece.
+    func a5MigrateLegacySpecials() { // nospecial-smoke
+        let d = UserDefaults.standard
+        for key in d.dictionaryRepresentation().keys where key.hasPrefix("cluck.") {
+            let lower = key.lowercased()
+            if lower.contains("special") || lower.contains("especial") // nospecial-smoke
+                || (lower.contains("dailyClaim.")
+                    && (lower.hasSuffix(".s3") || lower.hasSuffix(".s6")))
+                || (lower.contains("achClaim.")
+                    && (lower.hasSuffix(".s10") || lower.hasSuffix(".s50"))) {
+                d.removeObject(forKey: key)
+            }
+        }
+        if let history = d.stringArray(forKey: "cluck.a5.history") {
+            let clean = history.map { entry in
+                entry.components(separatedBy: " · ")
+                    .filter { !$0.lowercased().contains("especiales") } // nospecial-smoke
+                    .joined(separator: " · ")
+            }
+            if clean != history {
+                d.set(clean, forKey: "cluck.a5.history")
+            }
+        }
+    }
+
     func a5LoadMeta() {
+        a5MigrateLegacyPets()
+        a5MigrateLegacySpecials() // nospecial-smoke
         let d = UserDefaults.standard
         a5Coins = max(0, d.integer(forKey: "cluck.a5.coins"))
         for def in a5UpgradeDefs {
@@ -248,20 +346,7 @@ extension GameScene {
     var a5RunLevel: A5Level { A5Level(rawValue: a5RunLevelRaw) ?? .granja }
 
     func a5LevelUnlocked(_ level: A5Level) -> Bool {
-        let d = UserDefaults.standard
-        switch level {
-        case .granja, .maizal:
-            return true   // fresh install: Nivel 1 abierto (Granja y Maizal)
-        case .carniceria:
-            if d.bool(forKey: "cluck.a5.unlock.carniceria") { return true }
-            let normal = loadRecords(.normal)
-            let blood = loadRecords(.bloodMoon)
-            return normal.time >= 360 || blood.time >= 360
-                || normal.victories > 0 || blood.victories > 0
-        case .ceiba:
-            return d.bool(forKey: "cluck.a5.unlock.ceiba")
-                || d.integer(forKey: "cluck.a5.stat.carnicero") > 0
-        }
+        lvlUnlocked(level)
     }
 
     func a5UnlockLevel(_ level: A5Level, announce: Bool = true) {
@@ -313,7 +398,7 @@ extension GameScene {
         d.set(level, forKey: "cluck.a5.upgrade.\(def.id)")
         d.set(true, forKey: "cluck.a5.equip.\(def.id)")
         sound.play("buy", minInterval: 0)
-        notifyHaptic.notificationOccurred(.success)
+        gatedNotify(.success)
         return true
     }
 
@@ -378,7 +463,7 @@ extension GameScene {
         }
         UserDefaults.standard.set(skin.id,
                                   forKey: "cluck.a5.skin.\(character.rawValue)")
-        notifyHaptic.notificationOccurred(.success)
+        gatedNotify(.success)
         return true
     }
 
@@ -395,16 +480,16 @@ extension GameScene {
     /// 3 misiones deterministas por fecha: mismo día, mismas misiones.
     func a5DailyMissions() -> [A5MissionDef] {
         let pool: [A5MissionDef] = [
-            A5MissionDef(id: "k150", kind: "kills", title: "Derrota 150 enemigos", target: 150, reward: 45),
-            A5MissionDef(id: "k300", kind: "kills", title: "Derrota 300 enemigos", target: 300, reward: 80),
-            A5MissionDef(id: "t240", kind: "time", title: "Sobrevive 4:00 en total", target: 240, reward: 40),
-            A5MissionDef(id: "t480", kind: "time", title: "Sobrevive 8:00 en total", target: 480, reward: 75),
+            A5MissionDef(id: "k600", kind: "kills", title: "Derrota 600 enemigos", target: 600, reward: 60),
+            A5MissionDef(id: "k1200", kind: "kills", title: "Derrota 1.200 enemigos", target: 1200, reward: 110),
+            A5MissionDef(id: "t600d", kind: "time", title: "Sobrevive 10:00 en total", target: 600, reward: 50),
+            A5MissionDef(id: "t1200d", kind: "time", title: "Sobrevive 20:00 en total", target: 1200, reward: 90),
             A5MissionDef(id: "c1", kind: "chests", title: "Abre 1 cofre", target: 1, reward: 50),
             A5MissionDef(id: "c2", kind: "chests", title: "Abre 2 cofres", target: 2, reward: 90),
-            A5MissionDef(id: "s3", kind: "specials", title: "Usa 3 especiales", target: 3, reward: 40),
-            A5MissionDef(id: "s6", kind: "specials", title: "Usa 6 especiales", target: 6, reward: 75),
-            A5MissionDef(id: "v1", kind: "victories", title: "Gana una noche", target: 1, reward: 150),
-            A5MissionDef(id: "k80", kind: "kills", title: "Derrota 80 enemigos", target: 80, reward: 30)
+            A5MissionDef(id: "cofres3", kind: "chests", title: "Abre 3 cofres", target: 3, reward: 120),
+            A5MissionDef(id: "t1800d", kind: "time", title: "Sobrevive 30:00 en total", target: 1800, reward: 140),
+            A5MissionDef(id: "v1", kind: "victories", title: "Gana una partida de 30 min", target: 1, reward: 200),
+            A5MissionDef(id: "k300d", kind: "kills", title: "Derrota 300 enemigos", target: 300, reward: 40)
         ]
         var seed: UInt64 = 1469598103934665603
         for byte in a5TodayKey().utf8 {
@@ -435,7 +520,7 @@ extension GameScene {
         UserDefaults.standard.integer(forKey: "cluck.a5.stat.\(kind)")
     }
 
-    /// Único embudo de progreso: kills/tiempo/cofres/especiales/victorias
+    /// Único embudo de progreso: kills/tiempo/cofres/victorias
     /// (y jefes). Recompensa automática una sola vez por misión/logro.
     func a5AddProgress(_ kind: String, _ amount: Int) {
         if amount <= 0 { return }
@@ -566,6 +651,14 @@ extension GameScene {
         let shell = a5ScreenShell(title: "MEJORAS",
                                   sub: "Permanentes · compra y equipa con monedas")
         let w = size.width
+        let weaponsButton = makeButton(id: "sys51GuideUpgrades",
+                                       text: "⚔ ARMAS", width: 118,
+                                       height: 42, fill: Palette.wood,
+                                       fontSize: 15,
+                                       textColor: Palette.gold)
+        weaponsButton.position = CGPoint(x: w / 2 - 72, y: shell.top - 24)
+        weaponsButton.zPosition = 4
+        overlayNode.addChild(weaponsButton)
         let rowH: CGFloat = min(82, max(64, (size.height - 330) / 5))
         var y = shell.top - 118
         for def in a5UpgradeDefs {
@@ -750,6 +843,13 @@ extension GameScene {
         let shell = a5ScreenShell(title: "MISIONES",
                                   sub: "Diarias de hoy · recompensa automática")
         let w = size.width
+        let diaryButton = makeButton(id: "sys51GuideMissions",
+                                     text: "📖 DIARIO", width: 118,
+                                     height: 42, fill: Palette.wood,
+                                     fontSize: 15, textColor: Palette.gold)
+        diaryButton.position = CGPoint(x: w / 2 - 72, y: shell.top - 24)
+        diaryButton.zPosition = 4
+        overlayNode.addChild(diaryButton)
         var y = shell.top - 112
         for mission in a5DailyMissions() {
             let progress = min(mission.target, a5DailyProgress(mission.kind))
@@ -822,66 +922,7 @@ extension GameScene {
     }
 
     func a5ShowLevels() {
-        a5CurrentScreenRaw = "levels"
-        let shell = a5ScreenShell(title: "NIVELES",
-                                  sub: "Elige dónde defender la granja")
-        let w = size.width
-        let icons: [A5Level: String] = [
-            .granja: "barn", .maizal: a4Icon("corn_stalk", fallback: "corn"),
-            .carniceria: "chef1", .ceiba: "tree"
-        ]
-        var y = shell.top - 104
-        for level in A5Level.allCases {
-            let unlocked = a5LevelUnlocked(level)
-            let isSelected = a5SelectedLevel == level
-            let cardH: CGFloat = 104
-            let panel = makePanel(width: w - 28, height: cardH,
-                                  fill: isSelected ? Palette.panelSoft : Palette.panel,
-                                  stroke: isSelected ? Palette.gold : Palette.goldDark,
-                                  radius: 16, lineWidth: isSelected ? 3 : 1.6)
-            panel.position = CGPoint(x: 0, y: y - cardH / 2)
-            panel.zPosition = 1
-            overlayNode.addChild(panel)
-            let icon = makeSprite(icons[level] ?? "barn", size: 62)
-            icon.position = CGPoint(x: -w / 2 + 58, y: panel.position.y)
-            icon.zPosition = 2
-            if !unlocked {
-                icon.color = .black
-                icon.colorBlendFactor = 0.65
-                icon.alpha = 0.7
-            }
-            overlayNode.addChild(icon)
-            let name = makeLabel(unlocked ? level.name : "🔒 \(level.name)",
-                                 size: 17,
-                                 color: unlocked ? Palette.cream : Palette.dimText,
-                                 align: .left)
-            place(name, at: CGPoint(x: -w / 2 + 102, y: panel.position.y + 30))
-            name.zPosition = 2
-            overlayNode.addChild(name)
-            let detail = makeTextBlock(unlocked ? level.detail : level.unlockText,
-                                       size: 14.5,
-                                       color: unlocked ? Palette.dimText : Palette.gold,
-                                       font: Fonts.demi, align: .left,
-                                       maxWidth: w - 140, maxHeight: 52)
-            detail.position = CGPoint(x: -w / 2 + 102, y: panel.position.y - 14)
-            detail.zPosition = 2
-            overlayNode.addChild(detail)
-            if isSelected {
-                let badge = makeLabel("ELEGIDO", size: 13, color: Palette.gold,
-                                      align: .right)
-                place(badge, at: CGPoint(x: w / 2 - 30, y: panel.position.y + 34))
-                badge.zPosition = 2
-                overlayNode.addChild(badge)
-            }
-            let hit = SKNode()
-            hit.addChild(SKSpriteNode(color: .clear,
-                                      size: CGSize(width: w - 28, height: cardH)))
-            hit.position = panel.position
-            hit.zPosition = 4
-            overlayNode.addChild(hit)
-            buttons.append((id: "a5Level-\(level.rawValue)", node: hit))
-            y -= cardH + 14
-        }
+        lvlShowLevels()
     }
 
     func a5RedrawCurrentScreen() {
@@ -892,11 +933,13 @@ extension GameScene {
         case "levels": a5ShowLevels()
         case "settings": a5ShowSettings()
         case "history": a5ShowHistory()
+        case "guide": sys51ShowGuide()
         default: showMenu()
         }
     }
 
     func a5Activate(_ id: String) -> Bool {
+        if sys51Activate(id) { return true }   // recetario/diario/combos
         switch id {
         case "a5MenuUpgrades":
             sound.play("ui_open", minInterval: 0); a5ShowUpgrades(); return true
@@ -920,6 +963,16 @@ extension GameScene {
                        minInterval: 0, volume: 0.8)
             if a5CurrentScreenRaw == "settings" { a5ShowSettings() }
             else { showMenu() }
+            return true
+        case "a5ToggleHaptics":
+            hapticsEnabled = !hapticsEnabled
+            UserDefaults.standard.set(hapticsEnabled, forKey: "cluck.haptics")
+            sound.play("tap", minInterval: 0)
+            if hapticsEnabled {
+                lastSoftHapticTime = 0
+                softHaptic("ajuste", intensity: 0.5)
+            }
+            if a5CurrentScreenRaw == "settings" { a5ShowSettings() }
             return true
         case "a5ToggleCoop":
             a4Coop = !a4Coop
@@ -1036,12 +1089,9 @@ extension GameScene {
             ? a5SelectedLevelRaw : "granja"
         a5RunKillsSeen = 0
         a5RunChests = 0
-        a5RunSpecials = 0
         a5RunCoinsEarned = 0
         a5EndCommitted = false
         a5PrevChestChoice = false
-        a5PrevSpecial1 = 0
-        a5PrevSpecial2 = 0
         a5TimeCarry = 0
         a5ProgressFlushTimer = 0
         a5CrowTimer = 14
@@ -1072,7 +1122,6 @@ extension GameScene {
         a5WeatherParticles = []
         a5RunDamage = 0
         a5EnemyHPSeen = [:]
-        a5CompanionCorn = 0
 
         // Mejoras permanentes aplicadas al arrancar (vida llena con bonus,
         // rerolls extra; velocidad/imán/suerte viven en los derivados).
@@ -1080,16 +1129,17 @@ extension GameScene {
         if a4Coop { a4P2HP = a4P2MaxHP }
         rerollsLeft += a5BonusRerolls
 
+        lvlStartRun()
         a5BuildSkinVisuals()
-        a5BuildCompanions()
         a5PlaceLevelChests()
         a5BuildBossBar()
         a5BuildTint()
         a5UpdateEnvironment(dt: 0, force: true)
-        sound.play("special_\(a4P1Character.rawValue)", minInterval: 0, volume: 0.7)
         sound.playMusic(a5DesiredMusic())
         if a5RunLevel != .granja {
-            showBanner(a5RunLevel.name, sub: a5RunLevel.detail, color: Palette.gold)
+            showBanner(a5RunLevel.name,
+                       sub: "\(a5RunLevel.detail) Evento 5:00 · mini 10:00 · final 30:00: \(a5RunLevel.bossName).",
+                       color: Palette.gold)
         }
     }
 
@@ -1099,18 +1149,17 @@ extension GameScene {
         // Progreso que solo se sabe al final.
         if victory { a5AddProgress("victories", 1) }
         a5AddProgress("runs", 1)
-        if elapsed >= 360 && (a5RunLevel == .granja || a5RunLevel == .maizal) {
-            a5UnlockLevel(.carniceria, announce: false)
+        lvlEndUnlocks(victory: victory)
+        if victory && a5RunLevel == .cocina {
+            a5AddProgress("cocina", 1)
         }
-        if victory && (a5RunLevel == .granja || a5RunLevel == .maizal) {
-            a5UnlockLevel(.carniceria, announce: false)
-        }
-        // Monedas de la corrida: kills/tiempo/cofres/especiales/victoria,
+        // Monedas de la corrida: kills/tiempo/cofres/victoria,
         // con multiplicador de nivel. Nunca cero si jugaste de verdad.
         var earned = kills / 4 + Int(elapsed / 30.0)
-            + a5RunChests * 15 + a5RunSpecials * 2
-            + (victory ? 120 : 0)
-        earned = Int(Double(earned) * a5RunLevel.coinMult)
+            + a5RunChests * 15 + miniBossesDefeated * 40
+            + (victory ? 180 : 0)
+        earned = Int(Double(earned) * a5RunLevel.coinMult
+                     * (isBloodRun ? Balance.lunaCoinMult : 1.0))
         if elapsed > 30 { earned = max(earned, 5) }
         a5RunCoinsEarned = earned
         if earned > 0 {
@@ -1129,11 +1178,8 @@ extension GameScene {
         if state == .menu || state == .splash || state == .ended {
             return "menu"
         }
-        if a5BossKindRaw == "quebrantador", let boss = a5BossEnemy, !boss.dead {
-            return "quebrantador"
-        }
-        if a5BossKindRaw == "carnicero", let boss = a5BossEnemy, !boss.dead {
-            return "carniceria"
+        if !a5BossKindRaw.isEmpty, let boss = a5BossEnemy, !boss.dead {
+            return lvlBossMusic(a5BossKindRaw)
         }
         if let chef = boss, !chef.dead { return "chef" }
         if let mini = activeMiniBoss, !mini.dead { return "mini" }
@@ -1162,24 +1208,11 @@ extension GameScene {
             a5AddProgress("chests", 1)
         }
         a5PrevChestChoice = chestChoiceActive
-        if a5PrevSpecial1 >= 99 && a4P1Special < 50 {
-            a5RunSpecials += 1
-            a5AddProgress("specials", 1)
-            sound.play("special_\(a4P1Character.rawValue)", minInterval: 0)
-        }
-        a5PrevSpecial1 = a4P1Special
-        if a4Coop && a5PrevSpecial2 >= 99 && a4P2Special < 50 {
-            a5RunSpecials += 1
-            a5AddProgress("specials", 1)
-            sound.play("special_\(a4P2Character.rawValue)", minInterval: 0)
-        }
-        a5PrevSpecial2 = a4P2Special
 
         // --- Entorno por nivel + peligros + jefes ---
         a5TrackDamage()
         a5UpdateEnvironment(dt: dt, force: false)
         a5UpdateWeather(dt: dt)
-        a5UpdateCompanions(dt: dt)
         a5UpdateLegendary(dt: dt)
         a5UpdateHazards(dt: dt)
         a5UpdateBoss(dt: dt)
@@ -1237,6 +1270,9 @@ extension GameScene {
         case .maizal: color = SKColor(red: 0.10, green: 0.28, blue: 0.08, alpha: 0.14)
         case .carniceria: color = SKColor(red: 0.30, green: 0.34, blue: 0.38, alpha: 0.16)
         case .ceiba: color = SKColor(red: 0.05, green: 0.30, blue: 0.20, alpha: 0.15)
+        case .cementerio: color = SKColor(red: 0.16, green: 0.14, blue: 0.30, alpha: 0.20)
+        case .rio: color = SKColor(red: 0.05, green: 0.30, blue: 0.38, alpha: 0.15)
+        case .cocina: color = SKColor(red: 0.38, green: 0.20, blue: 0.08, alpha: 0.16)
         case .granja: color = .clear
         }
         a5TintNode = SKSpriteNode(color: color,
@@ -1293,8 +1329,7 @@ extension GameScene {
             setBar(a5BossBarBack, a5BossBarFill, x: -barW / 2, y: 0, width: barW)
             fillBar(a5BossBarFill, width: barW,
                     fraction: bossEnemy.hp / max(1, bossEnemy.maxHP))
-            let name = a5BossKindRaw == "quebrantador"
-                ? "EL QUEBRANTADOR" : "EL CARNICERO"
+            let name = lvlBossDisplayName(a5BossKindRaw)
             if a5BossBarLabel.text != name { a5BossBarLabel.text = name }
             place(a5BossBarLabel, at: CGPoint(x: 0, y: 22))
         } else {
@@ -1320,6 +1355,7 @@ extension GameScene {
         enemy.sprite.colorBlendFactor = blend
         enemy.baseColor = tint
         enemy.baseBlend = blend
+        sys51TagRestyled(enemy, badge: badge)   // diario de enemigos
         if !badge.isEmpty {
             let label = makeLabel(badge, size: 12, color: Palette.gold)
             place(label, at: CGPoint(x: 0, y: height * 0.58))
@@ -1331,8 +1367,7 @@ extension GameScene {
 
     func a5SpawnCrow(at point: CGPoint) -> Enemy {
         let crow = spawnEnemy(kind: .bat, at: point, allowElite: false)
-        crow.ranged = true
-        crow.rangedCooldown = Double.random(in: 1.0...2.0)
+        a4ArmEnemy(crow, weapon: .crowSpit)   // cuervo armado: escupe
         crow.hp *= 1.25; crow.maxHP = crow.hp
         a5Restyle(crow, prefix: "crow",
                   tint: SKColor(red: 0.16, green: 0.14, blue: 0.30, alpha: 1),
@@ -1344,11 +1379,11 @@ extension GameScene {
 
     func a5SpawnCarniceroRanged(at point: CGPoint) -> Enemy {
         let enemy = spawnEnemy(kind: .fox, at: point, allowElite: false)
-        enemy.ranged = true
-        enemy.rangedCooldown = Double.random(in: 1.2...2.2)
+        // Arte de carnicero con cuchillo: lanza el cuchillo, no rifle.
+        a4ArmEnemy(enemy, weapon: .cleaver)
         enemy.hp *= 1.5; enemy.maxHP = enemy.hp
         enemy.damage *= 1.15
-        a5Restyle(enemy, prefix: "chef",
+        a5Restyle(enemy, prefix: UIImage(named: "butcher1") != nil ? "butcher" : "chef",
                   tint: SKColor(red: 1, green: 0.88, blue: 0.88, alpha: 1),
                   blend: 0.35, height: 76, badge: "CARNICERO")
         return enemy
@@ -1356,8 +1391,7 @@ extension GameScene {
 
     func a5SpawnSombra(at point: CGPoint) -> Enemy {
         let enemy = spawnEnemy(kind: .bat, at: point, allowElite: false)
-        enemy.ranged = true
-        enemy.rangedCooldown = Double.random(in: 1.4...2.4)
+        a4ArmEnemy(enemy, weapon: .shadowBolt)   // sombra armada: rayo
         enemy.hp *= 1.4; enemy.maxHP = enemy.hp
         a5Restyle(enemy, prefix: nil,
                   tint: SKColor(red: 0.05, green: 0.05, blue: 0.14, alpha: 1),
@@ -1384,6 +1418,9 @@ extension GameScene {
         switch kind {
         case "saw": iconName = a4Icon("saw", fallback: "star")
         case "root": iconName = a4Icon("roots", fallback: "weapon_roots")
+        case "grave": iconName = a4Icon("lvl_grave_mound", fallback: "hay")
+        case "splash": iconName = a4Icon("lvl_river_rock", fallback: "rock")
+        case "fire": iconName = a4Icon("lvl_stove", fallback: "star")
         default: iconName = "bat1"
         }
         let icon = makeSprite(iconName, size: radius * 0.9)
@@ -1401,7 +1438,15 @@ extension GameScene {
                               kind: kind, timer: telegraph)
         hazard.damage = damage
         a5Hazards.append(hazard)
-        sound.play(kind == "saw" ? "saw" : "root", minInterval: 0.25, volume: 0.65)
+        let hazardSound: String
+        switch kind {
+        case "saw": hazardSound = "saw"
+        case "grave": hazardSound = "grave"
+        case "splash": hazardSound = "splash"
+        case "fire": hazardSound = "stove_fire"
+        default: hazardSound = "root"
+        }
+        sound.play(hazardSound, minInterval: 0.25, volume: 0.65)
     }
 
     func a5UpdateHazards(dt: Double) {
@@ -1414,7 +1459,9 @@ extension GameScene {
                 hazard.struck = true
                 anyDone = true
                 spawnRing(at: hazard.point, radius: hazard.radius,
-                          color: hazard.kind == "saw" ? Palette.xpCyan : Palette.green,
+                          color: hazard.kind == "fire" ? Palette.lantern
+                              : (hazard.kind == "saw" || hazard.kind == "splash"
+                                 ? Palette.xpCyan : Palette.green),
                           duration: 0.35, lineWidth: 7, fillAlpha: 0.18)
                 if !a4P1Down
                     && vDist(playerNode.position, hazard.point) < hazard.radius {
@@ -1433,40 +1480,38 @@ extension GameScene {
     // MARK: Jefes A5 (Carnicero / Quebrantador)
 
     func a5MaybeSpawnBosses() {
-        if smokeMode { return }
-        if a5RunLevel == .carniceria && !a5CarniceroDone && elapsed >= 420 {
-            a5SpawnBoss(kind: "carnicero")
-        }
-        if a5RunLevel == .ceiba && !a5QuebrantadorDone && elapsed >= 360 {
-            a5SpawnBoss(kind: "quebrantador")
-        }
-        // Secreto de Luna: la corrupción despierta al Quebrantador a los
-        // 5:00 en cualquier nivel de Luna de Sangre.
-        if isBloodRun && a5RunLevel != .ceiba && !a5QuebrantadorDone
-            && elapsed >= 300 {
-            a5SpawnBoss(kind: "quebrantador")
-        }
+        lvlMaybeSpawnBosses()
     }
 
     @discardableResult
     func a5SpawnBoss(kind: String) -> Enemy {
+        if kind == "llorona" || kind == "caiman" {
+            return lvlSpawnBoss(kind: kind)
+        }
         let angle = randF(0, CGFloat.pi * 2)
         let point = CGPoint(x: playerNode.position.x + cos(angle) * 430,
                             y: playerNode.position.y + sin(angle) * 430)
         // Kind .raccoon a propósito: .chef cerraría la corrida al caer.
         let bossEnemy = spawnEnemy(kind: .raccoon, at: point, allowElite: false)
         bossEnemy.elite = false
-        bossEnemy.ranged = false
+        // Armado según su arte, con cooldown de jefe (ver a4ArmEnemy):
+        // Quebrantador = rayo de sombra, Carnicero = cuchillo lanzado.
+        a4ArmEnemy(bossEnemy, weapon: kind == "quebrantador" ? .shadowBolt : .cleaver)
         bossEnemy.guardBrokenTimer = 99999   // sin placa: no es un mapache
         bossEnemy.guardNode?.isHidden = true
-        let coopMult = a4Coop ? 1.5 : 1.0
+        let coopMult = (a4Coop ? 1.60 : 1.0)
+            * (isBloodRun ? 1.18 : 1.0) * a51Knobs.boss
         if kind == "quebrantador" {
             a5QuebrantadorDone = true
-            bossEnemy.hp = (a5RunLevel == .ceiba ? 9500 : 8500) * coopMult
-            bossEnemy.speed = 82
-            bossEnemy.damage = 30
+            // Final Ceiba 30:00: 14.200 x perilla nivel; secreto Luna
+            // 15:00 (fuera de Ceiba): 8.200, sin perilla de jefe final.
+            bossEnemy.hp = a5RunLevel == .ceiba
+                ? 14200 * coopMult
+                : 8200 * (a4Coop ? 1.60 : 1.0) * 1.12
+            bossEnemy.speed = 84
+            bossEnemy.damage = isBloodRun ? 36 : 34
             bossEnemy.radius = 48
-            bossEnemy.xpValue = 60
+            bossEnemy.xpValue = 80
             a5Restyle(bossEnemy, prefix: "quebrantador",
                       tint: SKColor(red: 0.35, green: 0.16, blue: 0.55, alpha: 1),
                       blend: UIImage(named: "quebrantador1") != nil ? 0.3 : 0.65,
@@ -1482,12 +1527,13 @@ extension GameScene {
             sound.play("corruption", minInterval: 0)
         } else {
             a5CarniceroDone = true
-            bossEnemy.hp = 7000 * coopMult
-            bossEnemy.speed = 96
-            bossEnemy.damage = 28
+            bossEnemy.hp = 13800 * coopMult   // final 30:00 x perilla nivel
+            bossEnemy.speed = 98
+            bossEnemy.damage = isBloodRun ? 36 : 32
             bossEnemy.radius = 44
-            bossEnemy.xpValue = 50
-            a5Restyle(bossEnemy, prefix: "chef",
+            bossEnemy.xpValue = 70
+            a5Restyle(bossEnemy,
+                      prefix: UIImage(named: "butcher1") != nil ? "butcher" : "chef",
                       tint: SKColor(red: 1, green: 0.82, blue: 0.82, alpha: 1),
                       blend: 0.4, height: 190, badge: "★★★")
             showBanner("¡EL CARNICERO!",
@@ -1496,6 +1542,7 @@ extension GameScene {
             sound.play("cleaver", minInterval: 0)
         }
         bossEnemy.maxHP = bossEnemy.hp
+        bossEnemy.rangedCooldown += 1.2   // primer tiro de jefe, con aviso
         a5BossEnemy = bossEnemy
         a5BossKindRaw = kind
         a5BossRewarded = false
@@ -1532,65 +1579,65 @@ extension GameScene {
         let stage = fraction <= 0.33 ? 2 : (fraction <= 0.66 ? 1 : 0)
         if stage > a5BossSummonStage {
             a5BossSummonStage = stage
-            for i in 0..<3 {
-                let angle = CGFloat(i) * 2.1 + randF(0, 0.6)
-                let point = CGPoint(x: bossEnemy.position.x + cos(angle) * 150,
-                                    y: bossEnemy.position.y + sin(angle) * 150)
-                if a5BossKindRaw == "quebrantador" {
-                    _ = a5SpawnSombra(at: point)
-                } else {
-                    _ = a5SpawnCarniceroRanged(at: point)
-                }
-            }
-            showBanner(a5BossKindRaw == "quebrantador"
-                           ? "¡EL QUEBRANTADOR LLAMA SOMBRAS!"
-                           : "¡EL CARNICERO LLAMA A LOS SUYOS!",
-                       sub: "", color: Palette.red)
+            _ = lvlBossPhase(kind: a5BossKindRaw, stage: stage,
+                             bossEnemy: bossEnemy)
         }
         a5BossAttackTimer -= dt
         if a5BossAttackTimer <= 0 {
             a5BossAttackTimer = fraction <= 0.33 ? 2.4 : 3.2
-            let hazardKind = a5BossKindRaw == "quebrantador" ? "root" : "saw"
+            let hazardKind = lvlBossHazardKind(a5BossKindRaw)
             let targets = a4AlivePlayerPositions()
             for target in targets {
                 a5SpawnHazard(at: target, radius: 92, kind: hazardKind,
-                              telegraph: 0.9, damage: 24)
+                              telegraph: 0.9, damage: 24 * a51Knobs.damage
+                                  * (isBloodRun ? 1.15 : 1.0))
             }
             for _ in 0..<2 {
                 let offset = CGPoint(x: randF(-260, 260), y: randF(-260, 260))
                 a5SpawnHazard(at: vAdd(playerNode.position, offset),
                               radius: 84, kind: hazardKind,
-                              telegraph: 1.05, damage: 22)
+                              telegraph: 1.05, damage: 22 * a51Knobs.damage
+                                  * (isBloodRun ? 1.15 : 1.0))
             }
         }
     }
 
     func a5RewardBoss(kind: String, at point: CGPoint) {
+        if lvlRewardBoss(kind: kind, at: point) { return }
         burstFeathers(at: point, count: 26, spread: 230)
         spawnRing(at: point, radius: 210, color: Palette.gold,
                   duration: 0.7, lineWidth: 10, fillAlpha: 0.16)
         dropPickup(.chest, at: point)
         a5UnlockLegendary(for: kind == "quebrantador" ? .ceiba : .carniceria)
+        let lunaReward = isBloodRun ? 1.5 : 1.0
         if kind == "quebrantador" {
             a5AddProgress("quebrantador", 1)
-            a5AddCoins(250, reason: "El Quebrantador cayó")
+            let coins = Int(250 * lunaReward)
+            a5AddCoins(coins, reason: "El Quebrantador cayó")
             a4Unlock(.caona, reason: "¡CAONA DESBLOQUEADA!")
             UserDefaults.standard.set(true,
                 forKey: "cluck.a5.skinOwned.caona.ceiba")
+            if a5RunLevel == .ceiba {
+                a5UnlockLevel(.cementerio, announce: false)
+            }
             showBanner("¡QUEBRANTADOR DERROTADO!",
-                       sub: "+250 monedas · Caona y skin Ceiba desbloqueadas",
+                       sub: a5RunLevel == .ceiba
+                           ? "+\(coins) monedas · Nivel 5 Cementerio desbloqueado"
+                           : "+\(coins) monedas · Caona y skin Ceiba desbloqueadas",
                        color: Palette.gold)
         } else {
             a5AddProgress("carnicero", 1)
-            a5AddCoins(200, reason: "El Carnicero cayó")
+            let coins = Int(200 * lunaReward)
+            a5AddCoins(coins, reason: "El Carnicero cayó")
             a5UnlockLevel(.ceiba, announce: false)
             showBanner("¡CARNICERO DERROTADO!",
-                       sub: "+200 monedas · Nivel 3 La Ceiba desbloqueado",
+                       sub: "+\(coins) monedas · Nivel 4 La Ceiba desbloqueado",
                        color: Palette.gold)
         }
         sound.play("unlock", minInterval: 0)
-        notifyHaptic.notificationOccurred(.success)
+        gatedNotify(.success)
         shake(8)
+        lvlBossVictory(kind: kind)
     }
 }
 
@@ -1610,10 +1657,12 @@ extension GameScene {
     func a5UpdateEnvironment(dt: Double, force: Bool) {
         switch a5RunLevel {
         case .granja:
-            return
+            lvlTimedEvents()
         case .maizal:
+            lvlTimedEvents()
             a5UpdateMaizal(dt: dt)
         case .carniceria:
+            lvlTimedEvents()
             a5UpdateInterior(dt: dt, force: force)
             // Sierras ambientales telegrafiadas + carniceros ranged.
             a5HazardTimer -= dt
@@ -1631,6 +1680,7 @@ extension GameScene {
                 }
             }
         case .ceiba:
+            lvlTimedEvents()
             a5UpdateCeiba(dt: dt, force: force)
             a5CrowTimer -= dt
             if a5CrowTimer <= 0 && !smokeMode {
@@ -1644,6 +1694,12 @@ extension GameScene {
                 a5CoquiTimer = Double.random(in: 3.5...7)
                 sound.play("coqui", minInterval: 0, volume: 0.55)
             }
+        case .cementerio:
+            lvlUpdateCementerio(dt: dt, force: force)
+        case .rio:
+            lvlUpdateRio(dt: dt, force: force)
+        case .cocina:
+            lvlUpdateCocina(dt: dt, force: force)
         }
     }
 
@@ -1728,13 +1784,16 @@ extension GameScene {
                 hat.position = CGPoint(x: 0, y: 104)
                 hat.alpha = UIImage(named: "scarecrow") != nil ? 0 : 0.9
                 node.addChild(hat)
-                worldNode.addChild(node)
-                a5Scarecrows.append(A5Scarecrow(node: node, cell: key))
+                let prop = lvlRegisterProp(node: node, sprite: sprite,
+                                           center: point, radius: 26,
+                                           kind: "scarecrow")
+                a5Scarecrows.append(A5Scarecrow(node: prop.node, cell: key))
             }
         }
         for scarecrow in a5Scarecrows where !scarecrow.awake {
             let point = scarecrow.node.position
             if vDist(point, player) > 1500 {
+                lvlRemoveProp(near: point)
                 scarecrow.node.removeFromParent()
                 scarecrow.awake = true   // reciclado: la celda puede renacer
                 continue
@@ -1742,8 +1801,10 @@ extension GameScene {
             if vDist(point, player) < 175 && state == .playing && !smokeMode {
                 scarecrow.awake = true
                 a5AwakenedCells.insert(scarecrow.cell)
+                lvlRemoveProp(near: point)
                 scarecrow.node.removeFromParent()
                 let enemy = spawnEnemy(kind: .raccoon, at: point, allowElite: false)
+                a4DisarmEnemy(enemy)   // espantapájaros: sin arma, cuerpo a cuerpo
                 enemy.hp *= 2.4; enemy.maxHP = enemy.hp
                 enemy.speed = 118
                 enemy.damage *= 1.2
@@ -1780,6 +1841,7 @@ extension GameScene {
         let key = "carniceria-\(centerX),\(centerY)"
         if !force && key == a5EnvCellKey { return }
         a5EnvCellKey = key
+        lvlClearLevelProps()
         for node in a5EnvNodes { node.removeFromParent() }
         a5EnvNodes = []
         for dx in -1...1 {
@@ -1817,8 +1879,12 @@ extension GameScene {
                     leg.position = CGPoint(x: CGFloat(legX), y: -52)
                     table.addChild(leg)
                 }
-                worldNode.addChild(table)
-                a5EnvNodes.append(table)
+                lvlRegisterProp(
+                    node: table, sprite: top, center: table.position,
+                    rect: CGRect(x: table.position.x - 82,
+                                 y: table.position.y - 34,
+                                 width: 164, height: 62),
+                    kind: "butcher_table")
                 // Freezer con luz fría.
                 let freezer = SKNode()
                 freezer.position = CGPoint(
@@ -1844,8 +1910,12 @@ extension GameScene {
                 place(frost, at: CGPoint(x: 0, y: 18))
                 frost.zPosition = 2
                 freezer.addChild(frost)
-                worldNode.addChild(freezer)
-                a5EnvNodes.append(freezer)
+                lvlRegisterProp(
+                    node: freezer, sprite: body, center: freezer.position,
+                    rect: CGRect(x: freezer.position.x - 50,
+                                 y: freezer.position.y - 72,
+                                 width: 100, height: 62),
+                    kind: "freezer")
                 // Gancho colgante con cadena.
                 let hook = SKNode()
                 hook.position = CGPoint(
@@ -1881,6 +1951,7 @@ extension GameScene {
         let key = "ceiba-\(centerX),\(centerY)"
         if force || key != a5EnvCellKey {
             a5EnvCellKey = key
+            lvlClearLevelProps()
             for node in a5EnvNodes { node.removeFromParent() }
             a5EnvNodes = []
             for dx in -1...1 {
@@ -1900,8 +1971,14 @@ extension GameScene {
                     roots.zPosition = depthZ(forY: roots.position.y) - 1
                     roots.color = SKColor(red: 0.4, green: 0.85, blue: 0.55, alpha: 1)
                     roots.colorBlendFactor = UIImage(named: "roots") != nil ? 0.12 : 0.35
-                    worldNode.addChild(roots)
-                    a5EnvNodes.append(roots)
+                    let rootsNode = SKNode()
+                    let rootsCenter = roots.position
+                    roots.removeFromParent()
+                    roots.position = .zero
+                    rootsNode.addChild(roots)
+                    lvlRegisterProp(node: rootsNode, sprite: roots,
+                                    center: rootsCenter, radius: 52,
+                                    kind: "ceiba_roots")
                     // Coquí: ranita verde que salta en su hoja.
                     let coqui = SKNode()
                     coqui.position = CGPoint(
@@ -1956,7 +2033,7 @@ extension GameScene {
             if vDist(node.position, player) < 62 && state == .playing {
                 a5HeartCellsUsed.insert(name)
                 node.removeFromParent()
-                let healed = min(35, max(0, maxHP - hp))
+                let healed = min(28, max(0, maxHP - hp))
                 hp = min(maxHP, hp + 35)
                 floatingText(healed > 0.5 ? "CORAZÓN +\(Int(healed.rounded()))"
                                           : "CORAZÓN DE LA CEIBA",
@@ -1977,6 +2054,11 @@ extension GameScene {
     // velos oscuros; Dynamic Island seguro vía safeTop/safeBottom.
 
     func a5ShowMainMenu() {
+        // Alpha 5.1: menú opción 1 de William (MenuAlpha51.swift). El
+        // menú Alpha 5 de abajo queda como respaldo, igual que showMenu()
+        // conserva el suyo.
+        a51ShowMainMenu()
+        return
         sound.setMusicDucked(false)
         a5LoadMeta()
         state = .menu
@@ -2204,7 +2286,7 @@ extension GameScene {
         place(levelLabel, at: CGPoint(x: 0, y: max(bottom + 34, rowY - 42)))
         levelLabel.zPosition = 3
         overlayNode.addChild(levelLabel)
-        let version = makeLabel("Alpha 5 · 0.5.0 · Vankonig Studios", size: 12,
+        let version = makeLabel("Alpha 5.1 · 0.5.1 · Vankonig Studios", size: 12,
                                 color: Palette.dimText, font: Fonts.demi)
         place(version, at: CGPoint(x: 0, y: bottom + 12))
         version.zPosition = 3
@@ -2214,11 +2296,11 @@ extension GameScene {
 
     func a5ShowSettings() {
         a5CurrentScreenRaw = "settings"
-        let shell = a5ScreenShell(title: "AJUSTES", sub: "Audio y modo de juego")
+        let shell = a5ScreenShell(title: "AJUSTES", sub: "Audio, vibración y modo de juego")
         let w = size.width
-        var y = shell.top - 130
         let rows: [(String, String)] = [
             ("a5Mute", sound.muted ? "SONIDO: NO" : "SONIDO: SÍ"),
+            ("a5ToggleHaptics", hapticsEnabled ? "VIBRACIÓN: SÍ" : "VIBRACIÓN: NO"),
             ("a5VolUp", "VOLUMEN +  \(Int(sound.masterVolume * 100))%"),
             ("a5VolDown", "VOLUMEN −"),
             ("a5MusicUp", "MÚSICA +  \(Int(sound.musicVolume * 100))%"),
@@ -2227,15 +2309,22 @@ extension GameScene {
             ("a5ToggleCoop", a4Coop ? "CO-OP 2P: SÍ" : "CO-OP 2P: NO"),
             ("a5SetHow", "CÓMO JUGAR")
         ]
+        // 9 filas: el paso se adapta para que la última nunca pise
+        // VOLVER ni en el iPhone más bajo (SE 667).
+        let firstY = shell.top - 118
+        let lastY = shell.bottom + 92
+        let step = min(68, (firstY - lastY) / CGFloat(max(1, rows.count - 1)))
+        var y = firstY
         for row in rows {
             let button = makeButton(id: row.0, text: row.1,
-                                    width: min(320, w - 56), height: 54,
+                                    width: min(320, w - 56),
+                                    height: min(54, step - 10),
                                     fill: Palette.panelSoft, fontSize: 16,
                                     textColor: Palette.cream)
             button.position = CGPoint(x: 0, y: y)
             button.zPosition = 3
             overlayNode.addChild(button)
-            y -= 68
+            y -= step
         }
     }
 }
@@ -2253,7 +2342,13 @@ extension GameScene {
             ("legendaria_carniceria", "Sierra Legendaria", .carniceria, "weapon_horseshoe",
              "Disco de sierra que persigue enemigos"),
             ("legendaria_ceiba", "Corazón de Ceiba", .ceiba, "heart",
-             "Raíces que dañan y te curan")
+             "Raíces que dañan y te curan"),
+            ("legendaria_cementerio", "Campana de los Muertos", .cementerio,
+             "weapon_bell", "Campanada que daña y frena a la horda"),
+            ("legendaria_rio", "Corriente de Borikén", .rio, "lvl_palm",
+             "Ola que empuja y daña a todo lo cercano"),
+            ("legendaria_cocina", "Sartén Legendaria", .cocina, "lvl_pot",
+             "Golpe de sartén brutal al enemigo más cercano")
         ]
     }
 
@@ -2288,51 +2383,52 @@ extension GameScene {
         let origin = playerNode.position
         switch id {
         case "legendaria_granja":
-            a5LegendaryTimer = 2.6
+            a5LegendaryTimer = 3.2
             spawnRing(at: origin, radius: 165, color: Palette.gold,
                       duration: 0.4, lineWidth: 8, fillAlpha: 0.10)
-            a4AreaDamage(center: origin, radius: 165, damage: 46, knock: 260,
+            a4AreaDamage(center: origin, radius: 165, damage: 34, knock: 220,
                          source: origin)
             sound.play("macana", minInterval: 0.1, volume: 0.7)
         case "legendaria_maizal":
-            a5LegendaryTimer = 3.4
-            let targets = nearestEnemies(to: origin, maxDistance: 430, count: 6,
+            a5LegendaryTimer = 4.0
+            let targets = nearestEnemies(to: origin, maxDistance: 430, count: 5,
                                          minDistance: 0)
             for target in targets {
                 spawnRing(at: target.position, radius: 62, color: Palette.yolk,
                           duration: 0.35, lineWidth: 6, fillAlpha: 0.16)
-                a4AreaDamage(center: target.position, radius: 62, damage: 38,
+                a4AreaDamage(center: target.position, radius: 62, damage: 30,
                              knock: 120, source: origin)
             }
             if !targets.isEmpty { sound.play("corn", minInterval: 0.1, volume: 0.8) }
         case "legendaria_carniceria":
-            a5LegendaryTimer = 2.2
+            a5LegendaryTimer = 2.8
             if let target = nearestEnemies(to: origin, maxDistance: 460,
                                            count: 1, minDistance: 0).first {
                 spawnRing(at: target.position, radius: 78, color: Palette.xpCyan,
                           duration: 0.35, lineWidth: 7, fillAlpha: 0.12)
-                a4AreaDamage(center: target.position, radius: 78, damage: 58,
+                a4AreaDamage(center: target.position, radius: 78, damage: 44,
                              knock: 180, source: origin)
                 sound.play("saw", minInterval: 0.1, volume: 0.7)
             }
         case "legendaria_ceiba":
-            a5LegendaryTimer = 4.0
+            a5LegendaryTimer = 5.0
             spawnRing(at: origin, radius: 190, color: Palette.green,
                       duration: 0.5, lineWidth: 8, fillAlpha: 0.14)
-            a4AreaDamage(center: origin, radius: 190, damage: 34, knock: 160,
+            a4AreaDamage(center: origin, radius: 190, damage: 26, knock: 140,
                          source: origin)
-            hp = min(maxHP, hp + 3)
+            hp = min(maxHP, hp + 2)
             sound.play("heart_tree", minInterval: 0.1, volume: 0.7)
         default:
-            a5LegendaryTimer = 3
+            lvlUpdateLegendary(id)
         }
     }
 
-    // MARK: Cofres de nivel (2 por nivel, posiciones fijas de la corrida)
+    // MARK: Cofres de nivel (1 explorando + 1 en el evento de las 15:00;
+    // mini-jefes 10:00/20:00 traen los suyos: 4 cofres por corrida)
 
     func a5PlaceLevelChests() {
         a5LevelChestsPlaced = 0
-        let offsets = [CGPoint(x: 620, y: 420), CGPoint(x: -680, y: -520)]
+        let offsets = [CGPoint(x: 620, y: 420)]
         for offset in offsets {
             dropPickup(.chest, at: offset)
             a5LevelChestsPlaced += 1
@@ -2357,8 +2453,12 @@ extension GameScene {
                 let point = CGPoint(x: chef.position.x + cos(angle) * 190,
                                     y: chef.position.y + sin(angle) * 190)
                 if enemies.count < Balance.maxEnemies - 2 {
-                    _ = spawnEnemy(kind: i % 2 == 0 ? .fox : .rat, at: point,
-                                   allowElite: false)
+                    if a5RunLevel == .cocina {
+                        _ = lvlSpawnCook(at: point, sousChef: i == 0 && stage == 2)
+                    } else {
+                        _ = spawnEnemy(kind: i % 2 == 0 ? .fox : .rat,
+                                       at: point, allowElite: false)
+                    }
                 }
             }
         }
@@ -2366,7 +2466,8 @@ extension GameScene {
             a5ChefHazardTimer -= dt
             if a5ChefHazardTimer <= 0 {
                 a5ChefHazardTimer = 3.6
-                a5SpawnHazard(at: playerNode.position, radius: 88, kind: "saw",
+                a5SpawnHazard(at: playerNode.position, radius: 88,
+                              kind: a5RunLevel == .cocina ? "fire" : "saw",
                               telegraph: 0.9, damage: 22)
             }
         }
@@ -2384,6 +2485,10 @@ extension GameScene {
         case "vapor": return "Vapor de cocina"
         case "hojas": return "Lluvia de hojas"
         case "esporas": return "Esporas de la Ceiba"
+        case "bruma": return "Bruma del cementerio"
+        case "crecida": return "Crecida del río"
+        case "calor": return "Calor de cocina"
+        case "humo": return "Humo de la cocina"
         default: return "Despejado"
         }
     }
@@ -2394,11 +2499,16 @@ extension GameScene {
         case .maizal: return ["despejado", "niebla", "polvo", "viento"]
         case .carniceria: return ["despejado", "frio", "vapor"]
         case .ceiba: return ["despejado", "hojas", "esporas", "lluvia"]
+        case .cementerio: return ["despejado", "niebla", "bruma", "lluvia"]
+        case .rio: return ["despejado", "lluvia", "crecida", "viento"]
+        case .cocina: return ["despejado", "vapor", "calor", "humo"]
         }
     }
 
     var a5WeatherSpeedMult: CGFloat {
-        a5Weather == "viento" ? 1.06 : (a5Weather == "niebla" ? 0.97 : 1.0)
+        a5Weather == "viento" ? 1.06
+            : ((a5Weather == "niebla" || a5Weather == "humo"
+                || a5Weather == "bruma") ? 0.97 : 1.0)
     }
 
     func a5UpdateWeather(dt: Double) {
@@ -2419,7 +2529,7 @@ extension GameScene {
         // Efectos suaves y legibles.
         switch a5Weather {
         case "lluvia", "hojas":
-            hp = min(maxHP, hp + dt * 0.25)
+            hp = min(maxHP, hp + dt * 0.18)
         case "frio":
             a5WeatherTick -= dt
             if a5WeatherTick <= 0 {
@@ -2428,6 +2538,27 @@ extension GameScene {
                     && enemy.kind != .chef
                     && vDistSq(enemy.position, playerNode.position) < 420 * 420 {
                     enemy.slowTimer = max(enemy.slowTimer, 0.7)
+                }
+            }
+        case "bruma":
+            a5WeatherTick -= dt
+            if a5WeatherTick <= 0 {
+                a5WeatherTick = 2.0
+                for enemy in enemies where !enemy.dead && enemy.miniBoss == nil
+                    && enemy.kind != .chef
+                    && vDistSq(enemy.position, playerNode.position) < 460 * 460 {
+                    enemy.slowTimer = max(enemy.slowTimer, 0.8)
+                }
+            }
+        case "calor":
+            a5WeatherTick -= dt
+            if a5WeatherTick <= 0 {
+                a5WeatherTick = 3.0
+                for enemy in enemies where !enemy.dead && enemy.miniBoss == nil
+                    && enemy.kind != .chef
+                    && vDistSq(enemy.position, playerNode.position) < 380 * 380 {
+                    applyDamage(enemy, 6, knockback: .zero,
+                                source: playerNode.position)
                 }
             }
         case "esporas":
@@ -2464,7 +2595,9 @@ extension GameScene {
         case "hojas", "esporas": color = Palette.green
         case "polvo": color = Palette.yolk
         case "frio": color = SKColor(red: 0.85, green: 0.95, blue: 1, alpha: 1)
-        case "vapor", "niebla": color = Palette.dimText
+        case "vapor", "niebla", "bruma", "humo": color = Palette.dimText
+        case "crecida": color = Palette.xpCyan
+        case "calor": color = Palette.lantern
         default: color = Palette.tealFog
         }
         for (index, particle) in a5WeatherParticles.enumerated() {
@@ -2482,78 +2615,6 @@ extension GameScene {
             }
             if particle.position.x > size.width / 2 + 20 {
                 particle.position.x = -size.width / 2 - 20
-            }
-        }
-    }
-
-    // MARK: Compañeros que recogen maíz
-
-    func a5BuildCompanions() {
-        for node in a5CompanionNodes { node.removeFromParent() }
-        a5CompanionNodes = []
-        a5CompanionTargets = [nil, nil]
-        let specs: [(String, SKColor)] = [
-            ("chick1", Palette.yolk),
-            (a4Icon("coqui", fallback: "kuku1"), Palette.green)
-        ]
-        for (index, spec) in specs.enumerated() {
-            let node = SKNode()
-            node.position = CGPoint(x: playerNode.position.x - 60 - CGFloat(index) * 46,
-                                    y: playerNode.position.y - 34)
-            node.zPosition = 29
-            let glow = fxSprite(softDiscTexture(), width: 72, height: 72,
-                                color: spec.1, alpha: 0.28)
-            glow.blendMode = .add
-            glow.zPosition = -1
-            node.addChild(glow)
-            let sprite = makeSprite(spec.0, size: 40)
-            node.addChild(sprite)
-            worldNode.addChild(node)
-            a5CompanionNodes.append(node)
-        }
-    }
-
-    func a5UpdateCompanions(dt: Double) {
-        for (index, node) in a5CompanionNodes.enumerated() {
-            // Buscar maíz cercano no magnetizado.
-            var target: Drop? = nil
-            var bestSq: CGFloat = 560 * 560
-            for drop in drops where drop.kind == .corn && !drop.dead && !drop.magnetized {
-                let distSq = vDistSq(drop.node.position, node.position)
-                if distSq < bestSq {
-                    bestSq = distSq
-                    target = drop
-                }
-            }
-            let destination: CGPoint
-            if let target = target {
-                destination = target.node.position
-            } else {
-                let side: CGFloat = index == 0 ? -1 : 1
-                destination = CGPoint(
-                    x: playerNode.position.x + side * 64
-                        + CGFloat(sin(elapsed * 2.2 + Double(index) * 2.4)) * 12,
-                    y: playerNode.position.y - 36
-                        + CGFloat(cos(elapsed * 2.7 + Double(index))) * 10)
-            }
-            let delta = vSub(destination, node.position)
-            let distance = vLength(delta)
-            if distance > 6 {
-                let speed: CGFloat = target != nil ? 330 : 290
-                node.position = vAdd(node.position,
-                                     vScale(vNorm(delta), min(distance, speed * CGFloat(dt))))
-            }
-            node.zPosition = depthZ(forY: node.position.y)
-            if let target = target, !target.dead,
-               vDist(node.position, target.node.position) < 34 {
-                target.dead = true
-                cornCount = max(0, cornCount - 1)
-                if cornMother === target { cornMother = nil }
-                target.node.removeFromParent()
-                drops.removeAll { $0 === target }
-                gainCornXP(target.value)
-                a5CompanionCorn += target.value
-                sound.play("corn", minInterval: 0.12, volume: 0.6)
             }
         }
     }
@@ -2576,11 +2637,11 @@ extension GameScene {
     }
 
     func a5RunStatsLine() -> String {
-        "\(a5RunLevel.shortName)\(isBloodRun ? " ☾" : "") · \(formatTime(elapsed)) · Nv \(level) · \(kills) derrotados · \(a5RunChests) cofres · \(a5RunSpecials) especiales · +\(a5RunCoinsEarned) monedas"
+        "\(a5RunLevel.shortName)\(isBloodRun ? " ☾" : "") · \(formatTime(elapsed)) · Nv \(level) · \(kills) derrotados · \(a5RunChests) cofres · +\(a5RunCoinsEarned) monedas · \(sys51RunStatsLine())"
     }
 
     func a5SaveRunHistory(victory: Bool) {
-        let entry = "\(victory ? "★" : "·") \(a5RunStatsLine()) · daño \(Int(a5RunDamage)) · maíz compañeros \(a5CompanionCorn)"
+        let entry = "\(victory ? "★" : "·") \(a5RunStatsLine()) · daño \(Int(a5RunDamage))"
         var history = UserDefaults.standard.stringArray(
             forKey: "cluck.a5.history") ?? []
         history.insert(entry, at: 0)
@@ -2625,7 +2686,7 @@ extension GameScene {
     func a5EndOverlayHook() {
         let w = size.width
         let stats = makeTextBlock(
-            "Daño \(Int(a5RunDamage)) · Cofres \(a5RunChests) · Especiales \(a5RunSpecials)\nMonedas +\(a5RunCoinsEarned) · Compañeros recogieron \(a5CompanionCorn) maíz",
+            "Daño \(Int(a5RunDamage)) · Cofres \(a5RunChests)\nMonedas +\(a5RunCoinsEarned) · \(sys51RunStatsLine())",
             size: 15, color: Palette.gold, font: Fonts.demi, maxWidth: w - 48)
         stats.position = CGPoint(x: 0, y: -size.height / 2 + max(safeBottom, 14) + 118)
         stats.zPosition = 3
@@ -2657,7 +2718,7 @@ extension GameScene {
         for (key, value) in defaults.dictionaryRepresentation()
         where key.hasPrefix("cluck.a5.") || key == "cluck.muted"
             || key == "cluck.volume" || key == "cluck.musicVolume"
-            || key == "cluck.bloodMode" {
+            || key == "cluck.bloodMode" || key == "cluck.haptics" {
             snapshot[key] = value
         }
         let savedMode = selectedMode
@@ -2667,6 +2728,7 @@ extension GameScene {
         let savedMaster = sound.masterVolume
         let savedMusic = sound.musicVolume
         let savedMuted = sound.muted
+        let savedHaptics = hapticsEnabled
         let wasSmoke = smokeMode
         a4SmokeUnlockOverride = true
 
@@ -2697,10 +2759,13 @@ extension GameScene {
         a5ShowMissions()
         let missionsScreenOK = a5DailyMissions().count == 3
         a5ShowLevels()
-        let levelsOK = buttons.contains { $0.id == "a5Level-carniceria" }
-            && buttons.contains { $0.id == "a5Level-ceiba" }
+        let levelsOK = ["granja", "maizal", "carniceria", "ceiba",
+                        "cementerio", "rio", "cocina"].allSatisfy { raw in
+            buttons.contains { $0.id == "a5Level-\(raw)" }
+        }
         a5ShowSettings()
         let settingsOK = buttons.contains { $0.id == "a5Mute" }
+            && buttons.contains { $0.id == "a5ToggleHaptics" }
         check("screens", upgradesOK && skinsOK && missionsScreenOK
               && levelsOK && settingsOK)
 
@@ -2739,11 +2804,12 @@ extension GameScene {
         }
         check("missions", a5Coins > coinsBefore)
 
-        // Niveles: fresh Nivel 1 abierto; desbloqueo jugando.
+        // Niveles: fresh solo Granja abierta; el resto jugando (cadena
+        // completa en lvlSmokeExercise, marcador CLUCK_LEVELS_ok).
         defaults.removeObject(forKey: "cluck.a5.unlock.carniceria")
         defaults.removeObject(forKey: "cluck.a5.unlock.ceiba")
         defaults.removeObject(forKey: "cluck.a5.stat.carnicero")
-        let freshOK = a5LevelUnlocked(.granja) && a5LevelUnlocked(.maizal)
+        let freshOK = a5LevelUnlocked(.granja)
         a5UnlockLevel(.carniceria, announce: false)
         check("levels", freshOK && a5LevelUnlocked(.carniceria)
               && !a5LevelUnlocked(.ceiba))
@@ -2848,6 +2914,10 @@ extension GameScene {
         check("chefPhases", phase1 && a5ChefPhase == 2)
         smokeCleanField()
 
+        // Niveles 5-7 + cadena 1-7 (CLUCK_LEVELS_ok).
+        check("levels7", lvlSmokeExercise())
+        smokeCleanField()
+
         // Legendaria equipable que pega.
         a5UnlockLegendary(for: .granja)
         defaults.set("legendaria_granja", forKey: "cluck.a5.legendaryEquipped")
@@ -2869,14 +2939,113 @@ extension GameScene {
               && !a5WeatherParticles.isEmpty
               && a5WeatherName("niebla").contains("Niebla"))
 
-        // Compañeros recogen maíz.
-        a5BuildCompanions()
-        a5CompanionCorn = 0
-        if let companion = a5CompanionNodes.first {
-            dropCorn(at: companion.position, value: 3)
-            a5UpdateCompanions(dt: 0.05)
+        // SIN MASCOTAS/COMPAÑEROS: migración de saves viejos, Caona sola
+        // en partida (nadie recoge su maíz) y Pollitos como arma orbital.
+        defaults.set(7, forKey: "cluck.companionCorn")
+        defaults.set(3, forKey: "cluck.a5.petLevel")
+        defaults.set(2, forKey: "cluck.kukuLevel")
+        defaults.set(123, forKey: "cluck.a5.coins")
+        defaults.set(["★ GRANJA · daño 10 · maíz compañeros 5"],
+                     forKey: "cluck.a5.history")
+        a5MigrateLegacyPets()
+        let migrationOK = defaults.object(forKey: "cluck.companionCorn") == nil
+            && defaults.object(forKey: "cluck.a5.petLevel") == nil
+            && defaults.object(forKey: "cluck.kukuLevel") == nil
+            && defaults.integer(forKey: "cluck.a5.coins") == 123
+            && !(defaults.stringArray(forKey: "cluck.a5.history")?.first?
+                    .contains("compañeros") ?? true)
+        selectedMode = .normal; a4Coop = false
+        a5SelectedLevelRaw = "granja"; a4P1Character = .caona
+        startGame(); smokeCleanField(); elapsed = 0
+        dropCorn(at: CGPoint(x: playerNode.position.x + 180,
+                             y: playerNode.position.y), value: 3)
+        drops.last?.velocity = .zero
+        let xpBeforeCorn = xp
+        for _ in 0..<30 { updateDrops(dt: 0.016); updateChicks(dt: 0.016) }
+        let caonaSoloOK = state == .playing && weaponLevel(.macana) == 1
+            && !smokeWorldHasPetNode() && chicks.isEmpty
+            && drops.contains { $0.kind == .corn } && xp == xpBeforeCorn
+        weapons[.pollitos] = 1
+        updateChicks(dt: 0.016)
+        let pollitosWeaponOK = chicks.count == 1
+            && chicks.first?.node.name == "pollitos-weapon"
+        weapons[.pollitos] = nil
+        updateChicks(dt: 0.016)
+        let noPetOK = migrationOK && caonaSoloOK && pollitosWeaponOK
+            && chicks.isEmpty
+        check("nopet", noPetOK)
+        print("CLUCK_NOPET_\(noPetOK ? "ok" : "FALLO") migracion=\(migrationOK) caonaSola=\(caonaSoloOK) pollitosArma=\(pollitosWeaponOK)")
+
+        // ARMADOS QUE DISPARAN (minuto 0, sin forzar flags): cada arma
+        // telegrafía con línea+marca, usa frame de ataque y suelta tiro.
+        a4P1Character = .pollo
+        startGame(); smokeCleanField(); elapsed = 0
+        func armedShot(_ enemy: Enemy, _ weapon: EnemyWeapon) -> Bool {
+            let shot = smokeRangedShot(enemy)
+            return enemy.ranged && enemy.rangedWeapon == weapon
+                && shot.telegraph && shot.mark && shot.fired && shot.attackFrame
         }
-        check("companions", a5CompanionNodes.count == 2 && a5CompanionCorn >= 3)
+        let ratArmed = armedShot(spawnEnemy(
+            kind: .rat, at: CGPoint(x: playerNode.position.x,
+                                    y: playerNode.position.y + 220)), .slingshot)
+        smokeCleanField(); elapsed = 0
+        let foxArmed = armedShot(spawnEnemy(
+            kind: .fox, at: CGPoint(x: playerNode.position.x,
+                                    y: playerNode.position.y + 260)), .rifle)
+        smokeCleanField(); elapsed = 0
+        let raccoonArmed = armedShot(spawnEnemy(
+            kind: .raccoon, at: CGPoint(x: playerNode.position.x,
+                                        y: playerNode.position.y + 250)), .bomb)
+        smokeCleanField(); elapsed = 0
+        let chefArmed = armedShot(spawnEnemy(
+            kind: .chef, at: CGPoint(x: playerNode.position.x,
+                                     y: playerNode.position.y + 260)), .cleaver)
+        smokeCleanField(); elapsed = 0
+        let crowArmed = armedShot(a5SpawnCrow(
+            at: CGPoint(x: playerNode.position.x,
+                        y: playerNode.position.y + 240)), .crowSpit)
+        smokeCleanField(); elapsed = 0
+        let sombraArmed = armedShot(a5SpawnSombra(
+            at: CGPoint(x: playerNode.position.x,
+                        y: playerNode.position.y + 250)), .shadowBolt)
+        smokeCleanField(); elapsed = 0
+        let carniceroArmed = armedShot(a5SpawnCarniceroRanged(
+            at: CGPoint(x: playerNode.position.x,
+                        y: playerNode.position.y + 240)), .cleaver)
+        smokeCleanField(); elapsed = 0
+        let bossCarnicero = a5SpawnBoss(kind: "carnicero")
+        bossCarnicero.position = CGPoint(x: playerNode.position.x,
+                                         y: playerNode.position.y + 260)
+        let bossCarniceroArmed = armedShot(bossCarnicero, .cleaver)
+        a5BossEnemy = nil; a5BossKindRaw = ""
+        smokeCleanField(); elapsed = 0
+        let bossQuebrantador = a5SpawnBoss(kind: "quebrantador")
+        bossQuebrantador.position = CGPoint(x: playerNode.position.x,
+                                            y: playerNode.position.y + 260)
+        let bossQuebrantadorArmed = armedShot(bossQuebrantador, .shadowBolt)
+        a5BossEnemy = nil; a5BossKindRaw = ""
+        // Fuera de pantalla nunca dispara; pegado, mantiene distancia.
+        smokeCleanField(); elapsed = 0
+        let offscreenFox = spawnEnemy(
+            kind: .fox, at: CGPoint(x: playerNode.position.x + 900,
+                                    y: playerNode.position.y))
+        offscreenFox.rangedCooldown = 0
+        for _ in 0..<60 { updateEnemies(dt: 0.016); a4UpdateEnemyShots(dt: 0.016) }
+        let offscreenOK = offscreenFox.rangedShotsFired == 0
+            && offscreenFox.rangedTelegraph == 0
+        smokeCleanField(); elapsed = 0
+        let closeRat = spawnEnemy(
+            kind: .rat, at: CGPoint(x: playerNode.position.x,
+                                    y: playerNode.position.y + 110))
+        closeRat.rangedCooldown = 999
+        for _ in 0..<60 { updateEnemies(dt: 0.016) }
+        let keepsDistanceOK = vDist(closeRat.position, playerNode.position) > 150
+        let rangedArmedOK = ratArmed && foxArmed && raccoonArmed && chefArmed
+            && crowArmed && sombraArmed && carniceroArmed
+            && bossCarniceroArmed && bossQuebrantadorArmed
+            && offscreenOK && keepsDistanceOK
+        check("rangedArmed", rangedArmedOK)
+        print("CLUCK_RANGED_\(rangedArmedOK ? "ok" : "FALLO") rata=\(ratArmed) zorro=\(foxArmed) mapache=\(raccoonArmed) chef=\(chefArmed) cuervo=\(crowArmed) sombra=\(sombraArmed) carnicero=\(carniceroArmed) jefeCarnicero=\(bossCarniceroArmed) quebrantador=\(bossQuebrantadorArmed) offscreen=\(offscreenOK) distancia=\(keepsDistanceOK)")
 
         // Estadísticas fin + historial.
         a5RunDamage = 1234
@@ -2894,16 +3063,19 @@ extension GameScene {
         let requiredSFX = ["coin", "buy", "equip", "unlock", "mission",
                            "achievement", "ui_open", "ui_back", "toc", "tump",
                            "leche", "campana", "lazo", "herradura", "macana",
-                           "raices", "manzana", "cuerno", "silbato",
-                           "special_pollo", "special_vaca", "special_caballo",
-                           "special_caona", "special_cerdo", "special_cabra",
-                           "special_perro", "crow", "scarecrow", "saw",
+                           "raices", "manzana", "cuerno", "silbato", "lengua", "charco",
+                           "chispa", "bobina", "agua", "lanza", "hielo", "nieve",
+                           "crow", "scarecrow", "saw",
                            "cleaver", "coqui", "root", "corruption",
-                           "chef_phase", "weather", "heart_tree"]
+                           "chef_phase", "weather", "heart_tree",
+                           "ghost", "grave", "splash", "river",
+                           "llorona_cry", "caiman_snap", "stove_fire",
+                           "pot_boil", "kitchen_clang", "bell_dead"]
         let sfxOK = requiredSFX.allSatisfy { (report.sfx[$0] ?? 0) > 0.03 }
         let requiredMusic = ["menu", "granja", "maizal", "carniceria",
-                             "ceiba", "luna", "mini", "chef",
-                             "quebrantador", "caona"]
+                             "ceiba", "cementerio", "rio", "cocina",
+                             "luna", "mini", "chef",
+                             "quebrantador", "llorona", "caiman", "caona"]
         let musicOK = requiredMusic.allSatisfy { (report.music[$0] ?? 0) > 3.0 }
         sound.setMasterVolume(0.42)
         sound.setMusicVolume(0.33)
@@ -2915,17 +3087,103 @@ extension GameScene {
         let muteOK = sound.desiredMusicName == "menu"
         check("audio", sfxOK && musicOK && volumeOK && muteOK)
 
+        // Sin ataque especial: ni botón HUD (solo/co-op/pausa), ni ids, // nospecial-smoke
+        // ni misiones/logros/tienda, ni stats, ni sonidos, ni save viejo.
+        defaults.set(9, forKey: "cluck.a5.stat.specials") // nospecial-smoke
+        defaults.set(2, forKey: "cluck.a5.daily.2000-01-01.specials") // nospecial-smoke
+        defaults.set(true, forKey: "cluck.a5.dailyClaim.2000-01-01.s3") // nospecial-smoke
+        defaults.set(true, forKey: "cluck.a5.achClaim.s10") // nospecial-smoke
+        defaults.set(3, forKey: "cluck.a5.upgrade.especial") // nospecial-smoke
+        defaults.set(321, forKey: "cluck.a5.coins")
+        defaults.set(["★ GRANJA · 4 cofres · 7 especiales · daño 10"], // nospecial-smoke
+                     forKey: "cluck.a5.history")
+        a5MigrateLegacySpecials() // nospecial-smoke
+        let specialSaveGone = defaults.object(forKey: "cluck.a5.stat.specials") == nil // nospecial-smoke
+            && defaults.object(forKey: "cluck.a5.daily.2000-01-01.specials") == nil // nospecial-smoke
+            && defaults.object(forKey: "cluck.a5.dailyClaim.2000-01-01.s3") == nil // nospecial-smoke
+            && defaults.object(forKey: "cluck.a5.achClaim.s10") == nil // nospecial-smoke
+            && defaults.object(forKey: "cluck.a5.upgrade.especial") == nil // nospecial-smoke
+            && defaults.integer(forKey: "cluck.a5.coins") == 321
+            && !(defaults.stringArray(forKey: "cluck.a5.history")?.first? // nospecial-smoke
+                    .lowercased().contains("especiales") ?? true) // nospecial-smoke
+        func hudHasSpecialLabel(_ node: SKNode) -> Bool { // nospecial-smoke
+            if let label = node as? SKLabelNode,
+               (label.text ?? "").uppercased().contains("ESPECIAL") { // nospecial-smoke
+                return true
+            }
+            return node.children.contains(where: hudHasSpecialLabel) // nospecial-smoke
+        }
+        selectedMode = .normal; a4Coop = false; a4P1Character = .pollo
+        a5SelectedLevelRaw = "granja"
+        startGame(); smokeCleanField(); elapsed = 0
+        a4RefreshHUD(dt: 0.016)
+        let soloClean = state == .playing && !hudHasSpecialLabel(hudNode) // nospecial-smoke
+            && !a4Activate("a4Special1") && !a4Activate("a4Special2") // nospecial-smoke
+            && !a5RunStatsLine().lowercased().contains("especiales") // nospecial-smoke
+        showPause()
+        let pauseClean = state == .paused && !hudHasSpecialLabel(overlayNode) // nospecial-smoke
+        clearOverlay(); worldNode.isPaused = false; state = .playing
+        a4Coop = true; a4P2Character = .vaca
+        startGame(); smokeCleanField(); elapsed = 0
+        a4RefreshHUD(dt: 0.016)
+        let coopClean = state == .playing && !hudHasSpecialLabel(hudNode) // nospecial-smoke
+            && !a4Activate("a4Special1") && !a4Activate("a4Special2") // nospecial-smoke
+        a4Coop = false
+        let catalogsClean = a5AchievementDefs.allSatisfy { // nospecial-smoke
+                $0.kind != "specials" && !$0.title.lowercased().contains("especiales") } // nospecial-smoke
+            && a5DailyMissions().allSatisfy { // nospecial-smoke
+                $0.kind != "specials" && !$0.title.lowercased().contains("especiales") } // nospecial-smoke
+            && a5UpgradeDefs.allSatisfy { // nospecial-smoke
+                !$0.id.lowercased().contains("especial") // nospecial-smoke
+                    && !$0.name.lowercased().contains("especial") // nospecial-smoke
+                    && !$0.detail.lowercased().contains("especial") } // nospecial-smoke
+            && !report.sfx.keys.contains { $0.hasPrefix("special_") } // nospecial-smoke
+        let noSpecialOK = specialSaveGone && soloClean && pauseClean // nospecial-smoke
+            && coopClean && catalogsClean // nospecial-smoke
+        check("nospecial", noSpecialOK) // nospecial-smoke
+        print("CLUCK_NOSPECIAL_\(noSpecialOK ? "ok" : "FALLO") save=\(specialSaveGone) solo=\(soloClean) pausa=\(pauseClean) coop=\(coopClean) catalogos=\(catalogsClean)") // nospecial-smoke
+
+        // Vibración suave (Alpha 5.1): daño/cofre/evolución disparan
+        // con el ajuste en SÍ y nada vibra con el ajuste en NO.
+        hapticsEnabled = true
+        softHapticCount = 0
+        for kind in ["danio", "cofre", "evolucion"] {
+            lastSoftHapticTime = 0
+            softHaptic(kind, intensity: 0.5)
+        }
+        let hapticOnOK = softHapticCount == 3
+            && lastSoftHapticKind == "evolucion"
+        a5ShowSettings()
+        let hapticButtonOK = buttons.contains { $0.id == "a5ToggleHaptics" }
+        _ = a5Activate("a5ToggleHaptics")
+        let hapticOffSaved = !hapticsEnabled
+            && defaults.object(forKey: "cluck.haptics") != nil
+            && !defaults.bool(forKey: "cluck.haptics")
+        lastSoftHapticTime = 0
+        softHaptic("danio", intensity: 0.5)
+        throttledHaptic(heavyHaptic)
+        gatedNotify(.success)
+        let hapticOffOK = softHapticCount == 3
+        _ = a5Activate("a5ToggleHaptics")
+        let hapticBackOnOK = hapticsEnabled
+            && defaults.bool(forKey: "cluck.haptics")
+        let hapticOK = hapticOnOK && hapticButtonOK && hapticOffSaved
+            && hapticOffOK && hapticBackOnOK
+        check("haptics", hapticOK)
+        print("CLUCK_HAPTIC_\(hapticOK ? "ok" : "FALLO") on=\(hapticOnOK) boton=\(hapticButtonOK) offGuardado=\(hapticOffSaved) offSinVibrar=\(hapticOffOK) vuelveOn=\(hapticBackOnOK) cuenta=\(softHapticCount)")
+
         // Restaurar save/estado.
         for key in defaults.dictionaryRepresentation().keys
         where key.hasPrefix("cluck.a5.") || key == "cluck.muted"
             || key == "cluck.volume" || key == "cluck.musicVolume"
-            || key == "cluck.bloodMode" {
+            || key == "cluck.bloodMode" || key == "cluck.haptics" {
             defaults.removeObject(forKey: key)
         }
         for (key, value) in snapshot { defaults.set(value, forKey: key) }
         sound.setMasterVolume(savedMaster)
         sound.setMusicVolume(savedMusic)
         sound.setMuted(savedMuted)
+        hapticsEnabled = savedHaptics
         selectedMode = savedMode
         a4Coop = savedCoop
         a4P1Character = savedP1
@@ -2942,7 +3200,7 @@ extension GameScene {
 extension GameScene {
     func a5UpdateApple() {
         let level = weaponLevel(.manzana)
-        guard a4Ready(.manzana, cooldown: max(0.9, 1.7 - Double(level) * 0.14)) else { return }
+        guard a4Ready(.manzana, cooldown: max(1.05, 1.75 - Double(level) * 0.14)) else { return }
         let origin = a4OwnerPosition(for: .manzana)
         guard let target = nearestEnemies(to: origin, maxDistance: 300, count: 1).first else { cooldowns[.manzana] = 0.15; return }
         a4P1AttackTimer = max(a4P1AttackTimer, 0.28); a4P2AttackTimer = max(a4P2AttackTimer, 0.28)
@@ -2952,35 +3210,35 @@ extension GameScene {
         let point = target.position
         node.run(SKAction.sequence([SKAction.move(to: point, duration: 0.34), SKAction.run { [weak self] in
             guard let self = self else { return }
-            self.a4AreaDamage(center: point, radius: CGFloat(62 + level * 8), damage: Double(16 + level * 8) * self.a4EvoMult(.manzana), knock: 150, source: origin)
-            self.spawnRing(at: point, radius: CGFloat(62 + level * 8), color: Palette.red, duration: 0.3, lineWidth: 5, fillAlpha: 0.14)
+            self.a4AreaDamage(center: point, radius: CGFloat(58 + level * 7), damage: Double(13 + level * 6) * self.a4EvoMult(.manzana), knock: 150, source: origin)
+            self.spawnRing(at: point, radius: CGFloat(58 + level * 7), color: Palette.red, duration: 0.3, lineWidth: 5, fillAlpha: 0.14)
         }, SKAction.removeFromParent()]))
     }
     func a5UpdateHorn() {
         let level = weaponLevel(.cuerno)
-        guard a4Ready(.cuerno, cooldown: max(0.75, 1.45 - Double(level) * 0.12)) else { return }
+        guard a4Ready(.cuerno, cooldown: max(0.9, 1.5 - Double(level) * 0.12)) else { return }
         let origin = a4OwnerPosition(for: .cuerno)
-        let targets = nearestEnemies(to: origin, maxDistance: 150, count: 3 + level)
+        let targets = nearestEnemies(to: origin, maxDistance: 150, count: 2 + level)
         guard !targets.isEmpty else { cooldowns[.cuerno] = 0.12; return }
         a4P1AttackTimer = max(a4P1AttackTimer, 0.3); a4P2AttackTimer = max(a4P2AttackTimer, 0.3)
         sound.play("horn", minInterval: 0.15, volume: 0.65)
         spawnRing(at: origin, radius: 132, color: Palette.gold, duration: 0.32, lineWidth: 6, fillAlpha: 0.10)
         for target in targets {
-            if target.miniBoss == nil && target.kind != .chef { target.stunTimer = max(target.stunTimer, 0.35) }
-            applyDamage(target, Double(18 + level * 9) * a4EvoMult(.cuerno), knockback: vScale(vNorm(vSub(target.position, origin)), 280), source: origin)
+            if target.miniBoss == nil && target.kind != .chef { target.stunTimer = max(target.stunTimer, 0.30) }
+            applyDamage(target, Double(15 + level * 7) * a4EvoMult(.cuerno), knockback: vScale(vNorm(vSub(target.position, origin)), 240), source: origin)
         }
     }
     func a5UpdateWhistle() {
         let level = weaponLevel(.silbato)
-        guard a4Ready(.silbato, cooldown: max(1.1, 2.0 - Double(level) * 0.16)) else { return }
+        guard a4Ready(.silbato, cooldown: max(1.25, 2.05 - Double(level) * 0.16)) else { return }
         let origin = a4OwnerPosition(for: .silbato)
-        let targets = nearestEnemies(to: origin, maxDistance: 320, count: 2 + level)
+        let targets = nearestEnemies(to: origin, maxDistance: 285, count: 2 + level)
         guard !targets.isEmpty else { cooldowns[.silbato] = 0.15; return }
         a4P1AttackTimer = max(a4P1AttackTimer, 0.28); a4P2AttackTimer = max(a4P2AttackTimer, 0.28)
         sound.play("horn", minInterval: 0.15, volume: 0.55)
         for target in targets {
-            target.slowTimer = max(target.slowTimer, 1.2)
-            applyDamage(target, Double(12 + level * 6) * a4EvoMult(.silbato), knockback: vScale(vNorm(vSub(target.position, origin)), 90), source: origin)
+            target.slowTimer = max(target.slowTimer, 1.0)
+            applyDamage(target, Double(11 + level * 5) * a4EvoMult(.silbato), knockback: vScale(vNorm(vSub(target.position, origin)), 90), source: origin)
             spawnRing(at: target.position, radius: 46, color: Palette.cream, duration: 0.3, lineWidth: 4, fillAlpha: 0.12)
         }
     }
