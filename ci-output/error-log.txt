@@ -1,9 +1,3 @@
-    export PROFILING_CODE\=NO
-    export PROJECT\=CluckOrDie
-    export PROJECT_DERIVED_FILE_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/DerivedSources
-    export PROJECT_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die
-    export PROJECT_FILE_PATH\=/Users/runner/work/Cluck-or-die/Cluck-or-die/CluckOrDie.xcodeproj
-    export PROJECT_GUID\=a5d619319f265d60cded78781f584274
     export PROJECT_NAME\=CluckOrDie
     export PROJECT_TEMP_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build
     export PROJECT_TEMP_ROOT\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex
@@ -46,7 +40,7 @@
     export SDK_PRODUCT_BUILD_VERSION\=23F81a
     export SDK_STAT_CACHE_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build
     export SDK_STAT_CACHE_ENABLE\=YES
-    export SDK_STAT_CACHE_PATH\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/SDKStatCaches.noindex/iphoneos26.5-23F81a-ee66e23052a0157c865c76b268046726.sdkstatcache
+    export SDK_STAT_CACHE_PATH\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/SDKStatCaches.noindex/iphoneos26.5-23F81a-688ef53f1462e2c8f657fdc38a81448fee66e23052a0157c865c76b268046726.sdkstatcache
     export SDK_VERSION\=26.5
     export SDK_VERSION_ACTUAL\=260500
     export SDK_VERSION_MAJOR\=260000
@@ -86,7 +80,7 @@
     export SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD\=YES
     export SUPPRESS_WARNINGS\=NO
     export SWIFT_COMPILATION_MODE\=wholemodule
-    export SWIFT_EMIT_CONST_VALUE_PROTOCOLS\=AnyResolverProviding\ AppEntity\ AppEnum\ AppExtension\ AppIntent\ AppIntentsPackage\ AppShortcutProviding\ AppShortcutsProvider\ AppUnionValue\ AppUnionValueCasesProviding\ DynamicOptionsProvider\ EntityQuery\ ExtensionPointDefining\ IntentValueQuery\ Resolver\ TransientEntity\ _AssistantIntentsProvider\ _GenerativeFunctionExtractable\ _IntentValueRepresentable
+    export SWIFT_EMIT_CONST_VALUE_PROTOCOLS\=AnyResolverProviding\ AppEntity\ AppEnum\ AppExtension\ AppIntent\ AppIntentsPackage\ AppShortcutProviding\ AppShortcutsProvider\ DynamicOptionsProvider\ EntityQuery\ ExtensionPointDefining\ IntentValueQuery\ Resolver\ TransientEntity\ _AssistantIntentsProvider\ _GenerativeFunctionExtractable\ _IntentValueRepresentable
     export SWIFT_EMIT_LOC_STRINGS\=NO
     export SWIFT_ENABLE_EXPLICIT_MODULES\=YES
     export SWIFT_OPTIMIZATION_LEVEL\=-O
@@ -137,8 +131,9 @@
     export TEMP_SANDBOX_DIR\=/Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/TemporaryTaskSandboxes
     export TEST_FRAMEWORK_SEARCH_PATHS\=\ /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks\ /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/Developer/Library/Frameworks
     export TEST_LIBRARY_SEARCH_PATHS\=\ /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib
-    export TOOLCHAINS\=com.apple.dt.toolchain.XcodeDefault
-    export TOOLCHAIN_DIR\=/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain
+    export TOOLCHAINS\=com.apple.dt.toolchain.Metal.32023.883\ com.apple.dt.toolchain.XcodeDefault
+    export TOOLCHAIN_DIR\=/Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/5f4a441a6d0a11f2e9b28c67384263afe92320f7/Metal.xctoolchain
+    export TOOLCHAIN_VERSION\=32023.883
     export TREAT_MISSING_BASELINES_AS_TEST_FAILURES\=NO
     export TREAT_MISSING_SCRIPT_PHASE_OUTPUTS_AS_ERRORS\=NO
     export UID\=501
@@ -199,31 +194,26 @@ SMOKE: bootstatus rc 0
 SMOKE: lanzando la app...
 SMOKE: la app seguia viva a los 90 s
 ----- CONSOLA DE LA APP -----
-.6 peor=141.0 slow20=14 slow33=9 upd=2.91 ene=0.94 arm=0.18 pro=0.09 dro=0.21 env=0.14 hud=0.39 act=0.28 fin=0.01 enemigos=85 props=93 chunks=24 proy=0 maiz=62 drops=67 fx=0 etiq=0 nodos=979 calidad=0 sndN=180 sndMs=24.64 sndMax=81.1 sndNew=5 sndDrop=1 estado=playing
-2026-12-20 17:46:28.185 CluckOrDie[28073:76197] SKView: no drawables available for rendering. Skipping this frame.
-CLUCK_PERF fase=A-legacy t=12.0 frames=93 fps=44.6 frameMed=22.4 p50=16.7 p95=51.8 peor=133.3 slow20=10 slow33=8 upd=2.78 ene=1.33 arm=0.05 pro=0.00 dro=0.11 env=0.16 hud=0.39 act=0.14 fin=0.01 enemigos=85 props=68 chunks=18 proy=0 maiz=62 drops=67 fx=0 etiq=0 nodos=905 calidad=0 sndN=180 sndMs=24.64 sndMax=81.1 sndNew=5 sndDrop=1 estado=playing
-CLUCK_PERF fase=A-legacy t=12.0 frames=2 fps=59.9 frameMed=16.7 p50=16.7 p95=16.7 peor=16.7 slow20=0 slow33=0 upd=5.06 ene=0.81 arm=0.03 pro=0.00 dro=0.06 env=3.64 hud=0.38 act=1.18 fin=0.02 enemigos=85 props=85 chunks=22 proy=0 maiz=62 drops=67 fx=0 etiq=0 nodos=960 calidad=0 sndN=180 sndMs=24.64 sndMax=81.1 sndNew=5 sndDrop=1 estado=playing
-CLUCK_PERF_RESUMEN fase=A-legacy t=12.0 frames=415 fps=41.0 frameMed=24.4 p50=16.7 p95=61.3 peor=146.9 slow20=101 slow33=70 upd=3.34 ene=1.14 arm=0.20 pro=0.14 dro=0.16 env=0.17 hud=0.38 act=0.28 fin=0.01 enemigos=85 props=85 chunks=22 proy=0 maiz=62 drops=67 fx=0 etiq=0 nodos=960 calidad=0 sndN=180 sndMs=24.64 sndMax=81.1 sndNew=5 sndDrop=1 estado=playing
-SMOKE-APP: cartas slots llenos=3 [Minigun de Plumas, Huevos Explosivos, Tornado de Plumas]
-SMOKE-APP: fase B-luna31, enemigos 85, props 64, chunks 16, maiz 120, nodos 922, estado=playing
-CLUCK_PERF fase=B-luna31 t=2.2 frames=43 fps=18.8 frameMed=53.1 p50=16.7 p95=175.2 peor=384.2 slow20=15 slow33=12 upd=3.10 ene=0.98 arm=0.12 pro=0.12 dro=0.15 env=0.11 hud=0.27 act=0.20 fin=0.00 enemigos=85 props=66 chunks=16 proy=0 maiz=57 drops=59 fx=1 etiq=4 nodos=899 calidad=0 sndN=70 sndMs=38.38 sndMax=357.7 sndNew=0 sndDrop=9 estado=playing
-2026-12-20 17:46:34.838 CluckOrDie[28073:76197] SKView: no drawables available for rendering. Skipping this frame.
-CLUCK_PERF fase=B-luna31 t=4.7 frames=30 fps=12.0 frameMed=83.1 p50=16.7 p95=383.5 peor=874.8 slow20=11 slow33=9 upd=4.31 ene=0.81 arm=0.12 pro=0.47 dro=0.18 env=0.08 hud=0.49 act=0.16 fin=0.00 enemigos=85 props=81 chunks=20 proy=1 maiz=66 drops=70 fx=21 etiq=10 nodos=978 calidad=0 sndN=92 sndMs=36.93 sndMax=357.7 sndNew=0 sndDrop=11 estado=playing
-CLUCK_PERF fase=B-luna31 t=6.8 frames=62 fps=30.3 frameMed=33.0 p50=16.7 p95=142.4 peor=187.8 slow20=17 slow33=11 upd=3.77 ene=1.32 arm=0.11 pro=0.12 dro=0.26 env=0.08 hud=0.50 act=0.27 fin=0.01 enemigos=85 props=51 chunks=12 proy=2 maiz=61 drops=65 fx=16 etiq=5 nodos=868 calidad=0 sndN=126 sndMs=37.72 sndMax=357.7 sndNew=0 sndDrop=11 estado=playing
-2026-12-20 17:46:39.958 CluckOrDie[28073:76197] SKView: no drawables available for rendering. Skipping this frame.
-CLUCK_PERF fase=B-luna31 t=8.8 frames=54 fps=26.8 frameMed=37.3 p50=16.7 p95=131.7 peor=279.3 slow20=24 slow33=17 upd=6.34 ene=4.25 arm=0.28 pro=0.16 dro=0.12 env=0.06 hud=0.29 act=4.55 fin=0.00 enemigos=85 props=51 chunks=12 proy=2 maiz=64 drops=68 fx=16 etiq=10 nodos=886 calidad=0 sndN=161 sndMs=37.71 sndMax=357.7 sndNew=1 sndDrop=11 estado=playing
-2026-12-20 17:46:45.581 CluckOrDie[28073:76197] SKView: no drawables available for rendering. Skipping this frame.
-CLUCK_PERF fase=B-luna31 t=13.5 frames=42 fps=22.1 frameMed=45.2 p50=16.7 p95=154.2 peor=465.2 slow20=17 slow33=12 upd=3.82 ene=1.61 arm=0.13 pro=0.08 dro=0.25 env=0.16 hud=0.28 act=0.20 fin=0.01 enemigos=85 props=82 chunks=20 proy=2 maiz=63 drops=68 fx=11 etiq=4 nodos=968 calidad=0 sndN=197 sndMs=37.99 sndMax=357.7 sndNew=1 sndDrop=18 estado=playing
-CLUCK_PERF_RESUMEN fase=B-luna31 t=13.5 frames=231 fps=21.5 frameMed=46.5 p50=16.7 p95=162.0 peor=874.8 slow20=84 slow33=61 upd=4.32 ene=1.93 arm=0.16 pro=0.17 dro=0.19 env=0.09 hud=0.37 act=1.23 fin=0.01 enemigos=85 props=82 chunks=20 proy=2 maiz=63 drops=68 fx=11 etiq=4 nodos=968 calidad=0 sndN=197 sndMs=37.99 sndMax=357.7 sndNew=1 sndDrop=18 estado=playing
+0.01 enemigos=85 props=90 chunks=25 proy=2 maiz=59 drops=60 fx=7 etiq=11 nodos=995 calidad=0 sndN=105 sndMs=27.03 sndMax=81.2 sndNew=6 sndDrop=2 estado=playing
+CLUCK_PERF fase=A-legacy t=6.8 frames=98 fps=48.6 frameMed=20.6 p50=16.7 p95=57.0 peor=80.9 slow20=13 slow33=9 upd=2.70 ene=1.02 arm=0.20 pro=0.10 dro=0.10 env=0.25 hud=0.39 act=0.31 fin=0.01 enemigos=85 props=91 chunks=25 proy=0 maiz=59 drops=62 fx=19 etiq=10 nodos=1000 calidad=0 sndN=144 sndMs=26.84 sndMax=81.2 sndNew=6 sndDrop=2 estado=playing
+CLUCK_PERF fase=A-legacy t=8.8 frames=111 fps=55.5 frameMed=18.0 p50=16.7 p95=33.3 peor=47.4 slow20=8 slow33=6 upd=2.33 ene=1.04 arm=0.10 pro=0.15 dro=0.11 env=0.15 hud=0.41 act=0.25 fin=0.01 enemigos=85 props=98 chunks=25 proy=0 maiz=58 drops=61 fx=0 etiq=1 nodos=992 calidad=0 sndN=173 sndMs=27.05 sndMax=81.2 sndNew=6 sndDrop=2 estado=playing
+CLUCK_PERF fase=A-legacy t=10.8 frames=119 fps=59.5 frameMed=16.8 p50=16.7 p95=16.7 peor=34.8 slow20=1 slow33=1 upd=2.10 ene=0.87 arm=0.08 pro=0.00 dro=0.11 env=0.19 hud=0.38 act=0.11 fin=0.01 enemigos=85 props=94 chunks=25 proy=3 maiz=58 drops=61 fx=0 etiq=0 nodos=987 calidad=0 sndN=176 sndMs=26.86 sndMax=81.2 sndNew=6 sndDrop=2 estado=playing
+CLUCK_PERF fase=A-legacy t=12.0 frames=71 fps=57.6 frameMed=17.4 p50=16.7 p95=16.7 peor=37.5 slow20=3 slow33=2 upd=2.47 ene=0.90 arm=0.11 pro=0.17 dro=0.12 env=0.15 hud=0.50 act=0.22 fin=0.01 enemigos=85 props=94 chunks=25 proy=4 maiz=57 drops=61 fx=18 etiq=4 nodos=1008 calidad=0 sndN=189 sndMs=26.70 sndMax=81.2 sndNew=6 sndDrop=2 estado=playing
+CLUCK_PERF_RESUMEN fase=A-legacy t=12.0 frames=559 fps=49.5 frameMed=20.2 p50=16.7 p95=42.0 peor=145.5 slow20=82 slow33=57 upd=2.87 ene=1.03 arm=0.14 pro=0.14 dro=0.14 env=0.20 hud=0.41 act=0.24 fin=0.01 enemigos=85 props=94 chunks=25 proy=4 maiz=57 drops=61 fx=18 etiq=4 nodos=1008 calidad=0 sndN=189 sndMs=26.70 sndMax=81.2 sndNew=6 sndDrop=2 estado=playing
+SMOKE-APP: cartas slots llenos=3 [Trébol del Corral, Tornado de Plumas, Corazón de Gallina]
+SMOKE-APP: fase B-luna31, enemigos 85, props 64, chunks 16, maiz 120, nodos 934, estado=playing
+CLUCK_PERF fase=B-luna31 t=2.0 frames=89 fps=44.5 frameMed=22.5 p50=16.7 p95=50.0 peor=82.4 slow20=23 slow33=18 upd=3.69 ene=1.01 arm=0.13 pro=0.18 dro=0.21 env=0.12 hud=0.49 act=0.21 fin=0.01 enemigos=84 props=49 chunks=12 proy=3 maiz=66 drops=67 fx=11 etiq=6 nodos=880 calidad=0 sndN=122 sndMs=26.08 sndMax=57.4 sndNew=1 sndDrop=1 estado=playing
+CLUCK_PERF fase=B-luna31 t=4.0 frames=95 fps=47.5 frameMed=21.1 p50=16.7 p95=57.3 peor=73.3 slow20=17 slow33=11 upd=3.43 ene=0.96 arm=0.18 pro=0.15 dro=0.18 env=0.10 hud=0.47 act=0.32 fin=0.01 enemigos=85 props=48 chunks=12 proy=0 maiz=67 drops=68 fx=6 etiq=2 nodos=869 calidad=0 sndN=173 sndMs=26.43 sndMax=57.4 sndNew=1 sndDrop=1 estado=playing
+CLUCK_PERF fase=B-luna31 t=6.0 frames=98 fps=48.6 frameMed=20.6 p50=16.7 p95=41.0 peor=110.8 slow20=15 slow33=9 upd=2.87 ene=1.07 arm=0.12 pro=0.16 dro=0.10 env=0.15 hud=0.39 act=0.26 fin=0.01 enemigos=85 props=41 chunks=12 proy=1 maiz=64 drops=68 fx=39 etiq=15 nodos=896 calidad=0 sndN=223 sndMs=26.43 sndMax=69.3 sndNew=1 sndDrop=1 estado=playing
+CLUCK_PERF fase=B-luna31 t=8.0 frames=118 fps=59.0 frameMed=16.9 p50=16.7 p95=16.7 peor=39.7 slow20=2 slow33=1 upd=2.92 ene=1.26 arm=0.09 pro=0.11 dro=0.10 env=0.13 hud=0.50 act=0.27 fin=0.01 enemigos=85 props=72 chunks=20 proy=1 maiz=67 drops=71 fx=14 etiq=4 nodos=948 calidad=0 sndN=238 sndMs=26.18 sndMax=69.3 sndNew=1 sndDrop=1 estado=playing
+2026-12-20 18:37:38.345 CluckOrDie[47798:120977] SKView: no drawables available for rendering. Skipping this frame.
+CLUCK_PERF fase=B-luna31 t=10.0 frames=107 fps=53.5 frameMed=18.7 p50=16.7 p95=24.1 peor=142.5 slow20=6 slow33=4 upd=2.29 ene=1.10 arm=0.11 pro=0.03 dro=0.11 env=0.14 hud=0.30 act=0.18 fin=0.01 enemigos=85 props=60 chunks=16 proy=2 maiz=54 drops=58 fx=1 etiq=2 nodos=879 calidad=0 sndN=253 sndMs=25.94 sndMax=69.3 sndNew=1 sndDrop=1 estado=playing
+CLUCK_PERF fase=B-luna31 t=12.0 frames=119 fps=60.0 frameMed=16.7 p50=16.7 p95=16.7 peor=16.7 slow20=0 slow33=0 upd=2.30 ene=0.93 arm=0.11 pro=0.11 dro=0.14 env=0.12 hud=0.38 act=0.23 fin=0.01 enemigos=85 props=46 chunks=12 proy=0 maiz=41 drops=45 fx=13 etiq=0 nodos=837 calidad=0 sndN=279 sndMs=25.72 sndMax=69.3 sndNew=1 sndDrop=1 estado=playing
+CLUCK_PERF_RESUMEN fase=B-luna31 t=12.0 frames=626 fps=52.2 frameMed=19.2 p50=16.7 p95=36.3 peor=142.5 slow20=63 slow33=43 upd=2.87 ene=1.06 arm=0.12 pro=0.12 dro=0.14 env=0.12 hud=0.42 act=0.24 fin=0.01 enemigos=85 props=46 chunks=12 proy=0 maiz=41 drops=45 fx=13 etiq=0 nodos=837 calidad=0 sndN=279 sndMs=25.72 sndMax=69.3 sndNew=1 sndDrop=1 estado=playing
 SMOKE-APP: medicion terminada, estado=playing
 CLUCK_SAFE size=420x912 insets t=68 b=34 pillTopDesdeBorde=83
-2026-12-20 17:46:51.845 CluckOrDie[28073:76197] SKView: no drawables available for rendering. Skipping this frame.
-2026-12-20 17:46:56.863 CluckOrDie[28073:76197] SKView: no drawables available for rendering. Skipping this frame.
-2026-12-20 17:47:01.901 CluckOrDie[28073:76197] SKView: no drawables available for rendering. Skipping this frame.
-2026-12-20 17:47:07.198 CluckOrDie[28073:76197] SKView: no drawables available for rendering. Skipping this frame.
-2026-12-20 17:47:12.554 CluckOrDie[28073:76197] SKView: no drawables available for rendering. Skipping this frame.
-2026-12-20 17:47:17.735 CluckOrDie[28073:76197] SKView: no drawables available for rendering. Skipping this frame.
-2026-12-20 17:47:23.142 CluckOrDie[28073:76197] SKView: no drawables available for rendering. Skipping this frame.
+2026-12-20 18:38:00.176 CluckOrDie[47798:120977] SKView: no drawables available for rendering. Skipping this frame.
+2026-12-20 18:38:05.300 CluckOrDie[47798:120977] SKView: no drawables available for rendering. Skipping this frame.
 
 ----- FIN CONSOLA -----
 ----- RENDIMIENTO (CLUCK_PERF, simulador: regresion, no el iPhone) -----
@@ -235,18 +225,18 @@ CLUCK_ATLAS FALLO no cabe (alto 6569): texturas sueltas
 CLUCK_SAFE size=420x912 insets t=68 b=34 pillTopDesdeBorde=83
 SMOKE-APP: A31 menu ok intro+selector+como-jugar en 420x912
 SMOKE-APP: A31 rangos ok escopeta 200:0 100:5 · rifle 600:0 380:1 · minigun 350:0 200:1 · lanzahuevos 100ciego:0 250:1 500:0 balaMuereEn=405 falloff=true
-SMOKE-APP: A31 especiales ok telegrafo=true zorroRifle=true picado=true topeVisto=3/4 placa frente=39 espalda=131 rota=true manada=6
+SMOKE-APP: A31 especiales ok telegrafo=true zorroRifle=true picado=true topeVisto=3/4 placa frente=36 espalda=148 rota=true manada=6
 SMOKE-APP: A31 reroll ok tras2=1 enCofre=0 cartas=3 slots=4+4
 SMOKE-APP: A31 flechas ok lejos=2 enPantalla=0
 SMOKE-APP: A31 luna ok zorroHP=45.14 miniHP=5676 chef=19800/40/122 nivel=2 puntos=3600 tope=85 sinEvento430=true
-CLUCK_NUTRIA_ok hp=99861.24593394759 slow=1.0 evoAgua=true roster=11
-CLUCK_PINGUINO_ok hp=99691.60400262714 hp2=99961.84384156248 slow=1.6 evoHielo=false coopHp=99827.85006676285 roster=11
+CLUCK_NUTRIA_ok hp=99863.90804873516 slow=1.0 evoAgua=true roster=11
+CLUCK_PINGUINO_ok hp=99741.34869168508 hp2=99955.31248172787 slow=1.6 evoHielo=false coopHp=99815.86896791961 roster=11
 CLUCK_A4_ok select=true pollo=true vaca=true caballo=true caona=true cerdo=true cabra=true perro=true sapo=true oveja=true nutria=true pinguino=true nospecial=true anim41=true evo=true weapons=true sapoOveja=true nutria=true pinguino=true ranged=true foxShots=1 ratShots=1 aiming=2 events=4 compass=true coop=true p2move=true revive=true lunaCaona=true
 SMOKE-APP: A4 ok select=true pollo=true vaca=true caballo=true caona=true cerdo=true cabra=true perro=true sapo=true oveja=true nutria=true pinguino=true nospecial=true anim41=true evo=true weapons=true sapoOveja=true nutria=true pinguino=true ranged=true foxShots=1 ratShots=1 aiming=2 events=4 compass=true coop=true p2move=true revive=true lunaCaona=true
 SMOKE-APP: maizal detalle cofres=true maiz=true espantapajaros=true cuervoRanged=true
 CLUCK_LEVELS_ok siete=true cadena=true granjaAbierta=true desbloqueo=true menu7=true cementerio=true rio=true cocina=true audio=true
 CLUCK_NOPET_ok migracion=true caonaSola=true pollitosArma=true
-CLUCK_RANGED_FALLO rata=true zorro=true mapache=true chef=true cuervo=true sombra=true carnicero=true jefeCarnicero=true quebrantador=true offscreen=true distancia=false
+CLUCK_RANGED_FALLO rata=true zorro=true mapache=true chef=true cuervo=true sombra=true carnicero=true jefeCarnicero=true quebrantador=true offscreen=true distancia=false distanciaValor=124 rataRanged=true
 CLUCK_NOSPECIAL_ok save=true solo=true pausa=true coop=true catalogos=true
 CLUCK_HAPTIC_ok on=true boton=true offGuardado=true offSinVibrar=true vuelveOn=true cuenta=4
 CLUCK_A5_FALLO menu=true lunaToggle=true coopToggle=true screens=true upgrades=true skins=true missions=true levels=true maizal=true carniceria=true ceiba=true lunaQuebrantador=true chefPhases=true levels7=true legendary=true weather=true nopet=true rangedArmed=false stats=true audio=true nospecial=true haptics=true
@@ -255,33 +245,34 @@ CLUCK_SYS51_ok guia=true evoVisual=true combo=true eliteDiario=true pistas=true 
 SMOKE-APP: SYS51 ok guia=true evoVisual=true combo=true eliteDiario=true pistas=true sinPets=true
 CLUCK_BAL51_ok timeline=true minis=true spawn30=true niveles=true luna=true topes=true xp=true
 SMOKE-APP: BAL51 ok timeline=true minis=true spawn30=true niveles=true luna=true topes=true xp=true
-CLUCK_RANGED52_ok patron-rat=true patron-fox=true patron-raccoon=true patron-bat=true capsRanged=true proporcionRanged=true rangedMuestra=7/64 alcance-fox=57 alcance-rat=54 alcance-raccoon=55 rangedAlcanzable=true
-CLUCK_LAYOUT52_ok textoCorto=true SEVerRecetaPausa=true SEVerRecetaCarta=true SECartaCentrada=true SERecetaContenida=true SERecetaNoTapa=true SEHUD=true IslaVerRecetaPausa=true IslaVerRecetaCarta=true IslaCartaCentrada=true IslaRecetaContenida=true IslaRecetaNoTapa=true IslaHUD=true MaxVerRecetaPausa=true MaxVerRecetaCarta=true MaxCartaCentrada=true MaxRecetaContenida=true MaxRecetaNoTapa=true MaxHUD=true recetaCartaVuelve=true recetaPausaVuelve=true patron-rat=true patron-fox=true patron-raccoon=true patron-bat=true capsRanged=true proporcionRanged=true rangedMuestra=7/64 alcance-fox=57 alcance-rat=54 alcance-raccoon=55 rangedAlcanzable=true fallos=
+CLUCK_RANGED52_ok patron-rat=true patron-fox=true patron-raccoon=true patron-bat=true capsRanged=true proporcionRanged=true rangedMuestra=7/64 alcance-fox=56 alcance-rat=54 alcance-raccoon=55 rangedAlcanzable=true
+CLUCK_LAYOUT52_ok textoCorto=true SEVerRecetaPausa=true SEVerRecetaCarta=true SECartaCentrada=true SERecetaContenida=true SERecetaNoTapa=true SEHUD=true IslaVerRecetaPausa=true IslaVerRecetaCarta=true IslaCartaCentrada=true IslaRecetaContenida=true IslaRecetaNoTapa=true IslaHUD=true MaxVerRecetaPausa=true MaxVerRecetaCarta=true MaxCartaCentrada=true MaxRecetaContenida=true MaxRecetaNoTapa=true MaxHUD=true recetaCartaVuelve=true recetaPausaVuelve=true patron-rat=true patron-fox=true patron-raccoon=true patron-bat=true capsRanged=true proporcionRanged=true rangedMuestra=7/64 alcance-fox=56 alcance-rat=54 alcance-raccoon=55 rangedAlcanzable=true fallos=
 SMOKE-APP: LAYOUT52 ok pantallas=SE/Isla/Max receta=carta+pausa textoMax=48
-SMOKE-APP: cartas slots llenos=3 [Tornado de Plumas, Picotazo Relámpago, Huevos Explosivos]
+SMOKE-APP: cartas slots llenos=3 [Imán de Maíz, Trébol del Corral, Corazón de Gallina]
 SMOKE-APP: fase A-legacy, enemigos 85, props 96, chunks 25, maiz 120, nodos 1023, estado=playing
-CLUCK_PERF fase=A-legacy t=3.9 frames=59 fps=29.4 frameMed=34.0 p50=22.1 p95=81.6 peor=141.0 slow20=32 slow33=23 upd=4.23 ene=1.03 arm=0.31 pro=0.47 dro=0.24 env=0.11 hud=0.33 act=0.23 fin=0.00 enemigos=85 props=96 chunks=25 proy=2 maiz=63 drops=65 fx=25 etiq=16 nodos=1042 calidad=0 sndN=62 sndMs=23.76 sndMax=81.1 sndNew=4 sndDrop=1 estado=playing
-CLUCK_PERF fase=A-legacy t=5.9 frames=88 fps=44.0 frameMed=22.7 p50=16.7 p95=44.1 peor=76.9 slow20=25 slow33=15 upd=3.56 ene=1.31 arm=0.17 pro=0.11 dro=0.13 env=0.20 hud=0.44 act=0.39 fin=0.01 enemigos=85 props=90 chunks=25 proy=4 maiz=58 drops=60 fx=15 etiq=7 nodos=997 calidad=0 sndN=112 sndMs=23.92 sndMax=81.1 sndNew=5 sndDrop=1 estado=playing
-CLUCK_PERF fase=A-legacy t=7.9 frames=83 fps=41.5 frameMed=24.1 p50=16.7 p95=49.8 peor=146.9 slow20=20 slow33=15 upd=3.52 ene=1.06 arm=0.33 pro=0.15 dro=0.16 env=0.15 hud=0.33 act=0.33 fin=0.03 enemigos=85 props=91 chunks=25 proy=2 maiz=62 drops=66 fx=5 etiq=10 nodos=993 calidad=0 sndN=153 sndMs=24.46 sndMax=81.1 sndNew=5 sndDrop=1 estado=playing
-CLUCK_PERF fase=A-legacy t=9.9 frames=90 fps=45.0 frameMed=22.2 p50=16.7 p95=57.6 peor=141.0 slow20=14 slow33=9 upd=2.91 ene=0.94 arm=0.18 pro=0.09 dro=0.21 env=0.14 hud=0.39 act=0.28 fin=0.01 enemigos=85 props=93 chunks=24 proy=0 maiz=62 drops=67 fx=0 etiq=0 nodos=979 calidad=0 sndN=180 sndMs=24.64 sndMax=81.1 sndNew=5 sndDrop=1 estado=playing
-CLUCK_PERF fase=A-legacy t=12.0 frames=93 fps=44.6 frameMed=22.4 p50=16.7 p95=51.8 peor=133.3 slow20=10 slow33=8 upd=2.78 ene=1.33 arm=0.05 pro=0.00 dro=0.11 env=0.16 hud=0.39 act=0.14 fin=0.01 enemigos=85 props=68 chunks=18 proy=0 maiz=62 drops=67 fx=0 etiq=0 nodos=905 calidad=0 sndN=180 sndMs=24.64 sndMax=81.1 sndNew=5 sndDrop=1 estado=playing
-CLUCK_PERF fase=A-legacy t=12.0 frames=2 fps=59.9 frameMed=16.7 p50=16.7 p95=16.7 peor=16.7 slow20=0 slow33=0 upd=5.06 ene=0.81 arm=0.03 pro=0.00 dro=0.06 env=3.64 hud=0.38 act=1.18 fin=0.02 enemigos=85 props=85 chunks=22 proy=0 maiz=62 drops=67 fx=0 etiq=0 nodos=960 calidad=0 sndN=180 sndMs=24.64 sndMax=81.1 sndNew=5 sndDrop=1 estado=playing
-CLUCK_PERF_RESUMEN fase=A-legacy t=12.0 frames=415 fps=41.0 frameMed=24.4 p50=16.7 p95=61.3 peor=146.9 slow20=101 slow33=70 upd=3.34 ene=1.14 arm=0.20 pro=0.14 dro=0.16 env=0.17 hud=0.38 act=0.28 fin=0.01 enemigos=85 props=85 chunks=22 proy=0 maiz=62 drops=67 fx=0 etiq=0 nodos=960 calidad=0 sndN=180 sndMs=24.64 sndMax=81.1 sndNew=5 sndDrop=1 estado=playing
-SMOKE-APP: cartas slots llenos=3 [Minigun de Plumas, Huevos Explosivos, Tornado de Plumas]
-SMOKE-APP: fase B-luna31, enemigos 85, props 64, chunks 16, maiz 120, nodos 922, estado=playing
-CLUCK_PERF fase=B-luna31 t=2.2 frames=43 fps=18.8 frameMed=53.1 p50=16.7 p95=175.2 peor=384.2 slow20=15 slow33=12 upd=3.10 ene=0.98 arm=0.12 pro=0.12 dro=0.15 env=0.11 hud=0.27 act=0.20 fin=0.00 enemigos=85 props=66 chunks=16 proy=0 maiz=57 drops=59 fx=1 etiq=4 nodos=899 calidad=0 sndN=70 sndMs=38.38 sndMax=357.7 sndNew=0 sndDrop=9 estado=playing
-CLUCK_PERF fase=B-luna31 t=4.7 frames=30 fps=12.0 frameMed=83.1 p50=16.7 p95=383.5 peor=874.8 slow20=11 slow33=9 upd=4.31 ene=0.81 arm=0.12 pro=0.47 dro=0.18 env=0.08 hud=0.49 act=0.16 fin=0.00 enemigos=85 props=81 chunks=20 proy=1 maiz=66 drops=70 fx=21 etiq=10 nodos=978 calidad=0 sndN=92 sndMs=36.93 sndMax=357.7 sndNew=0 sndDrop=11 estado=playing
-CLUCK_PERF fase=B-luna31 t=6.8 frames=62 fps=30.3 frameMed=33.0 p50=16.7 p95=142.4 peor=187.8 slow20=17 slow33=11 upd=3.77 ene=1.32 arm=0.11 pro=0.12 dro=0.26 env=0.08 hud=0.50 act=0.27 fin=0.01 enemigos=85 props=51 chunks=12 proy=2 maiz=61 drops=65 fx=16 etiq=5 nodos=868 calidad=0 sndN=126 sndMs=37.72 sndMax=357.7 sndNew=0 sndDrop=11 estado=playing
-CLUCK_PERF fase=B-luna31 t=8.8 frames=54 fps=26.8 frameMed=37.3 p50=16.7 p95=131.7 peor=279.3 slow20=24 slow33=17 upd=6.34 ene=4.25 arm=0.28 pro=0.16 dro=0.12 env=0.06 hud=0.29 act=4.55 fin=0.00 enemigos=85 props=51 chunks=12 proy=2 maiz=64 drops=68 fx=16 etiq=10 nodos=886 calidad=0 sndN=161 sndMs=37.71 sndMax=357.7 sndNew=1 sndDrop=11 estado=playing
-CLUCK_PERF fase=B-luna31 t=13.5 frames=42 fps=22.1 frameMed=45.2 p50=16.7 p95=154.2 peor=465.2 slow20=17 slow33=12 upd=3.82 ene=1.61 arm=0.13 pro=0.08 dro=0.25 env=0.16 hud=0.28 act=0.20 fin=0.01 enemigos=85 props=82 chunks=20 proy=2 maiz=63 drops=68 fx=11 etiq=4 nodos=968 calidad=0 sndN=197 sndMs=37.99 sndMax=357.7 sndNew=1 sndDrop=18 estado=playing
-CLUCK_PERF_RESUMEN fase=B-luna31 t=13.5 frames=231 fps=21.5 frameMed=46.5 p50=16.7 p95=162.0 peor=874.8 slow20=84 slow33=61 upd=4.32 ene=1.93 arm=0.16 pro=0.17 dro=0.19 env=0.09 hud=0.37 act=1.23 fin=0.01 enemigos=85 props=82 chunks=20 proy=2 maiz=63 drops=68 fx=11 etiq=4 nodos=968 calidad=0 sndN=197 sndMs=37.99 sndMax=357.7 sndNew=1 sndDrop=18 estado=playing
+CLUCK_PERF fase=A-legacy t=2.7 frames=70 fps=34.8 frameMed=28.7 p50=16.7 p95=73.8 peor=145.5 slow20=28 slow33=18 upd=4.25 ene=1.00 arm=0.22 pro=0.30 dro=0.20 env=0.10 hud=0.28 act=0.24 fin=0.01 enemigos=85 props=96 chunks=25 proy=1 maiz=59 drops=60 fx=19 etiq=25 nodos=1039 calidad=0 sndN=62 sndMs=26.11 sndMax=81.2 sndNew=6 sndDrop=2 estado=playing
+CLUCK_PERF fase=A-legacy t=4.7 frames=90 fps=44.4 frameMed=22.5 p50=16.7 p95=44.4 peor=65.6 slow20=29 slow33=21 upd=3.98 ene=1.34 arm=0.19 pro=0.19 dro=0.22 env=0.35 hud=0.48 act=0.36 fin=0.01 enemigos=85 props=90 chunks=25 proy=2 maiz=59 drops=60 fx=7 etiq=11 nodos=995 calidad=0 sndN=105 sndMs=27.03 sndMax=81.2 sndNew=6 sndDrop=2 estado=playing
+CLUCK_PERF fase=A-legacy t=6.8 frames=98 fps=48.6 frameMed=20.6 p50=16.7 p95=57.0 peor=80.9 slow20=13 slow33=9 upd=2.70 ene=1.02 arm=0.20 pro=0.10 dro=0.10 env=0.25 hud=0.39 act=0.31 fin=0.01 enemigos=85 props=91 chunks=25 proy=0 maiz=59 drops=62 fx=19 etiq=10 nodos=1000 calidad=0 sndN=144 sndMs=26.84 sndMax=81.2 sndNew=6 sndDrop=2 estado=playing
+CLUCK_PERF fase=A-legacy t=8.8 frames=111 fps=55.5 frameMed=18.0 p50=16.7 p95=33.3 peor=47.4 slow20=8 slow33=6 upd=2.33 ene=1.04 arm=0.10 pro=0.15 dro=0.11 env=0.15 hud=0.41 act=0.25 fin=0.01 enemigos=85 props=98 chunks=25 proy=0 maiz=58 drops=61 fx=0 etiq=1 nodos=992 calidad=0 sndN=173 sndMs=27.05 sndMax=81.2 sndNew=6 sndDrop=2 estado=playing
+CLUCK_PERF fase=A-legacy t=10.8 frames=119 fps=59.5 frameMed=16.8 p50=16.7 p95=16.7 peor=34.8 slow20=1 slow33=1 upd=2.10 ene=0.87 arm=0.08 pro=0.00 dro=0.11 env=0.19 hud=0.38 act=0.11 fin=0.01 enemigos=85 props=94 chunks=25 proy=3 maiz=58 drops=61 fx=0 etiq=0 nodos=987 calidad=0 sndN=176 sndMs=26.86 sndMax=81.2 sndNew=6 sndDrop=2 estado=playing
+CLUCK_PERF fase=A-legacy t=12.0 frames=71 fps=57.6 frameMed=17.4 p50=16.7 p95=16.7 peor=37.5 slow20=3 slow33=2 upd=2.47 ene=0.90 arm=0.11 pro=0.17 dro=0.12 env=0.15 hud=0.50 act=0.22 fin=0.01 enemigos=85 props=94 chunks=25 proy=4 maiz=57 drops=61 fx=18 etiq=4 nodos=1008 calidad=0 sndN=189 sndMs=26.70 sndMax=81.2 sndNew=6 sndDrop=2 estado=playing
+CLUCK_PERF_RESUMEN fase=A-legacy t=12.0 frames=559 fps=49.5 frameMed=20.2 p50=16.7 p95=42.0 peor=145.5 slow20=82 slow33=57 upd=2.87 ene=1.03 arm=0.14 pro=0.14 dro=0.14 env=0.20 hud=0.41 act=0.24 fin=0.01 enemigos=85 props=94 chunks=25 proy=4 maiz=57 drops=61 fx=18 etiq=4 nodos=1008 calidad=0 sndN=189 sndMs=26.70 sndMax=81.2 sndNew=6 sndDrop=2 estado=playing
+SMOKE-APP: cartas slots llenos=3 [Trébol del Corral, Tornado de Plumas, Corazón de Gallina]
+SMOKE-APP: fase B-luna31, enemigos 85, props 64, chunks 16, maiz 120, nodos 934, estado=playing
+CLUCK_PERF fase=B-luna31 t=2.0 frames=89 fps=44.5 frameMed=22.5 p50=16.7 p95=50.0 peor=82.4 slow20=23 slow33=18 upd=3.69 ene=1.01 arm=0.13 pro=0.18 dro=0.21 env=0.12 hud=0.49 act=0.21 fin=0.01 enemigos=84 props=49 chunks=12 proy=3 maiz=66 drops=67 fx=11 etiq=6 nodos=880 calidad=0 sndN=122 sndMs=26.08 sndMax=57.4 sndNew=1 sndDrop=1 estado=playing
+CLUCK_PERF fase=B-luna31 t=4.0 frames=95 fps=47.5 frameMed=21.1 p50=16.7 p95=57.3 peor=73.3 slow20=17 slow33=11 upd=3.43 ene=0.96 arm=0.18 pro=0.15 dro=0.18 env=0.10 hud=0.47 act=0.32 fin=0.01 enemigos=85 props=48 chunks=12 proy=0 maiz=67 drops=68 fx=6 etiq=2 nodos=869 calidad=0 sndN=173 sndMs=26.43 sndMax=57.4 sndNew=1 sndDrop=1 estado=playing
+CLUCK_PERF fase=B-luna31 t=6.0 frames=98 fps=48.6 frameMed=20.6 p50=16.7 p95=41.0 peor=110.8 slow20=15 slow33=9 upd=2.87 ene=1.07 arm=0.12 pro=0.16 dro=0.10 env=0.15 hud=0.39 act=0.26 fin=0.01 enemigos=85 props=41 chunks=12 proy=1 maiz=64 drops=68 fx=39 etiq=15 nodos=896 calidad=0 sndN=223 sndMs=26.43 sndMax=69.3 sndNew=1 sndDrop=1 estado=playing
+CLUCK_PERF fase=B-luna31 t=8.0 frames=118 fps=59.0 frameMed=16.9 p50=16.7 p95=16.7 peor=39.7 slow20=2 slow33=1 upd=2.92 ene=1.26 arm=0.09 pro=0.11 dro=0.10 env=0.13 hud=0.50 act=0.27 fin=0.01 enemigos=85 props=72 chunks=20 proy=1 maiz=67 drops=71 fx=14 etiq=4 nodos=948 calidad=0 sndN=238 sndMs=26.18 sndMax=69.3 sndNew=1 sndDrop=1 estado=playing
+CLUCK_PERF fase=B-luna31 t=10.0 frames=107 fps=53.5 frameMed=18.7 p50=16.7 p95=24.1 peor=142.5 slow20=6 slow33=4 upd=2.29 ene=1.10 arm=0.11 pro=0.03 dro=0.11 env=0.14 hud=0.30 act=0.18 fin=0.01 enemigos=85 props=60 chunks=16 proy=2 maiz=54 drops=58 fx=1 etiq=2 nodos=879 calidad=0 sndN=253 sndMs=25.94 sndMax=69.3 sndNew=1 sndDrop=1 estado=playing
+CLUCK_PERF fase=B-luna31 t=12.0 frames=119 fps=60.0 frameMed=16.7 p50=16.7 p95=16.7 peor=16.7 slow20=0 slow33=0 upd=2.30 ene=0.93 arm=0.11 pro=0.11 dro=0.14 env=0.12 hud=0.38 act=0.23 fin=0.01 enemigos=85 props=46 chunks=12 proy=0 maiz=41 drops=45 fx=13 etiq=0 nodos=837 calidad=0 sndN=279 sndMs=25.72 sndMax=69.3 sndNew=1 sndDrop=1 estado=playing
+CLUCK_PERF_RESUMEN fase=B-luna31 t=12.0 frames=626 fps=52.2 frameMed=19.2 p50=16.7 p95=36.3 peor=142.5 slow20=63 slow33=43 upd=2.87 ene=1.06 arm=0.12 pro=0.12 dro=0.14 env=0.12 hud=0.42 act=0.24 fin=0.01 enemigos=85 props=46 chunks=12 proy=0 maiz=41 drops=45 fx=13 etiq=0 nodos=837 calidad=0 sndN=279 sndMs=25.72 sndMax=69.3 sndNew=1 sndDrop=1 estado=playing
 SMOKE-APP: medicion terminada, estado=playing
 CLUCK_SAFE size=420x912 insets t=68 b=34 pillTopDesdeBorde=83
 SMOKE AVISO: ATLAS NO OK (falta 'CLUCK_ATLAS ok')
 SMOKE FALLO A5: falta el marcador 'CLUCK_A5_ok'
 SMOKE FALLO A5: CLUCK_A5_FALLO menu=true lunaToggle=true coopToggle=true screens=true upgrades=true skins=true missions=true levels=true maizal=true carniceria=true ceiba=true lunaQuebrantador=true chefPhases=true levels7=true legendary=true weather=true nopet=true rangedArmed=false stats=true audio=true nospecial=true haptics=true
 SMOKE FALLO RANGED: falta el marcador 'CLUCK_RANGED_ok'
-SMOKE FALLO RANGED: CLUCK_RANGED_FALLO rata=true zorro=true mapache=true chef=true cuervo=true sombra=true carnicero=true jefeCarnicero=true quebrantador=true offscreen=true distancia=false
+SMOKE FALLO RANGED: CLUCK_RANGED_FALLO rata=true zorro=true mapache=true chef=true cuervo=true sombra=true carnicero=true jefeCarnicero=true quebrantador=true offscreen=true distancia=false distanciaValor=124 rataRanged=true
 ----- FIN RENDIMIENTO -----
 SMOKE RESULTADO: FALLO ALPHA 5.2 (marcadores, ver arriba)
 Command PhaseScriptExecution failed with a nonzero exit code
@@ -289,6 +280,15 @@ Command PhaseScriptExecution failed with a nonzero exit code
 GenerateDSYMFile /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app.dSYM /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/CluckOrDie (in target 'CluckOrDie' from project 'CluckOrDie')
     cd /Users/runner/work/Cluck-or-die/Cluck-or-die
     /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/CluckOrDie -o /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app.dSYM
+
+ExtractAppIntentsMetadata (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/5f4a441a6d0a11f2e9b28c67384263afe92320f7/Metal.xctoolchain --module-name CluckOrDie --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 16.0 --bundle-identifier com.vankonig.cluckordie --output /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app --target-triple arm64-apple-ios16.0 --binary-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/CluckOrDie --dependency-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie_dependency_info.dat --stringsdata-file /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.SwiftFileList --metadata-file-list /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/CluckOrDie.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/Objects-normal/arm64/CluckOrDie.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+
+CopySwiftLibs /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app (in target 'CluckOrDie' from project 'CluckOrDie')
+    cd /Users/runner/work/Cluck-or-die/Cluck-or-die
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/CluckOrDie --scan-folder /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/Frameworks --scan-folder /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/PlugIns --scan-folder /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/SystemExtensions --scan-folder /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/Extensions --platform iphoneos --toolchain /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/5f4a441a6d0a11f2e9b28c67384263afe92320f7/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Products/Release-iphoneos/CluckOrDie.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/Cluck-or-die/Cluck-or-die/build/Build/Intermediates.noindex/CluckOrDie.build/Release-iphoneos/CluckOrDie.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
 
 note: Run script build phase 'Smoke test de arranque en simulador' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'CluckOrDie' from project 'CluckOrDie')
 ** BUILD FAILED **
