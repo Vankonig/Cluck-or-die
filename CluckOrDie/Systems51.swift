@@ -750,12 +750,13 @@ extension GameScene {
         let top = h / 2 - max(safeTop, 16)
         let bottom = -h / 2 + max(safeBottom, 14)
 
-        let title = makeLabel("⚔ ARMAS", size: 30, color: Palette.gold)
+        let title = makeLabel("⚔ ARMAS", size: 30, color: Palette.gold, maxWidth: w - 36)
         place(title, at: CGPoint(x: 0, y: top - 28))
         title.zPosition = 2
         overlayNode.addChild(title)
         let sub = makeLabel("Recetario · lo que tienes brilla ✓",
-                            size: 15, color: Palette.cream, font: Fonts.demi)
+                            size: 15, color: Palette.cream, font: Fonts.demi,
+                            maxWidth: w - 36)
         place(sub, at: CGPoint(x: 0, y: top - 56))
         sub.zPosition = 2
         overlayNode.addChild(sub)
@@ -779,7 +780,21 @@ extension GameScene {
         }
 
         let contentTop = top - 128
-        let contentBottom = bottom + 104
+        let contentBottom = bottom + 118
+        // Foco desde carta: abrir en la página de ESA receta.
+        if sys51GuideTab == 0, !sys51GuideFocusWeaponRaw.isEmpty,
+           let focus = WeaponID(rawValue: sys51GuideFocusWeaponRaw),
+           let index = sys51SortedEvolutions().firstIndex(of: focus) {
+            let perPage = max(3, Int((contentTop - contentBottom) / 80))
+            sys51GuidePage = index / perPage
+        }
+        if sys51GuideTab == 1, !sys51GuideFocusComboID.isEmpty {
+            let perPage = max(3, Int((contentTop - contentBottom) / 92))
+            if let index = sys51SortedCombos().firstIndex(
+                where: { $0.id == sys51GuideFocusComboID }) {
+                sys51GuidePage = index / perPage
+            }
+        }
         let pages: Int
         switch sys51GuideTab {
         case 1:
@@ -797,18 +812,18 @@ extension GameScene {
             let prev = makeButton(id: "sys51PagePrev", text: "◀",
                                   width: 64, height: 46,
                                   fill: Palette.panelSoft, fontSize: 18)
-            prev.position = CGPoint(x: -92, y: bottom + 76)
+            prev.position = CGPoint(x: -92, y: bottom + 88)
             prev.zPosition = 3
             overlayNode.addChild(prev)
             let pageLabel = makeLabel("\(sys51GuidePage + 1)/\(pages)",
                                       size: 16, color: Palette.cream)
-            place(pageLabel, at: CGPoint(x: 0, y: bottom + 76))
+            place(pageLabel, at: CGPoint(x: 0, y: bottom + 88))
             pageLabel.zPosition = 3
             overlayNode.addChild(pageLabel)
             let next = makeButton(id: "sys51PageNext", text: "▶",
                                   width: 64, height: 46,
                                   fill: Palette.panelSoft, fontSize: 18)
-            next.position = CGPoint(x: 92, y: bottom + 76)
+            next.position = CGPoint(x: 92, y: bottom + 88)
             next.zPosition = 3
             overlayNode.addChild(next)
         }
@@ -817,7 +832,7 @@ extension GameScene {
         let back = makeButton(id: "sys51GuideBack", text: backText,
                               width: 220, height: 52,
                               fill: Palette.buttonGreen, fontSize: 16)
-        back.position = CGPoint(x: 0, y: bottom + 30)
+        back.position = CGPoint(x: 0, y: bottom + 28)
         back.zPosition = 3
         overlayNode.addChild(back)
     }
@@ -855,12 +870,14 @@ extension GameScene {
             let passive = a4EvolutionRecipe(id)
             let weaponLv = weaponLevel(id)
             let passiveLv = passiveLevel(passive)
+            let focused = sys51GuideFocusWeaponRaw == id.rawValue
             let panel = makePanel(
                 width: w - 24, height: rowH - 8,
                 fill: ready || evolved ? Palette.panelSoft : Palette.panel,
-                stroke: evolved ? Palette.gold
-                    : (ready ? Palette.green : Palette.goldDark),
-                radius: 16, lineWidth: ready || evolved ? 3 : 1.6)
+                stroke: focused ? Palette.xpCyan
+                    : (evolved ? Palette.gold
+                       : (ready ? Palette.green : Palette.goldDark)),
+                radius: 16, lineWidth: focused || ready || evolved ? 3 : 1.6)
             panel.position = CGPoint(x: 0, y: y)
             panel.zPosition = 1
             overlayNode.addChild(panel)
@@ -927,20 +944,19 @@ extension GameScene {
             overlayNode.addChild(resultNode)
             if ready {
                 resultNode.run(SKAction.repeatForever(SKAction.sequence([
-                    SKAction.scale(to: 1.12, duration: 0.45),
+                    SKAction.scale(to: 1.06, duration: 0.45),
                     SKAction.scale(to: 1.0, duration: 0.45)
                 ])))
             }
 
-            // Nombre + estado en una línea corta.
+            // Nombre + estado centrados en su zona, sin corte.
             let textX = x + 42
-            let name = makeLabel(a4EvolutionName(id), size: 15,
-                                 color: Palette.cream, align: .left)
-            if name.frame.width > w / 2 - textX - 10
-                && name.frame.width > 0 {
-                name.fontSize *= (w / 2 - textX - 10) / name.frame.width
-            }
-            place(name, at: CGPoint(x: textX, y: y + 16))
+            let textW = w / 2 - 12 - textX
+            let textCenter = textX + textW / 2
+            let name = makeTextBlock(a4EvolutionName(id), size: 15,
+                                     color: Palette.cream,
+                                     maxWidth: textW, maxHeight: 34)
+            name.position = CGPoint(x: textCenter, y: y + 16)
             name.zPosition = 2
             overlayNode.addChild(name)
             let status: String
@@ -967,15 +983,11 @@ extension GameScene {
                 status = "\(a4WeaponName(id)) + \(sys51PassiveName(passive))"
                 statusColor = Palette.dimText
             }
-            let statusLabel = makeLabel(status, size: 13.5,
-                                        color: statusColor,
-                                        font: Fonts.demi, align: .left)
-            if statusLabel.frame.width > w / 2 - textX - 8
-                && statusLabel.frame.width > 0 {
-                statusLabel.fontSize *=
-                    (w / 2 - textX - 8) / statusLabel.frame.width
-            }
-            place(statusLabel, at: CGPoint(x: textX, y: y - 14))
+            let statusLabel = makeTextBlock(status, size: 13.5,
+                                            color: statusColor,
+                                            font: Fonts.demi,
+                                            maxWidth: textW, maxHeight: 30)
+            statusLabel.position = CGPoint(x: textCenter, y: y - 16)
             statusLabel.zPosition = 2
             overlayNode.addChild(statusLabel)
             y -= rowH
@@ -983,11 +995,8 @@ extension GameScene {
         return pages
     }
 
-    func sys51GuideCombos(top: CGFloat, bottom: CGFloat) -> Int {
-        let w = size.width
-        let rowH: CGFloat = 92
-        let perPage = max(3, Int((top - bottom) / rowH))
-        let all = sys51ComboDefs.sorted { lhs, rhs in
+    func sys51SortedCombos() -> [Sys51ComboDef] {
+        sys51ComboDefs.sorted { lhs, rhs in
             func score(_ def: Sys51ComboDef) -> Int {
                 if sys51ComboReady(def) { return 0 }
                 if sys51ComboHint(def) { return 1 }
@@ -996,6 +1005,13 @@ extension GameScene {
             }
             return score(lhs) < score(rhs)
         }
+    }
+
+    func sys51GuideCombos(top: CGFloat, bottom: CGFloat) -> Int {
+        let w = size.width
+        let rowH: CGFloat = 92
+        let perPage = max(3, Int((top - bottom) / rowH))
+        let all = sys51SortedCombos()
         let pages = max(1, (all.count + perPage - 1) / perPage)
         let page = min(sys51GuidePage, pages - 1)
         var y = top - rowH / 2
@@ -1004,12 +1020,15 @@ extension GameScene {
             let ready = sys51ComboReady(def)
             let hint = sys51ComboHint(def)
             let equipped = sys51EquippedCombo == def.id
+            let focused = sys51GuideFocusComboID == def.id
             let panel = makePanel(
                 width: w - 24, height: rowH - 8,
                 fill: ready || equipped ? Palette.panelSoft : Palette.panel,
-                stroke: equipped ? Palette.gold
-                    : (ready ? Palette.green : Palette.goldDark),
-                radius: 16, lineWidth: ready || equipped ? 3 : 1.6)
+                stroke: focused ? Palette.xpCyan
+                    : (equipped ? Palette.gold
+                       : (ready ? Palette.green : Palette.goldDark)),
+                radius: 16,
+                lineWidth: focused || ready || equipped ? 3 : 1.6)
             panel.position = CGPoint(x: 0, y: y)
             panel.zPosition = 1
             overlayNode.addChild(panel)
@@ -1051,19 +1070,18 @@ extension GameScene {
             overlayNode.addChild(resultNode)
             if ready && !equipped {
                 resultNode.run(SKAction.repeatForever(SKAction.sequence([
-                    SKAction.scale(to: 1.12, duration: 0.45),
+                    SKAction.scale(to: 1.06, duration: 0.45),
                     SKAction.scale(to: 1.0, duration: 0.45)
                 ])))
             }
 
             let textX = x + 44
-            let name = makeLabel(def.name, size: 15,
-                                 color: Palette.cream, align: .left)
-            if name.frame.width > w / 2 - textX - 8
-                && name.frame.width > 0 {
-                name.fontSize *= (w / 2 - textX - 8) / name.frame.width
-            }
-            place(name, at: CGPoint(x: textX, y: y + 24))
+            let textW = w / 2 - 12 - textX
+            let textCenter = textX + textW / 2
+            let name = makeTextBlock(def.name, size: 15,
+                                     color: Palette.cream,
+                                     maxWidth: textW, maxHeight: 34)
+            name.position = CGPoint(x: textCenter, y: y + 26)
             name.zPosition = 2
             overlayNode.addChild(name)
             let status = equipped && ready ? "★ ACTIVA · \(def.detail)"
@@ -1071,17 +1089,12 @@ extension GameScene {
                 : hint ? "📖 Falta 1 evolución"
                 : unlocked ? "Desbloqueada · 2 evoluciones"
                 : "2 evoluciones en 1 noche"
-            let statusLabel = makeLabel(
+            let statusLabel = makeTextBlock(
                 status, size: 13.5,
                 color: ready ? Palette.green
                     : (hint ? Palette.gold : Palette.dimText),
-                font: Fonts.demi, align: .left)
-            if statusLabel.frame.width > w / 2 - textX - 8
-                && statusLabel.frame.width > 0 {
-                statusLabel.fontSize *=
-                    (w / 2 - textX - 8) / statusLabel.frame.width
-            }
-            place(statusLabel, at: CGPoint(x: textX, y: y - 2))
+                font: Fonts.demi, maxWidth: textW, maxHeight: 30)
+            statusLabel.position = CGPoint(x: textCenter, y: y + 2)
             statusLabel.zPosition = 2
             overlayNode.addChild(statusLabel)
             if unlocked {
@@ -1092,7 +1105,7 @@ extension GameScene {
                     fill: equipped ? Palette.buttonGreen
                         : Palette.panelSoft,
                     fontSize: 13)
-                equip.position = CGPoint(x: textX + 46, y: y - 30)
+                equip.position = CGPoint(x: textCenter, y: y - 28)
                 equip.zPosition = 3
                 overlayNode.addChild(equip)
             }
@@ -1105,8 +1118,8 @@ extension GameScene {
         let w = size.width
         let cols = 3
         let cellW = (w - 32) / CGFloat(cols)
-        let cellH: CGFloat = 118
-        let rowsPerPage = max(2, Int((top - bottom) / cellH))
+        let cellH: CGFloat = 124
+        let rowsPerPage = max(2, Int((top - 18 - bottom - 26) / cellH))
         let perPage = cols * rowsPerPage
         let all = sys51DiaryDefs
         let pages = max(1, (all.count + perPage - 1) / perPage)
@@ -1117,11 +1130,9 @@ extension GameScene {
                 + "\(sys51Stat("stats.elites")) · ★ evoluciones "
                 + "\(sys51Stat("stats.evolutions")) · ⚔ combos "
                 + "\(sys51Stat("stats.combos"))",
-            size: 14, color: Palette.gold, font: Fonts.demi)
-        if header.frame.width > w - 24 && header.frame.width > 0 {
-            header.fontSize *= (w - 24) / header.frame.width
-        }
-        place(header, at: CGPoint(x: 0, y: top - 6))
+            size: 14, color: Palette.gold, font: Fonts.demi,
+            maxWidth: w - 24)
+        place(header, at: CGPoint(x: 0, y: top - 2))
         header.zPosition = 2
         overlayNode.addChild(header)
         for (index, def) in all.dropFirst(page * perPage)
@@ -1129,7 +1140,7 @@ extension GameScene {
             let col = index % cols
             let row = index / cols
             let cx = -w / 2 + 16 + cellW / 2 + CGFloat(col) * cellW
-            let cy = top - 24 - cellH / 2 - CGFloat(row) * cellH
+            let cy = top - 18 - cellH / 2 - CGFloat(row) * cellH
             let seen = sys51DiarySeen(def.id)
             let kills = sys51DiaryKills(def.id)
             let panel = makePanel(
@@ -1142,7 +1153,7 @@ extension GameScene {
             overlayNode.addChild(panel)
             let icon = makeSprite(a4Icon(def.icon, fallback: "star"),
                                   size: 58)
-            icon.position = CGPoint(x: cx, y: cy + 24)
+            icon.position = CGPoint(x: cx, y: cy + 28)
             icon.zPosition = 2
             if seen == 0 {
                 icon.color = .black
@@ -1152,30 +1163,25 @@ extension GameScene {
             overlayNode.addChild(icon)
             let name = makeLabel(seen > 0 ? def.name : "???", size: 12.5,
                                  color: seen > 0 ? Palette.cream
-                                     : Palette.dimText)
-            if name.frame.width > cellW - 14 && name.frame.width > 0 {
-                name.fontSize *= (cellW - 14) / name.frame.width
-            }
-            place(name, at: CGPoint(x: cx, y: cy - 18))
+                                     : Palette.dimText,
+                                 maxWidth: cellW - 14)
+            place(name, at: CGPoint(x: cx, y: cy - 14))
             name.zPosition = 2
             overlayNode.addChild(name)
             let detailText = seen > 0
                 ? "Visto \(seen) · Caídos \(kills)" : "Aún no aparece"
             let detail = makeLabel(detailText, size: 12.5,
-                                   color: Palette.dimText, font: Fonts.demi)
-            if detail.frame.width > cellW - 12 && detail.frame.width > 0 {
-                detail.fontSize *= (cellW - 12) / detail.frame.width
-            }
-            place(detail, at: CGPoint(x: cx, y: cy - 36))
+                                   color: Palette.dimText, font: Fonts.demi,
+                                   maxWidth: cellW - 12)
+            place(detail, at: CGPoint(x: cx, y: cy - 30))
             detail.zPosition = 2
             overlayNode.addChild(detail)
             if seen > 0 {
-                let tip = makeLabel(def.tip, size: 11.5,
-                                    color: Palette.xpCyan, font: Fonts.demi)
-                if tip.frame.width > cellW - 12 && tip.frame.width > 0 {
-                    tip.fontSize *= (cellW - 12) / tip.frame.width
-                }
-                place(tip, at: CGPoint(x: cx, y: cy - 50))
+                let tip = makeTextBlock(def.tip, size: 11.5,
+                                        color: Palette.xpCyan,
+                                        font: Fonts.demi,
+                                        maxWidth: cellW - 14, maxHeight: 24)
+                tip.position = CGPoint(x: cx, y: cy - 47)
                 tip.zPosition = 2
                 overlayNode.addChild(tip)
             }
@@ -1186,11 +1192,9 @@ extension GameScene {
         if !names.isEmpty {
             let label = makeLabel(
                 "♛ \(names.joined(separator: " · "))",
-                size: 13, color: Palette.gold, font: Fonts.demi)
-            if label.frame.width > w - 32 && label.frame.width > 0 {
-                label.fontSize *= (w - 32) / label.frame.width
-            }
-            place(label, at: CGPoint(x: 0, y: bottom + 14))
+                size: 13, color: Palette.gold, font: Fonts.demi,
+                maxWidth: w - 32)
+            place(label, at: CGPoint(x: 0, y: bottom + 12))
             label.zPosition = 2
             overlayNode.addChild(label)
         }
@@ -1199,9 +1203,33 @@ extension GameScene {
 
     // MARK: Pistas en cartas + botón en pausa
 
-    /// Tira visual en la carta: [ingrediente]+[ingrediente]→[resultado]
-    /// Solo si la carta toca una receta; si no, nil (carta limpia).
-    func sys51CardHintNode(for choice: LevelChoice) -> SKNode? {
+    /// ¿Esta carta toca una receta? (para reservar la franja y el botón)
+    func sys51CardRecipeFocus(for choice: LevelChoice)
+        -> (weapon: WeaponID?, comboID: String?) {
+        switch choice.kind {
+        case .weapon(let id):
+            return a4Evolved.contains(id) ? (nil, nil) : (id, nil)
+        case .passive(let id):
+            let weapon = WeaponID.allCases.first(where: {
+                weaponLevel($0) > 0 && !a4Evolved.contains($0)
+                    && a4EvolutionRecipe($0) == id
+            })
+            return (weapon, nil)
+        case .evolution(let id):
+            let combo = sys51ComboDefs.first(where: {
+                $0.a == id || $0.b == id
+            })
+            return (nil, combo?.id)
+        default:
+            return (nil, nil)
+        }
+    }
+
+    /// Tira visual en la carta, contenida en `maxWidth` (Alpha 5.2):
+    /// iconos centrados en su zona y nombre centrado con wrap/shrink.
+    /// Nunca se sale ni tapa la descripción: la carta reserva su franja.
+    func sys51CardHintNode(for choice: LevelChoice,
+                           maxWidth: CGFloat = 232) -> SKNode? {
         let leftIcon: String
         let rightIcon: String
         let resultIcon: String
@@ -1215,8 +1243,8 @@ extension GameScene {
             resultIcon = sys51EvolutionIcon(id)
             hot = sys51EvoReady(id)
                 || passiveLevel(a4EvolutionRecipe(id)) >= 2
-            text = hot ? "📖 ¡PISTA! → \(a4EvolutionName(id))"
-                : "📖 → \(a4EvolutionName(id))"
+            text = hot ? "¡PISTA! \(a4EvolutionName(id))"
+                : a4EvolutionName(id)
         case .passive(let id):
             guard let weapon = WeaponID.allCases.first(where: {
                 weaponLevel($0) > 0 && !a4Evolved.contains($0)
@@ -1226,8 +1254,8 @@ extension GameScene {
             rightIcon = passiveIcon(id)
             resultIcon = sys51EvolutionIcon(weapon)
             hot = sys51EvoReady(weapon) || weaponLevel(weapon) >= 5
-            text = hot ? "📖 ¡PISTA! → \(a4EvolutionName(weapon))"
-                : "📖 → \(a4EvolutionName(weapon))"
+            text = hot ? "¡PISTA! \(a4EvolutionName(weapon))"
+                : a4EvolutionName(weapon)
         case .evolution(let id):
             guard let combo = sys51ComboDefs.first(where: {
                 $0.a == id || $0.b == id
@@ -1237,61 +1265,65 @@ extension GameScene {
             rightIcon = sys51EvolutionIcon(other)
             resultIcon = a4Icon(combo.icon, fallback: "star")
             hot = a4Evolved.contains(other)
-            text = hot ? "⚔ ¡COMBO LISTO! \(combo.name)"
-                : "⚔ → \(combo.name)"
+            text = hot ? "¡COMBO! \(combo.name)" : combo.name
         default:
             return nil
         }
+        let width = max(150, maxWidth)
         let node = SKNode()
         let back = makePanel(
-            width: 232, height: 40,
+            width: width, height: 36,
             fill: SKColor(red: 0.04, green: 0.07, blue: 0.10, alpha: 0.92),
             stroke: hot ? Palette.green : Palette.gold,
-            radius: 20, lineWidth: hot ? 2.6 : 1.8)
+            radius: 18, lineWidth: hot ? 2.6 : 1.8)
         node.addChild(back)
-        var x: CGFloat = -232 / 2 + 26
+        // Zona de iconos fija a la izquierda; nombre centrado en el resto.
+        let iconZone: CGFloat = 104
+        var x = -width / 2 + 18
         for (index, iconName) in [leftIcon, rightIcon, resultIcon]
             .enumerated() {
-            let icon = makeSprite(iconName, size: index == 2 ? 34 : 28)
+            let icon = makeSprite(iconName, size: index == 2 ? 28 : 23)
             icon.position = CGPoint(x: x, y: 0)
             icon.zPosition = 1
             node.addChild(icon)
             if index < 2 {
-                let symbol = makeLabel(index == 0 ? "+" : "→", size: 16,
+                let symbol = makeLabel(index == 0 ? "+" : "→", size: 15,
                                        color: hot ? Palette.green
                                            : Palette.gold)
-                place(symbol, at: CGPoint(x: x + 22, y: 0))
+                place(symbol, at: CGPoint(x: x + 17, y: 0))
                 symbol.zPosition = 1
                 node.addChild(symbol)
             }
-            x += 44
+            x += 34
         }
-        let label = makeLabel(text, size: 12.5,
-                              color: hot ? Palette.green : Palette.gold,
-                              font: Fonts.demi, align: .left)
-        if label.frame.width > 96 && label.frame.width > 0 {
-            label.fontSize *= 96 / label.frame.width
-        }
-        place(label, at: CGPoint(x: x - 12, y: 0))
+        let textW = width - iconZone - 12
+        let label = makeTextBlock(
+            text, size: 12.5,
+            color: hot ? Palette.green : Palette.gold, font: Fonts.demi,
+            maxWidth: textW, maxHeight: 32)
+        label.position = CGPoint(x: -width / 2 + iconZone + textW / 2, y: 0)
         label.zPosition = 1
         node.addChild(label)
         if hot {
-            node.run(SKAction.repeatForever(SKAction.sequence([
-                SKAction.scale(to: 1.05, duration: 0.4),
-                SKAction.scale(to: 1.0, duration: 0.4)
+            // Pulso de brillo, no de escala: el marco nunca se sale.
+            back.run(SKAction.repeatForever(SKAction.sequence([
+                SKAction.fadeAlpha(to: 0.72, duration: 0.4),
+                SKAction.fadeAlpha(to: 1.0, duration: 0.4)
             ])))
         }
         return node
     }
 
-    /// Botón RECETAS bajo el panel de pausa.
+    /// Botón Ver recetas en pausa: abre el recetario y vuelve a pausa
+    /// sin perder la corrida.
     func sys51PauseHook() {
         let button = makeButton(id: "sys51GuidePause",
-                                text: "📖 RECETAS · ARMAS",
+                                text: "📖 Ver recetas",
                                 width: min(262, size.width - 96),
                                 height: 52, fill: Palette.wood,
-                                fontSize: 17, textColor: Palette.gold)
-        button.position = CGPoint(x: 0, y: -248)
+                                fontSize: 18, textColor: Palette.gold)
+        let safeBottomY = -size.height / 2 + max(safeBottom, 14)
+        button.position = CGPoint(x: 0, y: max(-248, safeBottomY + 30))
         button.zPosition = 2
         overlayNode.addChild(button)
     }
@@ -1328,8 +1360,12 @@ extension GameScene {
         case "sys51MenuDiary":
             sys51OpenGuide(tab: 2, from: "menu"); return true
         case "sys51GuidePause":
+            sys51GuideFocusWeaponRaw = ""
+            sys51GuideFocusComboID = ""
             sys51OpenGuide(tab: 0, from: "pause"); return true
         case "sys51GuideCards":
+            sys51GuideFocusWeaponRaw = ""
+            sys51GuideFocusComboID = ""
             sys51OpenGuide(tab: 0, from: "cards"); return true
         case "sys51GuideUpgrades":
             sys51OpenGuide(tab: 0, from: "upgrades"); return true
@@ -1351,6 +1387,16 @@ extension GameScene {
             sound.play("tap", minInterval: 0)
             sys51ShowGuide(); return true
         default:
+            if id.hasPrefix("sys51CardRecipe"),
+               let index = Int(id.dropFirst(15)),
+               choices.indices.contains(index) {
+                let focus = sys51CardRecipeFocus(for: choices[index])
+                sys51GuideFocusWeaponRaw = focus.weapon?.rawValue ?? ""
+                sys51GuideFocusComboID = focus.comboID ?? ""
+                sys51OpenGuide(tab: focus.comboID != nil ? 1 : 0,
+                               from: "cards")
+                return true
+            }
             if id.hasPrefix("sys51ComboEquip-") {
                 let key = String(id.dropFirst(16))
                 if sys51ComboUnlocked(key) {

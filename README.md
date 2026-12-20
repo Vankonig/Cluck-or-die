@@ -1,18 +1,35 @@
 # Cluck or Die 🐔🌙
 
-**Alpha 5.1 · 0.5.1 (build 9)** — horde survivor nocturno para iPhone, en Swift + SpriteKit
+**Alpha 5.2 · 0.5.2 (build 10)** — horde survivor nocturno para iPhone, en Swift + SpriteKit
 nativo, sin dependencias.
 
 11 defensores humanoides de 2 patas (pollo, vaca, caballo, cerdo, cabra,
 perro pastor, sapo, oveja, nutria, pingüino y Caona secreta de blanco, sin
 mascotas y **sin ataque especial**: solo joystick y armas automáticas).
-Los enemigos armados disparan de verdad: zorro con rifle, rata con honda,
-mapache con bomba, Chef/Carnicero con cuchillo, cuervo y sombra a
-distancia, todo telegrafiado y esquivable. La partida dura **30 minutos**:
+Solo **algunos** enemigos llevan arma (rombo rojo = tirador; la mayoría
+pelea cuerpo a cuerpo): zorro con rifle, rata con honda, mapache con
+bomba, Chef/Carnicero con cuchillo, cuervo y sombra a distancia, todo
+telegrafiado y esquivable. Los tiradores mantienen distancia razonable,
+retroceden mucho más lento que el jugador, tienen presupuesto de huida
+y pausa al disparar/recargar: persiguiéndolos siempre se les alcanza.
+Caps de tiradores vivos por nivel/minuto/co-op/Luna Roja. La partida dura **30 minutos**:
 evento cada 5:00, mini-jefe con cofre a las 10:00 y 20:00 y jefe final a
 las **30:00**. **Luna Roja**: más dura, más monedas y un secreto a las
 15:00. **Vibración suave** al recibir daño, abrir cofre y evolucionar,
 con ajuste **VIBRACIÓN: SÍ/NO** en Ajustes (apaga toda vibración).
+
+## Alpha 5.2: alineamiento y recetas
+
+Todo el texto va **centrado ópticamente por tinta** y contenido en su
+columna/panel (cartas de nivel/cofre, menús, HUD, pausa, recetario,
+diario, resultados, splash/intro), con wrap/shrink en SE, Dynamic
+Island y Pro Max: nada tapa la descripción ni se corta (el caso
+Escopeta de Maíz → CAÑÓN DE MAZORCA). Cartas con **menos texto** y
+botón explícito **📖 Ver receta** en cada carta con receta y **📖 Ver
+recetas** en pausa; el recetario abre en la receta tocada y volver no
+pierde la corrida ni las cartas. Smoke `CLUCK_LAYOUT52_ok` +
+`CLUCK_RANGED52_ok`, check local `tools/check-layout52.sh`, previews
+mock en `previews/alpha52-*.png`.
 
 ## Niveles 1-7 (Alpha 5.1)
 

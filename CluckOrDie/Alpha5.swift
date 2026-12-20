@@ -621,11 +621,11 @@ extension GameScene {
         let h = size.height
         let top = h / 2 - max(safeTop, 16)
         let bottom = -h / 2 + max(safeBottom, 14)
-        let titleLabel = makeLabel(title, size: 30, color: Palette.gold)
+        let titleLabel = makeLabel(title, size: 30, color: Palette.gold, maxWidth: w - 250)
         place(titleLabel, at: CGPoint(x: 0, y: top - 30))
         titleLabel.zPosition = 2
         overlayNode.addChild(titleLabel)
-        let subLabel = makeLabel(sub, size: 15, color: Palette.cream, font: Fonts.demi)
+        let subLabel = makeLabel(sub, size: 15, color: Palette.cream, font: Fonts.demi, maxWidth: w - 36)
         place(subLabel, at: CGPoint(x: 0, y: top - 62))
         subLabel.zPosition = 2
         overlayNode.addChild(subLabel)
@@ -634,7 +634,7 @@ extension GameScene {
         coinIcon.zPosition = 3
         overlayNode.addChild(coinIcon)
         let coins = makeLabel("\(a5Coins)", size: 15, color: Palette.gold,
-                              font: Fonts.bold, align: .left)
+                              font: Fonts.bold, align: .left, maxWidth: 76)
         place(coins, at: CGPoint(x: -w / 2 + 44, y: top - 24))
         coins.zPosition = 3
         overlayNode.addChild(coins)
@@ -659,8 +659,14 @@ extension GameScene {
         weaponsButton.position = CGPoint(x: w / 2 - 72, y: shell.top - 24)
         weaponsButton.zPosition = 4
         overlayNode.addChild(weaponsButton)
-        let rowH: CGFloat = min(82, max(64, (size.height - 330) / 5))
-        var y = shell.top - 118
+        // Alpha 5.2: filas + legendarias (7, en rejilla 4+3) caben
+        // siempre entre cabecera y VOLVER, también en SE.
+        let contentTop = shell.top - 96
+        let contentBottom = shell.bottom + 76
+        let legendaryReserve: CGFloat = 132
+        let rowH = min(82, max(56, (contentTop - contentBottom
+                                     - legendaryReserve) / 5))
+        var y = contentTop
         for def in a5UpgradeDefs {
             let level = a5UpgradeLevel(def.id)
             let equipped = a5UpgradeEquipped.contains(def.id) && level > 0
@@ -668,7 +674,7 @@ extension GameScene {
                                   fill: equipped ? Palette.panelSoft : Palette.panel,
                                   stroke: equipped ? Palette.gold : Palette.goldDark,
                                   radius: 14, lineWidth: equipped ? 2.5 : 1.6)
-            panel.position = CGPoint(x: 0, y: y - rowH / 2 + 8)
+            panel.position = CGPoint(x: 0, y: y - rowH / 2)
             panel.zPosition = 1
             overlayNode.addChild(panel)
             let icon = makeSprite(def.icon, size: 42)
@@ -677,45 +683,53 @@ extension GameScene {
             overlayNode.addChild(icon)
             let pips = String(repeating: "●", count: level)
                 + String(repeating: "○", count: max(0, def.maxLevel - level))
+            let textLeft = -w / 2 + 80
+            let textRight = w / 2 - 112
+            let textCenter = (textLeft + textRight) / 2
             let name = makeLabel("\(def.name)  \(pips)", size: 16,
-                                 color: Palette.cream, align: .left)
-            place(name, at: CGPoint(x: -w / 2 + 80, y: panel.position.y + 16))
+                                 color: Palette.cream,
+                                 maxWidth: textRight - textLeft)
+            place(name, at: CGPoint(x: textCenter, y: panel.position.y + 15))
             name.zPosition = 2
             overlayNode.addChild(name)
-            let detail = makeLabel(def.detail, size: 14.5, color: Palette.dimText,
-                                   font: Fonts.demi, align: .left)
-            place(detail, at: CGPoint(x: -w / 2 + 80, y: panel.position.y - 14))
+            let detail = makeTextBlock(def.detail, size: 14.5,
+                                       color: Palette.dimText,
+                                       font: Fonts.demi,
+                                       maxWidth: textRight - textLeft,
+                                       maxHeight: 28)
+            detail.position = CGPoint(x: textCenter,
+                                      y: panel.position.y - 14)
             detail.zPosition = 2
             overlayNode.addChild(detail)
 
             if let cost = a5UpgradeCost(def) {
                 let buy = makeButton(id: "a5Buy-\(def.id)", text: "\(cost) ●",
-                                     width: 86, height: 42,
+                                     width: 86, height: 36,
                                      fill: a5Coins >= cost ? Palette.buttonGreen : Palette.buttonDark,
                                      fontSize: 15,
                                      textColor: a5Coins >= cost ? Palette.cream : Palette.dimText)
-                buy.position = CGPoint(x: w / 2 - 62, y: panel.position.y + 14)
+                buy.position = CGPoint(x: w / 2 - 62, y: panel.position.y + 13)
                 buy.zPosition = 3
                 overlayNode.addChild(buy)
             } else {
                 let maxLabel = makeLabel("MAX", size: 15, color: Palette.gold)
-                place(maxLabel, at: CGPoint(x: w / 2 - 62, y: panel.position.y + 14))
+                place(maxLabel, at: CGPoint(x: w / 2 - 62, y: panel.position.y + 13))
                 maxLabel.zPosition = 3
                 overlayNode.addChild(maxLabel)
             }
             let equip = makeButton(id: "a5Equip-\(def.id)",
                                    text: level <= 0 ? "—" : (equipped ? "EQUIPADA" : "EQUIPAR"),
-                                   width: 86, height: 30,
+                                   width: 86, height: 26,
                                    fill: equipped ? Palette.wood : Palette.buttonDark,
                                    fontSize: 11,
                                    textColor: level <= 0 ? Palette.dimText : Palette.cream)
-            equip.position = CGPoint(x: w / 2 - 62, y: panel.position.y - 22)
+            equip.position = CGPoint(x: w / 2 - 62, y: panel.position.y - 18)
             equip.zPosition = 3
             overlayNode.addChild(equip)
             y -= rowH
         }
         // Legendarias por nivel: desbloqueo de jefe final, equipar aquí.
-        let legendaryY = y - 18
+        let legendaryY = y - 14
         let legendaryTitle = makeLabel("LEGENDARIAS (jefe final de cada nivel)",
                                        size: 14, color: Palette.gold, font: Fonts.demi)
         place(legendaryTitle, at: CGPoint(x: 0, y: legendaryY))
@@ -733,13 +747,20 @@ extension GameScene {
                 fill: equipped ? Palette.buttonGreen : Palette.panelSoft,
                 fontSize: 12,
                 textColor: unlocked ? Palette.cream : Palette.dimText)
+            let col = index % 4
+            let row = index / 4
+            // Segunda fila centrada (3 botones) bajo la primera (4).
+            let rowCount = row == 0 ? 4 : 3
+            let rowW = CGFloat(rowCount) * legendaryW
+                + CGFloat(rowCount - 1) * 3
             button.position = CGPoint(
-                x: -w / 2 + 16 + legendaryW / 2 + CGFloat(index) * (legendaryW + 3),
-                y: legendaryY - 34)
+                x: -rowW / 2 + legendaryW / 2 + CGFloat(col) * (legendaryW + 3),
+                y: legendaryY - 32 - CGFloat(row) * 46)
             button.zPosition = 3
             overlayNode.addChild(button)
-            let icon = makeSprite(def.icon, size: 24)
-            icon.position = CGPoint(x: button.position.x, y: legendaryY - 68)
+            let icon = makeSprite(def.icon, size: 20)
+            icon.position = CGPoint(x: button.position.x - legendaryW / 2 + 15,
+                                    y: button.position.y)
             icon.zPosition = 3
             if !unlocked { icon.alpha = 0.45 }
             overlayNode.addChild(icon)
@@ -863,8 +884,9 @@ extension GameScene {
             panel.zPosition = 1
             overlayNode.addChild(panel)
             let title = makeLabel("\(claimed ? "✓ " : "")\(mission.title)",
-                                  size: 15, color: Palette.cream, align: .left)
-            place(title, at: CGPoint(x: -w / 2 + 30, y: y - 20))
+                                  size: 15, color: Palette.cream,
+                                  maxWidth: w - 150)
+            place(title, at: CGPoint(x: -30, y: y - 20))
             title.zPosition = 2
             overlayNode.addChild(title)
             let reward = makeLabel("+\(mission.reward) ●", size: 14,
@@ -910,11 +932,8 @@ extension GameScene {
             let text = "\(claimed ? "✓" : "○") \(achievement.title) \(progress)/\(achievement.target) · +\(achievement.reward)"
             let label = makeLabel(text, size: 13,
                                   color: claimed ? Palette.green : Palette.dimText,
-                                  font: Fonts.demi, align: .left)
-            if label.frame.width > w / 2 - 24 && label.frame.width > 0 {
-                label.fontSize *= (w / 2 - 24) / label.frame.width
-            }
-            place(label, at: CGPoint(x: col == 0 ? -w / 2 + 18 : 8,
+                                  font: Fonts.demi, maxWidth: w / 2 - 24)
+            place(label, at: CGPoint(x: col == 0 ? -w / 4 : w / 4,
                                      y: y - CGFloat(row) * rowH))
             label.zPosition = 2
             overlayNode.addChild(label)
@@ -2286,7 +2305,7 @@ extension GameScene {
         place(levelLabel, at: CGPoint(x: 0, y: max(bottom + 34, rowY - 42)))
         levelLabel.zPosition = 3
         overlayNode.addChild(levelLabel)
-        let version = makeLabel("Alpha 5.1 · 0.5.1 · Vankonig Studios", size: 12,
+        let version = makeLabel("Alpha 5.2 · 0.5.2 · Vankonig Studios", size: 12,
                                 color: Palette.dimText, font: Fonts.demi)
         place(version, at: CGPoint(x: 0, y: bottom + 12))
         version.zPosition = 3
@@ -2664,9 +2683,13 @@ extension GameScene {
             overlayNode.addChild(empty)
             return
         }
-        var y = shell.top - 130
+        let historyTop = shell.top - 104
+        let historyBottom = shell.bottom + 76
+        let step = min(66, (historyTop - historyBottom)
+                       / CGFloat(max(1, history.count)))
+        var y = historyTop - step / 2
         for entry in history {
-            let panel = makePanel(width: w - 28, height: 54,
+            let panel = makePanel(width: w - 28, height: step - 8,
                                   fill: Palette.panel, stroke: Palette.goldDark,
                                   radius: 12)
             panel.position = CGPoint(x: 0, y: y)
@@ -2674,28 +2697,29 @@ extension GameScene {
             overlayNode.addChild(panel)
             let label = makeTextBlock(entry, size: 14, color: Palette.cream,
                                       font: Fonts.demi, maxWidth: w - 52,
-                                      maxHeight: 46)
+                                      maxHeight: max(20, step - 16))
             label.position = CGPoint(x: 0, y: y)
             label.zPosition = 2
             overlayNode.addChild(label)
-            y -= 66
+            y -= step
         }
     }
 
     /// Hook en showEndOverlay(): estadísticas A5 + botón historial.
-    func a5EndOverlayHook() {
+    func a5EndOverlayHook(belowY: CGFloat) {
         let w = size.width
         let stats = makeTextBlock(
             "Daño \(Int(a5RunDamage)) · Cofres \(a5RunChests)\nMonedas +\(a5RunCoinsEarned) · \(sys51RunStatsLine())",
-            size: 15, color: Palette.gold, font: Fonts.demi, maxWidth: w - 48)
-        stats.position = CGPoint(x: 0, y: -size.height / 2 + max(safeBottom, 14) + 118)
+            size: 15, color: Palette.gold, font: Fonts.demi,
+            maxWidth: w - 48, maxHeight: 40)
+        stats.position = CGPoint(x: 0, y: belowY - 24)
         stats.zPosition = 3
         overlayNode.addChild(stats)
         let history = makeButton(id: "a5History", text: "HISTORIAL",
                                  width: 170, height: 44,
                                  fill: Palette.panelSoft, fontSize: 15,
                                  textColor: Palette.gold)
-        history.position = CGPoint(x: 0, y: -size.height / 2 + max(safeBottom, 14) + 58)
+        history.position = CGPoint(x: 0, y: belowY - 72)
         history.zPosition = 3
         overlayNode.addChild(history)
     }
@@ -3057,7 +3081,7 @@ extension GameScene {
             && !(defaults.stringArray(forKey: "cluck.a5.history") ?? []).isEmpty
         endedInVictory = true
         showEndOverlay()
-        a5EndOverlayHook()
+        a5EndOverlayHook(belowY: -180)
         check("stats", historyOK && buttons.contains { $0.id == "a5History" })
 
         // Audio: nombres, duración, volumen/mute persistentes.

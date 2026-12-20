@@ -359,13 +359,14 @@ extension GameScene {
         dimScreen(alpha: 0.58)
 
         let top = h / 2 - max(safeTop, 16)
-        let title = makeLabel("ELIGE TU DEFENSOR", size: 30, color: Palette.gold)
+        let title = makeLabel("ELIGE TU DEFENSOR", size: 30, color: Palette.gold, maxWidth: w - 36)
         place(title, at: CGPoint(x: 0, y: top - 28)); title.zPosition = 2
         overlayNode.addChild(title)
         let sub = makeLabel(selectedMode == .bloodMoon
                             ? "LUNA DE SANGRE · puntos x2,5"
                             : "Noche normal · 30 min · final 30:00",
-                            size: 15, color: Palette.cream, font: Fonts.demi)
+                            size: 15, color: Palette.cream, font: Fonts.demi,
+                            maxWidth: w - 36)
         place(sub, at: CGPoint(x: 0, y: top - 56)); sub.zPosition = 2
         overlayNode.addChild(sub)
 
@@ -404,7 +405,7 @@ extension GameScene {
         // botones de abajo, sin tapar VOLVER / A DEFENDER.
         let rows = CGFloat((CharacterID.allCases.count + 2) / 3)
         let gridBottom = bottom + 70
-        let cardH = min(190, max(104,
+        let cardH = min(190, max(76,
             (gridTop - gridBottom - (rows - 1) * 10) / rows))
         let selected = a4SelectPlayer == 1 ? a4P1Character : a4P2Character
         for (index, character) in CharacterID.allCases.enumerated() {
@@ -428,6 +429,11 @@ extension GameScene {
 
             let portraitName = a4Icon(character.portrait, fallback: character.prefix + "1")
             let portrait = makeAspectSprite(portraitName, height: cardH * 0.43)
+            if portrait.size.width > cardW - 14 {
+                let scale = (cardW - 14) / portrait.size.width
+                portrait.size = CGSize(width: portrait.size.width * scale,
+                                       height: portrait.size.height * scale)
+            }
             portrait.position = CGPoint(x: x, y: y + cardH * 0.24)
             portrait.zPosition = 2
             if !unlocked {
@@ -446,7 +452,9 @@ extension GameScene {
                 overlayNode.addChild(kukuPortrait)
             }
             let name = makeLabel(unlocked ? character.name : "???",
-                                 size: character.name.count > 11 ? 11 : 15, color: unlocked ? Palette.cream : Palette.dimText)
+                                 size: character.name.count > 11 ? 11 : 15,
+                                 color: unlocked ? Palette.cream : Palette.dimText,
+                                 maxWidth: cardW - 12)
             place(name, at: CGPoint(x: x, y: y - cardH * 0.035)); name.zPosition = 3
             overlayNode.addChild(name)
             let detailText: String
@@ -476,13 +484,15 @@ extension GameScene {
 
         let back = makeButton(id: "a4Back", text: "VOLVER", width: 118, height: 52,
                               fill: Palette.buttonDark, fontSize: 15)
-        back.position = CGPoint(x: -w / 2 + 74, y: bottom + 34); back.zPosition = 5
+        let startW = min(230, w - 170)
+        let groupW = 118 + 10 + startW
+        back.position = CGPoint(x: -groupW / 2 + 59, y: bottom + 34); back.zPosition = 5
         overlayNode.addChild(back)
         let start = makeButton(id: "a4Start",
                                text: a4Coop ? "¡A DEFENDER! 2P" : "¡A DEFENDER!",
-                               width: min(230, w - 170), height: 58,
+                               width: startW, height: 58,
                                fill: Palette.buttonGreen, fontSize: 18)
-        start.position = CGPoint(x: 58, y: bottom + 34); start.zPosition = 5
+        start.position = CGPoint(x: groupW / 2 - startW / 2, y: bottom + 34); start.zPosition = 5
         overlayNode.addChild(start)
     }
 
@@ -621,7 +631,7 @@ extension GameScene {
             let barW = min(126, w * 0.32)
             setBar(a4P2HPBack, a4P2HPFill, x: -w / 2 + 15, y: top - 58, width: barW)
             place(a4P2HPLabel, at: CGPoint(x: -w / 2 + 15 + barW / 2, y: top - 58))
-            place(levelLabel, at: CGPoint(x: -w / 2 + 16, y: top - 86))
+            place(levelLabel, at: CGPoint(x: -w / 2 + 15 + barW / 2, y: top - 86))
         }
     }
 
@@ -640,6 +650,8 @@ extension GameScene {
         a4Zones = []
         a4EventDone = []; a4StormUntil = 0; a4FullMoonUntil = 0
         a4FirePoint = nil; a4FireProgress = 0
+        a52SpawnSeenByKind = [:]
+        a52SpecialSeen = 0
         a4EndJoystick2()
     }
 
@@ -957,56 +969,56 @@ extension GameScene {
 extension GameScene {
     // MARK: Armas nuevas y evoluciones
     func a4WeaponInfo(_ id: WeaponID, next: Int) -> (name: String, detail: String) {
-        let evo = a4Evolved.contains(id) ? " EVOLUCIONADA." : ""
+        let evo = a4Evolved.contains(id) ? " ★" : ""
         switch id {
         case .leche:
             return ("Chorro de Leche",
-                    "Cono corto que empapa y frena la horda. Daño \(10 + next * 3), alcance 190.\(evo)")
+                    "Cono que frena · daño \(10 + next * 3) · alcance 190\(evo)")
         case .campana:
             return ("Campana del Corral",
-                    "Onda que aturde y aparta enemigos cerca. Daño \(10 + next * 5), radio \(100 + next * 12).\(evo)")
+                    "Onda que aturde · daño \(10 + next * 5) · radio \(100 + next * 12)\(evo)")
         case .lazo:
             return ("Lazo del Llano",
-                    "Atrapa al más peligroso y lo trae a tus patas. Daño \(20 + next * 9), alcance 300.\(evo)")
+                    "Trae al peligroso · daño \(20 + next * 9) · alcance 300\(evo)")
         case .herradura:
             return ("Herraduras",
-                    "\(1 + next / 2) herraduras que rebotan entre enemigos. Daño \(13 + next * 6).\(evo)")
+                    "\(1 + next / 2) herraduras que rebotan · daño \(13 + next * 6)\(evo)")
         case .macana:
             return ("Macana de Caona",
-                    "Arco amplio cuerpo a cuerpo. Daño \(14 + next * 6), alcance 132.\(evo)")
+                    "Arco cuerpo a cuerpo · daño \(14 + next * 6)\(evo)")
         case .raices:
             return ("Raíces Vivas",
-                    "Raíces que agarran y dañan en zona. Daño \(8 + next * 5)/s, alcance 285.\(evo)")
+                    "Raíces en zona · daño \(8 + next * 5)/s\(evo)")
         case .manzana:
-            return ("Manzanas Explosivas", "Manzanas en arco que explotan y dejan lodo. Daño \(13 + next * 6).\(evo)")
+            return ("Manzanas Explosivas", "Explotan y dejan lodo · daño \(13 + next * 6)\(evo)")
         case .cuerno:
-            return ("Cuerno de Cabra", "Cabezazo en cono que aparta y aturde. Daño \(15 + next * 7).\(evo)")
+            return ("Cuerno de Cabra", "Cabezazo que aturde · daño \(15 + next * 7)\(evo)")
         case .silbato:
-            return ("Silbato Pastor", "Marca enemigos y llama ovejas aliadas. Daño \(11 + next * 5).\(evo)")
+            return ("Silbato Pastor", "Llama ovejas aliadas · daño \(11 + next * 5)\(evo)")
         case .lengua:
             return ("Lengua del Charco",
-                    "Lenguetazo que atrapa y trae enemigos a tus pies. Daño \(11 + next * 5), alcance 310.\(evo)")
+                    "Atrapa y trae · daño \(11 + next * 5) · alcance 310\(evo)")
         case .charco:
             return ("Charco Venenoso",
-                    "Charco que daña y frena donde pisa la horda. Daño \(9 + next * 5)/s, radio \(74 + next * 9).\(evo)")
+                    "Charco que frena · daño \(9 + next * 5)/s\(evo)")
         case .chispa:
             return ("Chispa de Lana",
-                    "Rayo que salta entre enemigos y los aturde un instante. Daño \(13 + next * 6), alcance 300.\(evo)")
+                    "Rayo que salta · daño \(13 + next * 6) · alcance 300\(evo)")
         case .bobina:
             return ("Bobina del Corral",
-                    "Pulso eléctrico en anillo que aturde alrededor. Daño \(13 + next * 6), radio \(112 + next * 12).\(evo)")
+                    "Pulso en anillo · daño \(13 + next * 6) · radio \(112 + next * 12)\(evo)")
         case .hielo:
             return ("Cañón de Hielo",
-                    "Esquirlas que atraviesan la horda y la frenan. Daño \(16 + next * 6), alcance 340.\(evo)")
+                    "Atraviesa y frena · daño \(16 + next * 6) · alcance 340\(evo)")
         case .nieve:
             return ("Lanzabolas de Nieve",
-                    "Salva de bolas que salpican, apartan y frenan. Daño \(9 + next * 4) por bola.\(evo)")
+                    "Bolas que salpican · daño \(9 + next * 4)\(evo)")
         case .agua:
             return ("Cañón de Agua",
-                    "Chorro a presión en cono que empapa, frena y aparta. Daño \(9 + next * 4), alcance 245.\(evo)")
+                    "Cono que aparta · daño \(9 + next * 4) · alcance 245\(evo)")
         case .lanza:
             return ("Lanza de Pesca",
-                    "Lanza que atraviesa la fila y clava a la horda. Daño \(17 + next * 8), alcance 340.\(evo)")
+                    "Atraviesa la fila · daño \(17 + next * 8) · alcance 340\(evo)")
         default:
             return (a4WeaponName(id), "")
         }
@@ -1062,7 +1074,7 @@ extension GameScene {
                 kind: .evolution(id), icon: sys51EvolutionIcon(id),
                 tag: "★ EVOLUCIÓN",
                 title: a4EvolutionName(id),
-                detail: "\(a4WeaponName(id)) N5 + \(sys51PassiveName(a4EvolutionRecipe(id))) N2 → cambia icono, arma y proyectil. +daño y cadencia.")
+                detail: "\(a4WeaponName(id)) N5 + \(sys51PassiveName(a4EvolutionRecipe(id))) N2 · +daño y cadencia")
         }
         return nil
     }
@@ -1561,88 +1573,200 @@ extension GameScene {
         if anyDead { a4Zones.removeAll { $0.dead } }
     }
 
-    // MARK: Enemigos ranged (armados que disparan de verdad)
+    // MARK: Enemigos ranged (Alpha 5.2: solo algunos, alcanzables)
     //
-    // AUDITORÍA Alpha 5 (por qué casi no disparaban): el ranged era una
-    // VARIANTE aleatoria tardía — rata 18 % desde el minuto 2, zorro 22 %
-    // desde el 3, murciélago 20 % desde el 4, mapache 18 % desde el 5,
-    // élites y El Chef excluidos, y un cap de 5/7 contando TODOS los
-    // ranged vivos (también fuera de pantalla), que bloqueaba los huecos.
-    // Encima la banda de disparo era 150-330 con on-screen margin -20 y
-    // el smoke forzaba `fox.ranged = true` a mano, así que pasaba aunque
-    // la asignación real nunca ocurriera. Resultado: la mayoría de la
-    // horda armada pegaba cuerpo a cuerpo y el jugador no veía tiros.
-    //
-    // REGLA NUEVA: si el arte lleva arma, el enemigo la usa, desde el
-    // minuto 0 y sin azar: zorro=rifle, rata=honda (slingshot),
-    // mapache=bomba en arco, Chef/Carnicero=cuchillo lanzado según su
-    // arte, cuervo=escupitajo, sombra=rayo de sombra. El balance ya no
-    // limita QUIÉN es ranged: limita cuántos apuntan/disparan a la vez
-    // (caps solo/co-op/Luna), el cooldown por arma, la banda de distancia
-    // que mantienen y proyectiles esquivables andando (aim bloqueado al
-    // empezar el telégrafo, línea de mira + marca en el objetivo).
+    // William: armas solo en algunos enemigos, mayoría melee, y que los
+    // ranged no huyan hasta ser imposibles de alcanzar. Antes TODA rata/
+    // zorro/mapache disparaba y retrocedía a 0,92x sin límite: kiting
+    // infinito. Regla 5.2:
+    //  · Patrón determinista por tipo (sin rachas de azar): rata 1/8,
+    //    zorro 1/2, mapache 1/3, murciélago común nunca. Con la mezcla
+    //    de spawn nueva el ranged real queda ~18-24 %; melee manda.
+    //  · Cap de vivos por nivel/minuto/co-op/Luna Roja y proporción
+    //    máxima: aunque un evento pida muchos tiradores, no entran más.
+    //  · El armado se lee: rombo rojo sobre la cabeza. El no armado
+    //    pelea cuerpo a cuerpo (zorro salta, rata muerde, mapache placa).
+    //  · Anti-kiting: distancia preferida razonable (175-205), retroceso
+    //    MUCHO más lento que el jugador, presupuesto de huida de 1,15 s
+    //    y pausa de recuperación; tras disparar, recarga plantado.
+    //    Persiguiendo en línea recta siempre se le alcanza.
+    //  · Jefes/mini-jefes/Chef sí disparan entre ataques, pero persiguen:
+    //    nunca kitean. Élites: algo más de probabilidad, mismo cap.
 
-    /// Tiradores apuntando a la vez: solo 3, co-op 4, Luna +1.
-    var a4RangedTelegraphCap: Int { (a4Coop ? 4 : 3) + (isBloodRun ? 1 : 0) }
-    /// Proyectiles enemigos vivos a la vez: solo 9, co-op 13, Luna +2.
-    var a4RangedShotCap: Int { (a4Coop ? 13 : 9) + (isBloodRun ? 2 : 0) }
+    /// Tiradores apuntando a la vez: solo 2, co-op 3, Luna +1.
+    var a4RangedTelegraphCap: Int { (a4Coop ? 3 : 2) + (isBloodRun ? 1 : 0) }
+    /// Proyectiles enemigos vivos a la vez: solo 6, co-op 9, Luna +2.
+    var a4RangedShotCap: Int { (a4Coop ? 9 : 6) + (isBloodRun ? 2 : 0) }
+
+    /// Proporción máxima de ranged comunes entre los vivos.
+    var a52RangedMaxShare: Double {
+        var share = 0.27 + Double(max(0, a5RunLevel.number - 1)) * 0.008
+        if isBloodRun { share += 0.04 }
+        if a4Coop { share += 0.03 }
+        return min(0.36, share)
+    }
+
+    /// Cap absoluto de ranged comunes vivos: sube con nivel, minuto,
+    /// co-op y Luna Roja, sin pasar nunca de minoría clara.
+    var a52RangedAliveCap: Int {
+        var cap = 6 + a5RunLevel.number
+        if currentMinute >= 15 { cap += 2 }
+        if currentMinute >= 25 { cap += 2 }
+        if a4Coop { cap += 3 }
+        if isBloodRun { cap += 2 }
+        return cap
+    }
+
+    func a52RangedAliveCount(excluding enemy: Enemy? = nil) -> Int {
+        enemies.filter {
+            $0.ranged && !$0.dead && $0.kind != .chef
+                && $0.miniBoss == nil && $0 !== enemy
+        }.count
+    }
+
+    /// ¿Cabe un tirador común más sin romper cap ni proporción?
+    func a52RangedSlotAvailable(for enemy: Enemy) -> Bool {
+        let alive = enemies.filter { !$0.dead && $0 !== enemy }.count
+        let ranged = a52RangedAliveCount(excluding: enemy)
+        if ranged >= a52RangedAliveCap { return false }
+        // Con pocos vivos se permite el primer tirador; en cuanto hay
+        // horda, la proporción manda y el melee queda en mayoría.
+        let allowedByShare = max(2, Int(Double(alive + 1) * a52RangedMaxShare))
+        return ranged < allowedByShare
+    }
+
+    /// Patrón determinista: de cada N de su tipo, uno lleva arma.
+    /// Nivel/Luna/co-op acortan un poco el ciclo, sin volverse mayoría.
+    func a52ArmPeriod(kind: EnemyKind, elite: Bool) -> Int {
+        var period: Int
+        switch kind {
+        case .rat: period = 8
+        case .fox: period = 2
+        case .raccoon: period = 3
+        case .bat, .chef: period = 0
+        }
+        if period == 0 { return 0 }
+        if elite { period = max(2, period - 2) }
+        if a5RunLevel.number >= 5 && kind == .rat { period = max(5, period - 1) }
+        if isBloodRun && kind == .rat { period = max(5, period - 1) }
+        return period
+    }
+
+    func a52ShouldArm(kind: EnemyKind, seenIndex: Int, elite: Bool) -> Bool {
+        let period = a52ArmPeriod(kind: kind, elite: elite)
+        guard period > 0 else { return false }
+        // El primero de cada tipo armado enseña el sistema pronto; el
+        // resto del ciclo es melee. Proporción exacta por construcción.
+        return seenIndex % period == 0
+    }
 
     func a4RangedBand(_ weapon: EnemyWeapon)
         -> (min: CGFloat, preferred: CGFloat, max: CGFloat) {
         switch weapon {
-        case .rifle:      return (165, 255, 390)
-        case .slingshot:  return (135, 215, 330)
-        case .bomb:       return (155, 245, 360)
-        case .cleaver:    return (145, 230, 350)
-        case .crowSpit:   return (145, 235, 360)
-        case .shadowBolt: return (150, 245, 370)
+        case .rifle:      return (135, 205, 320)
+        case .slingshot:  return (115, 175, 270)
+        case .bomb:       return (130, 195, 300)
+        case .cleaver:    return (120, 185, 285)
+        case .crowSpit:   return (120, 190, 290)
+        case .shadowBolt: return (125, 195, 300)
         case .none:       return (0, 0, 0)
         }
+    }
+
+    /// Velocidad máxima retrocediendo: siempre muy por debajo del
+    /// jugador (228 base; Luna aprieta un poco, nunca alcanza).
+    func a52RetreatSpeed(_ enemy: Enemy) -> CGFloat {
+        let playerCap = playerSpeed * (isBloodRun ? 0.66 : 0.62)
+        return min(enemy.speed * 0.58, playerCap)
+    }
+
+    func a52OrbitSpeed(_ enemy: Enemy) -> CGFloat {
+        min(enemy.speed * 0.42, playerSpeed * 0.45)
     }
 
     func a4RangedTelegraphTime(_ weapon: EnemyWeapon) -> Double {
         let base: Double
         switch weapon {
-        case .rifle: base = 0.70
-        case .bomb: base = 0.75
-        case .slingshot: base = 0.60
-        case .cleaver, .crowSpit, .shadowBolt: base = 0.65
+        case .rifle: base = 0.75
+        case .bomb: base = 0.80
+        case .slingshot: base = 0.65
+        case .cleaver, .crowSpit, .shadowBolt: base = 0.70
         case .none: base = 0
         }
-        return base * (isBloodRun ? 0.90 : 1.0)   // Luna aprieta, no ciega (>=0,54 s)
+        return base * (isBloodRun ? 0.92 : 1.0)
     }
 
     func a4RangedCooldown(_ enemy: Enemy) -> Double {
         let range: ClosedRange<Double>
         switch enemy.rangedWeapon {
-        case .rifle: range = 3.2...4.1
-        case .slingshot: range = 2.7...3.6
-        case .bomb: range = 4.0...5.0
+        case .rifle: range = 4.2...5.2
+        case .slingshot: range = 3.6...4.6
+        case .bomb: range = 5.0...6.0
         case .cleaver: range = enemy.kind == .chef || enemy.miniBoss != nil
-            || enemy.radius >= 44 ? 4.7...5.7 : 3.5...4.4
-        case .crowSpit: range = 3.1...4.0
-        case .shadowBolt: range = enemy.radius >= 44 ? 4.5...5.5 : 3.7...4.6
-        case .none: range = 3.0...4.0
+            || enemy.radius >= 44 ? 5.2...6.2 : 4.6...5.6
+        case .crowSpit: range = 4.0...5.0
+        case .shadowBolt: range = enemy.radius >= 44 ? 5.2...6.2 : 4.6...5.6
+        case .none: range = 4.0...5.0
         }
         return Double.random(in: range)
-            * (a4Coop ? 0.95 : 1.0) * (isBloodRun ? 0.86 : 1.0)
+            * (a4Coop ? 0.97 : 1.0) * (isBloodRun ? 0.92 : 1.0)
     }
 
-    /// Arma a un enemigo (spawn o skin A5: cuervo/sombra/carnicero/jefes).
-    /// Primer tiro escalonado por id: nadie hace una salva al nacer.
+    /// Marca visible del tirador: rombo rojo sobre la cabeza.
+    func a52RefreshRangedMarker(_ enemy: Enemy) {
+        enemy.rangedMarkerNode?.removeFromParent()
+        enemy.rangedMarkerNode = nil
+        guard enemy.ranged, enemy.kind != .chef, enemy.miniBoss == nil else {
+            return
+        }
+        let marker = SKShapeNode(rectOf: CGSize(width: 11, height: 11))
+        marker.name = "a52-ranged-marker"
+        marker.fillColor = Palette.red
+        marker.strokeColor = Palette.cream
+        marker.lineWidth = 1.4
+        marker.zRotation = .pi / 4
+        marker.position = CGPoint(x: 0, y: enemy.radius + 24)
+        marker.zPosition = 5
+        enemy.node.addChild(marker)
+        enemy.rangedMarkerNode = marker
+    }
+
+    /// Arma a un enemigo si el patrón/cap lo permite. Los especiales de
+    /// nivel (cuervo, sombra, cocinero...) piden arma explícita: entran
+    /// si hay hueco; si el cap está lleno pelean melee esa vez.
     func a4ArmEnemy(_ enemy: Enemy, weapon: EnemyWeapon) {
+        let isBossLike = enemy.kind == .chef || enemy.miniBoss != nil
+            || enemy.radius >= 44
+        if weapon != .none, !isBossLike, !a52RangedSlotAvailable(for: enemy) {
+            a4DisarmEnemy(enemy)
+            return
+        }
+        let wasRanged = enemy.ranged
         enemy.ranged = weapon != .none
         enemy.rangedWeapon = weapon
-        enemy.rangedCooldown = 0.85 + Double(enemy.id % 5) * 0.32
+        enemy.rangedRetreatTime = 0
+        enemy.rangedRecoverTime = 0
+        enemy.rangedReloadPause = 0
+        if enemy.ranged, !wasRanged, !isBossLike {
+            // Tirador = más frágil: alcanzarlo tiene premio claro.
+            enemy.hp *= 0.90
+            enemy.maxHP *= 0.90
+        }
+        enemy.rangedCooldown = 1.10 + Double(enemy.id % 5) * 0.38
             + Double.random(in: 0...0.45)
-            + (enemy.kind == .chef || enemy.radius >= 44 ? 1.2 : 0)
+            + (isBossLike ? 1.2 : 0)
+        a52RefreshRangedMarker(enemy)
     }
 
     func a4DisarmEnemy(_ enemy: Enemy) {
         enemy.ranged = false
         enemy.rangedWeapon = .none
         enemy.rangedTelegraph = 0
+        enemy.rangedRetreatTime = 0
+        enemy.rangedRecoverTime = 0
+        enemy.rangedReloadPause = 0
         a4ClearRangedMarks(enemy)
+        a52RefreshRangedMarker(enemy)
     }
 
     func a4ClearRangedMarks(_ enemy: Enemy) {
@@ -1652,13 +1776,27 @@ extension GameScene {
         enemy.rangedTargetMark = nil
     }
 
-    /// Asignación determinista al nacer, minuto 0 incluido, élites y
-    /// mini-jefes incluidos. El murciélago común no lleva arma (pica);
-    /// sus skins armadas (cuervo/sombra) se arman en Alpha5 al nacer.
-    /// Excepciones sin arma visible se desarman tras el spawn
-    /// (espantapájaros). isBoss/spec ya no excluyen: El Chef y los
-    /// mini-jefes armados también disparan, con cooldown de jefe.
+    /// Asignación al nacer: solo algunos llevan arma (patrón por tipo +
+    /// cap/proporción). Jefe/mini-jefe siempre; murciélago común nunca.
     func a4AssignRanged(_ enemy: Enemy, isBoss: Bool, spec: MiniBossSpec?) {
+        if isBoss || spec != nil {
+            switch enemy.kind {
+            case .fox: a4ArmEnemy(enemy, weapon: .rifle)
+            case .raccoon: a4ArmEnemy(enemy, weapon: .bomb)
+            case .chef: a4ArmEnemy(enemy, weapon: .cleaver)
+            case .rat: a4ArmEnemy(enemy, weapon: .slingshot)
+            case .bat: a4DisarmEnemy(enemy)
+            }
+            return
+        }
+        let key = "\(enemy.kind)"
+        let seen = a52SpawnSeenByKind[key, default: 0]
+        a52SpawnSeenByKind[key] = seen + 1
+        guard a52ShouldArm(kind: enemy.kind, seenIndex: seen,
+                           elite: enemy.elite) else {
+            a4DisarmEnemy(enemy)
+            return
+        }
         switch enemy.kind {
         case .rat: a4ArmEnemy(enemy, weapon: .slingshot)
         case .fox: a4ArmEnemy(enemy, weapon: .rifle)
@@ -1674,7 +1812,6 @@ extension GameScene {
         guard enemy.ranged, enemy.rangedWeapon != .none, !enemy.dead else {
             return nil
         }
-        // Aturdido/enraizado: no apunta ni dispara vendido.
         if enemy.stunTimer > 0 || enemy.rootTimer > 0 {
             if enemy.rangedTelegraph > 0 {
                 enemy.rangedTelegraph = 0
@@ -1685,21 +1822,29 @@ extension GameScene {
         }
         let band = a4RangedBand(enemy.rangedWeapon)
         let onScreen = nearScreen(enemy.position, margin: -10)
+        let bossLike = enemy.kind == .chef || enemy.miniBoss != nil
+            || enemy.radius >= 44
 
         if enemy.rangedTelegraph > 0 {
             enemy.rangedTelegraph -= dt
             enemy.attackAnimTimer = max(enemy.attackAnimTimer, 0.10)
             if enemy.rangedTelegraph <= 0 {
-                // Solo dispara si sigue en pantalla al soltar el tiro.
                 if onScreen { a4FireRanged(enemy, target: enemy.rangedAim) }
                 a4ClearRangedMarks(enemy)
                 enemy.rangedCooldown = a4RangedCooldown(enemy)
+                // Pausa de recarga plantado: ventana clara para alcanzarlo.
+                enemy.rangedReloadPause = bossLike ? 0.35 : 0.70
+                enemy.rangedRetreatTime = 0
             }
-            return 0   // plantado apuntando: frame de ataque + línea de mira
+            return 0
+        }
+        if enemy.rangedReloadPause > 0 {
+            enemy.rangedReloadPause -= dt
+            enemy.rangedCooldown -= dt
+            return 0
         }
 
         enemy.rangedCooldown -= dt
-        // Ni embestida ni salto/pisatón a la vez que un disparo.
         let busyMelee = enemy.telegraphTimer > 0 || enemy.chargeTimeLeft > 0
             || enemy.stompTelegraph > 0
         if onScreen && !busyMelee && enemy.rangedCooldown <= 0
@@ -1707,7 +1852,6 @@ extension GameScene {
             let aiming = enemies.filter { $0.rangedTelegraph > 0 && !$0.dead }.count
             let shotsAlive = a4EnemyShots.filter { $0.hostile && !$0.dead }.count
             if aiming < a4RangedTelegraphCap && shotsAlive < a4RangedShotCap {
-                // Telégrafo visible, aim BLOQUEADO aquí: se esquiva andando.
                 enemy.rangedTelegraph = a4RangedTelegraphTime(enemy.rangedWeapon)
                 enemy.rangedAim = target
                 enemy.attackAnimTimer = max(enemy.attackAnimTimer, 0.20)
@@ -1733,31 +1877,158 @@ extension GameScene {
                 enemy.rangedTargetMark = mark
                 return 0
             }
-            // Cap lleno: reintenta pronto, escalonado, sin perder el arma.
-            enemy.rangedCooldown = 0.25 + Double(enemy.id % 4) * 0.09
+            enemy.rangedCooldown = 0.35 + Double(enemy.id % 4) * 0.10
         }
 
-        // Jefes/mini-jefes/Chef: disparan entre sus ataques, pero su
-        // movimiento sigue siendo perseguir/embestir (no kitean).
-        if enemy.kind == .chef || enemy.miniBoss != nil || enemy.radius >= 44 {
-            return nil
-        }
-        // Comunes armados mantienen su banda: retroceden si te pegas,
-        // orbitan en su distancia buena y se acercan si te alejas.
-        if distance < band.min {
+        // Jefes/mini-jefes/Chef disparan entre ataques pero persiguen.
+        if bossLike { return nil }
+
+        // Ya lo alcanzaste: no se escapa de tu cara. Retroceso corto y
+        // lento, o directamente se queda a melee.
+        if distance < 72 {
+            enemy.rangedRetreatTime = 0
+            if enemy.rangedRecoverTime <= 0 {
+                enemy.rangedRecoverTime = 0.85
+            }
             direction = vScale(direction, -1)
-            return enemy.speed * 0.92
+            return a52RetreatSpeed(enemy) * 0.45
         }
-        if distance <= band.preferred + 45 {
-            // Órbita corrigiendo hacia su distancia buena: si está cerca
-            // se abre, si está lejos se cierra, sin pegarse a melee.
+        // Recuperación tras huir: strafe lento, sin abrir distancia.
+        if enemy.rangedRecoverTime > 0 {
+            enemy.rangedRecoverTime -= dt
             let side = CGPoint(x: -direction.y, y: direction.x)
-            let radial: CGFloat = distance < band.preferred ? -0.35 : 0.25
+            direction = vNorm(vScale(side, enemy.id % 2 == 0 ? 1 : -1))
+            return a52OrbitSpeed(enemy) * 0.55
+        }
+        if distance < band.min {
+            // Huida con presupuesto: 1,15 s máximo y mucho más lenta
+            // que el jugador. Al agotarse, pausa obligatoria.
+            enemy.rangedRetreatTime += dt
+            if enemy.rangedRetreatTime >= 1.15 {
+                enemy.rangedRetreatTime = 0
+                enemy.rangedRecoverTime = 0.85
+                let side = CGPoint(x: -direction.y, y: direction.x)
+                direction = vNorm(vScale(side, enemy.id % 2 == 0 ? 1 : -1))
+                return a52OrbitSpeed(enemy) * 0.55
+            }
+            direction = vScale(direction, -1)
+            return a52RetreatSpeed(enemy)
+        }
+        enemy.rangedRetreatTime = max(0, enemy.rangedRetreatTime - dt * 0.5)
+        if distance <= band.preferred + 35 {
+            // Órbita lenta corrigiendo poco: no gana distancia neta.
+            let side = CGPoint(x: -direction.y, y: direction.x)
+            let radial: CGFloat = distance < band.preferred ? -0.18 : 0.22
             direction = vNorm(vAdd(vScale(direction, radial),
                                    vScale(side, enemy.id % 2 == 0 ? 0.85 : -0.85)))
-            return enemy.speed * 0.68
+            return a52OrbitSpeed(enemy)
         }
         return nil
+    }
+
+    /// Smoke 5.2 ranged: proporción/caps/alcanzable persiguiendo.
+    func ranged52SmokeChecks() -> (checks: [String], failures: [String]) {
+        var checks: [String] = []
+        var failures: [String] = []
+        func check(_ name: String, _ condition: Bool) {
+            checks.append("\(name)=\(condition)")
+            if !condition { failures.append(name) }
+        }
+        // Patrón puro: melee mayoría en cada tipo armado.
+        for kind in [EnemyKind.rat, .fox, .raccoon, .bat] {
+            let armed = (0..<240).filter {
+                a52ShouldArm(kind: kind, seenIndex: $0, elite: false)
+            }.count
+            check("patron-\(kind)", kind == .bat ? armed == 0
+                  : armed > 0 && armed < 120)
+        }
+        // Caps crecen con nivel/Luna/co-op sin volverse mayoría.
+        let savedLevelRaw = a5RunLevelRaw
+        let savedMode = runMode
+        let savedCoop = a4Coop
+        a5RunLevelRaw = A5Level.granja.rawValue
+        runMode = .normal; a4Coop = false
+        let capBase = a52RangedAliveCap
+        let shareBase = a52RangedMaxShare
+        a5RunLevelRaw = A5Level.cocina.rawValue
+        let capLevel = a52RangedAliveCap
+        runMode = .bloodMoon; a4Coop = true
+        let capLunaCoop = a52RangedAliveCap
+        check("capsRanged", capLevel > capBase && capLunaCoop > capLevel
+              && a52RangedMaxShare > shareBase && a52RangedMaxShare <= 0.36
+              && a4RangedTelegraphCap <= 4 && a4RangedShotCap <= 11)
+        a5RunLevelRaw = savedLevelRaw
+        runMode = savedMode
+        a4Coop = savedCoop
+
+        // Muestra real de spawn: minoría ranged, mayoría melee.
+        smokeCleanField()
+        state = .playing
+        worldNode.isPaused = false
+        elapsed = 600
+        a52SpawnSeenByKind = [:]
+        var spawned: [Enemy] = []
+        let kinds: [EnemyKind] = [.rat, .rat, .fox, .bat,
+                                  .rat, .fox, .bat, .raccoon]
+        for index in 0..<96 {
+            let angle = CGFloat(index) / 96 * .pi * 2
+            let enemy = spawnEnemy(
+                kind: kinds[index % kinds.count],
+                at: CGPoint(x: playerNode.position.x + cos(angle) * 420,
+                            y: playerNode.position.y + sin(angle) * 420),
+                allowElite: false)
+            spawned.append(enemy)
+        }
+        let rangedCount = spawned.filter { $0.ranged }.count
+        check("proporcionRanged",
+              rangedCount > 0 && rangedCount <= 32
+              && spawned.count - rangedCount > rangedCount * 2)
+        checks.append("rangedMuestra=\(rangedCount)/\(spawned.count)")
+
+        // Alcanzable: persecución en línea recta contra cada tirador.
+        // El jugador avanza a su velocidad base; el enemigo huye/orbita/
+        // recarga con su IA real. Debe cerrar a distancia de melee.
+        var reachable = true
+        for kind in [EnemyKind.fox, .rat, .raccoon] {
+            smokeCleanField()
+            a52SpawnSeenByKind = [:]
+            playerNode.position = CGPoint(x: 20000, y: 20000)
+            cameraNode.position = playerNode.position
+            var enemy: Enemy? = nil
+            for _ in 0..<12 where enemy == nil {
+                let candidate = spawnEnemy(
+                    kind: kind,
+                    at: CGPoint(x: playerNode.position.x + 190,
+                                y: playerNode.position.y),
+                    allowElite: false)
+                if candidate.ranged { enemy = candidate }
+                else {
+                    candidate.node.removeFromParent()
+                    enemies.removeAll { $0 === candidate }
+                }
+            }
+            guard let target = enemy else { reachable = false; continue }
+            target.rangedCooldown = 0.25   // también dispara y recarga
+            let startDistance = vDist(target.position, playerNode.position)
+            var minDistance = startDistance
+            for _ in 0..<300 {   // 5 s a 60 fps
+                let toEnemy = vNorm(vSub(target.position, playerNode.position))
+                playerNode.position = vAdd(
+                    playerNode.position,
+                    vScale(toEnemy, Balance.playerSpeed / 60))
+                cameraNode.position = playerNode.position
+                updateEnemies(dt: 1.0 / 60.0)
+                minDistance = min(minDistance,
+                                  vDist(target.position, playerNode.position))
+                if minDistance < 58 { break }
+            }
+            checks.append("alcance-\(kind)=\(Int(minDistance))")
+            reachable = reachable && minDistance < 72
+                && a52RetreatSpeed(target) < Balance.playerSpeed * 0.70
+        }
+        check("rangedAlcanzable", reachable)
+        smokeCleanField()
+        return (checks, failures)
     }
 
     func a4FireRanged(_ enemy: Enemy, target: CGPoint) {
@@ -2296,11 +2567,13 @@ extension GameScene {
         // Ranged armado SIN forzar el flag y en el minuto 0: zorro con
         // rifle y rata con honda telegrafían (línea+marca) y disparan.
         smokeCleanField(); elapsed = 0
+        a52SpawnSeenByKind = [:]
         let fox = spawnEnemy(kind: .fox,
                              at: CGPoint(x: playerNode.position.x,
                                          y: playerNode.position.y + 260))
         let foxShot = smokeRangedShot(fox)
         smokeCleanField(); elapsed = 0
+        a52SpawnSeenByKind = [:]
         let rat = spawnEnemy(kind: .rat,
                              at: CGPoint(x: playerNode.position.x,
                                          y: playerNode.position.y + 220))
@@ -2308,19 +2581,20 @@ extension GameScene {
         // Cap de tiradores simultáneos (solo/co-op/Luna), no de existencia.
         let savedRunMode = runMode
         a4Coop = false; runMode = .normal
-        let capSolo = a4RangedTelegraphCap == 3 && a4RangedShotCap == 9
+        let capSolo = a4RangedTelegraphCap == 2 && a4RangedShotCap == 6
         a4Coop = true
-        let capCoop = a4RangedTelegraphCap == 4 && a4RangedShotCap == 13
+        let capCoop = a4RangedTelegraphCap == 3 && a4RangedShotCap == 9
         runMode = .bloodMoon
-        let capCoopLuna = a4RangedTelegraphCap == 5 && a4RangedShotCap == 15
+        let capCoopLuna = a4RangedTelegraphCap == 4 && a4RangedShotCap == 11
         a4Coop = false
-        let capLuna = a4RangedTelegraphCap == 4 && a4RangedShotCap == 11
+        let capLuna = a4RangedTelegraphCap == 3 && a4RangedShotCap == 8
         runMode = savedRunMode; a4Coop = false
         smokeCleanField(); elapsed = 0
+        a52SpawnSeenByKind = [:]
         var capRats: [Enemy] = []
         for i in 0..<8 {
             let capRat = spawnEnemy(
-                kind: .rat,
+                kind: .fox,
                 at: CGPoint(x: playerNode.position.x + CGFloat(i % 3 - 1) * 60,
                             y: playerNode.position.y + 220))
             capRat.rangedCooldown = 0
@@ -2332,7 +2606,8 @@ extension GameScene {
             && foxShot.telegraph && foxShot.mark && foxShot.fired && foxShot.attackFrame
             && ratShot.telegraph && ratShot.mark && ratShot.fired
             && capSolo && capCoop && capLuna && capCoopLuna
-            && aimingNow == 3 && capRats.allSatisfy { $0.ranged }
+            && aimingNow == 2
+            && capRats.filter { $0.ranged }.count < capRats.count
         ok = ok && rangedOK
         log.append("ranged=\(rangedOK) foxShots=\(fox.rangedShotsFired) ratShots=\(rat.rangedShotsFired) aiming=\(aimingNow)")
 

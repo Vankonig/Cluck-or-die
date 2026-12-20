@@ -170,11 +170,12 @@ extension GameScene {
                 icon.alpha = 0.7
             }
             overlayNode.addChild(icon)
+            let textCenter = 26
             let name = makeLabel(unlocked ? level.name : "🔒 \(level.name)",
                                  size: 15,
                                  color: unlocked ? Palette.cream : Palette.dimText,
-                                 align: .left)
-            place(name, at: CGPoint(x: -w / 2 + 92,
+                                 maxWidth: w - 196)
+            place(name, at: CGPoint(x: CGFloat(textCenter),
                                     y: panel.position.y + cardH / 2 - 20))
             name.zPosition = 2
             overlayNode.addChild(name)
@@ -183,10 +184,10 @@ extension GameScene {
                 : level.unlockText
             let detail = makeTextBlock(detailText, size: 13,
                                        color: unlocked ? Palette.dimText : Palette.gold,
-                                       font: Fonts.demi, align: .left,
+                                       font: Fonts.demi,
                                        maxWidth: w - 128,
                                        maxHeight: cardH - 34)
-            detail.position = CGPoint(x: -w / 2 + 92,
+            detail.position = CGPoint(x: 39,
                                       y: panel.position.y - 12)
             detail.zPosition = 2
             overlayNode.addChild(detail)

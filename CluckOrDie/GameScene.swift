@@ -2,7 +2,7 @@ import SpriteKit
 import UIKit
 import CoreText
 
-// MARK: - Cluck or Die · Alpha 5.1 (0.5.1)
+// MARK: - Cluck or Die · Alpha 5.2 (0.5.2)
 //
 // Horde survivor nocturno en SpriteKit puro, sin dependencias.
 // Eres el último pollo de la granja: partidas de 30 minutos, evento
@@ -667,6 +667,12 @@ final class Enemy {
     var rangedMark: SKSpriteNode? = nil        // línea de mira (aim line)
     var rangedTargetMark: SKSpriteNode? = nil  // marca en el punto apuntado
     var rangedShotsFired: Int = 0              // evidencia para el smoke
+    // Alpha 5.2 anti-kiting: presupuesto de retroceso + pausa de
+    // recarga. Sin esto un tirador huía para siempre a 0,92x.
+    var rangedRetreatTime: Double = 0
+    var rangedRecoverTime: Double = 0
+    var rangedReloadPause: Double = 0
+    var rangedMarkerNode: SKNode? = nil
     var slowTimer: Double = 0
     var stunTimer: Double = 0
     var rootTimer: Double = 0
@@ -1023,6 +1029,13 @@ final class GameScene: SKScene {
     var sys51EliteSeq: Int = 0
     var sys51SmokePersist: Bool = false
     var sys51EvoBadgeNode = SKNode()
+    // Alpha 5.2: receta enfocada al abrir el recetario desde una carta.
+    var sys51GuideFocusWeaponRaw: String = ""
+    var sys51GuideFocusComboID: String = ""
+    // Alpha 5.2: conteo por tipo para armar solo a algunos (patrón
+    // determinista, proporción garantizada sin azar de rachas).
+    var a52SpawnSeenByKind: [String: Int] = [:]
+    var a52SpecialSeen: Int = 0
 
     // Entidades
     var enemies: [Enemy] = []
@@ -1997,7 +2010,8 @@ final class GameScene: SKScene {
 
     func makeLabel(_ text: String, size: CGFloat, color: SKColor = Palette.cream,
                            font: String = Fonts.heavy,
-                           align: SKLabelHorizontalAlignmentMode = .center) -> SKLabelNode {
+                           align: SKLabelHorizontalAlignmentMode = .center,
+                           maxWidth: CGFloat = 0) -> SKLabelNode {
         let label = SKLabelNode(fontNamed: font)
         label.text = text
         var adjusted = resolvedFontSize(size, font: font)
@@ -2012,6 +2026,12 @@ final class GameScene: SKScene {
         label.fontColor = color
         label.horizontalAlignmentMode = align
         label.verticalAlignmentMode = .baseline   // ver place(_:at:)
+        // Alpha 5.2: ajuste por caja real (emoji/símbolos incluidos).
+        // Sin maxWidth, al menos nunca más ancha que la pantalla útil;
+        // con maxWidth, contenida en su panel/columna/botón.
+        let limit = maxWidth > 0 ? maxWidth
+            : (self.size.width > 40 ? self.size.width - 24 : 0)
+        if limit > 0 { layout52Fit(label, maxWidth: limit) }
         return label
     }
 
@@ -2022,18 +2042,47 @@ final class GameScene: SKScene {
         return 0.54
     }
 
+    /// Unidades visuales de una palabra: emoji/símbolos ocupan ~2,4
+    /// caracteres de las fuentes pixel (antes desbordaban la caja).
+    func layout52VisualUnits(_ text: String) -> CGFloat {
+        var units: CGFloat = 0
+        for scalar in text.unicodeScalars {
+            if scalar.value > 0x2500 { units += 2.4 }
+            else if scalar.value > 0x2000 { units += 1.6 }
+            else { units += 1 }
+        }
+        return units
+    }
+
     func wrappedLines(_ text: String, maxChars: Int) -> [String] {
+        let limit = CGFloat(max(4, maxChars))
         var lines: [String] = []
         for paragraph in text.components(separatedBy: "\n") {
             var current = ""
+            func flush() {
+                if !current.isEmpty { lines.append(current); current = "" }
+            }
             for word in paragraph.split(separator: " ") {
-                let piece = String(word)
+                var piece = String(word)
+                // Palabra más larga que la caja: se parte, nunca se corta.
+                while layout52VisualUnits(piece) > limit {
+                    flush()
+                    var head = ""
+                    for character in piece {
+                        if layout52VisualUnits(head + String(character)) > limit { break }
+                        head.append(character)
+                    }
+                    if head.isEmpty { head = String(piece.prefix(1)) }
+                    lines.append(head)
+                    piece = String(piece.dropFirst(head.count))
+                }
                 if current.isEmpty {
                     current = piece
-                } else if current.count + 1 + piece.count <= maxChars {
+                } else if layout52VisualUnits(current) + 1
+                            + layout52VisualUnits(piece) <= limit {
                     current += " " + piece
                 } else {
-                    lines.append(current)
+                    flush()
                     current = piece
                 }
             }
@@ -2054,9 +2103,9 @@ final class GameScene: SKScene {
         var requested = size
         var lines: [String] = []
         var lineHeight: CGFloat = 10
-        for _ in 0..<5 {
+        for _ in 0..<16 {
             let fontSize = resolvedFontSize(requested, font: font)
-            let maxChars = max(8, Int(maxWidth / max(1, charWidthEm(font) * fontSize)))
+            let maxChars = max(6, Int(maxWidth / max(1, charWidthEm(font) * fontSize)))
             lines = wrappedLines(text, maxChars: maxChars)
             lineHeight = fontSize * (font == "PressStart2P-Regular" ? 1.35 : 1.02)
             if maxHeight <= 0 || CGFloat(lines.count) * lineHeight <= maxHeight { break }
@@ -2108,10 +2157,11 @@ final class GameScene: SKScene {
                              stroke: Palette.gold, radius: height / 2.6, lineWidth: 2.5)
         body.zPosition = 0
         container.addChild(body)
-        let label = makeLabel(text, size: fontSize, color: textColor)
-        if label.frame.width > width - 18 && label.frame.width > 0 {
-            label.fontSize *= (width - 18) / label.frame.width   // Press Start es ancha
-        }
+        let label = makeLabel(text, size: fontSize, color: textColor,
+                              maxWidth: max(10, width - 18))
+        layout52Fit(label, maxWidth: max(10, width - 18),
+                    maxHeight: max(10, height - 10))
+        label.name = "layout52-button-label"
         label.zPosition = 1
         place(label, at: CGPoint.zero)   // tinta en el centro exacto del botón
         container.addChild(label)
@@ -2156,11 +2206,11 @@ final class GameScene: SKScene {
         hpFill = hpBar.fill
         hudNode.addChild(hpBack)
         hudNode.addChild(hpFill)
-        hpLabel = makeLabel("100 / 100", size: 14.5, color: SKColor.white, font: Fonts.bold)
+        hpLabel = makeLabel("100 / 100", size: 14.5, color: SKColor.white, font: Fonts.bold, maxWidth: 118)
         hpLabel.zPosition = 3
         hudNode.addChild(hpLabel)
 
-        levelLabel = makeLabel("Nv 1", size: 16, color: Palette.xpCyan, align: .left)
+        levelLabel = makeLabel("Nv 1", size: 16, color: Palette.xpCyan, maxWidth: 92)
         levelLabel.zPosition = 4
         hudNode.addChild(levelLabel)
 
@@ -2171,14 +2221,14 @@ final class GameScene: SKScene {
                               stroke: Palette.goldDark, radius: 12, lineWidth: 1.6)
         timerPill.zPosition = 2
         hudNode.addChild(timerPill)
-        timerLabel = makeLabel("0:00", size: 30, color: Palette.cream)
+        timerLabel = makeLabel("0:00", size: 30, color: Palette.cream, maxWidth: 104)
         timerLabel.zPosition = 4
         hudNode.addChild(timerLabel)
 
         killsIcon = makeSprite("fox1", size: 30)
         killsIcon.zPosition = 4
         hudNode.addChild(killsIcon)
-        killsLabel = makeLabel("0", size: 18, color: Palette.cream, font: Fonts.bold, align: .right)
+        killsLabel = makeLabel("0", size: 18, color: Palette.cream, font: Fonts.bold, maxWidth: 72)
         killsLabel.zPosition = 4
         hudNode.addChild(killsLabel)
 
@@ -2202,7 +2252,7 @@ final class GameScene: SKScene {
         bossFill = boss.fill
         bossBarNode.addChild(bossBack)
         bossBarNode.addChild(bossFill)
-        bossNameLabel = makeLabel("EL CHEF", size: 17, color: Palette.red)
+        bossNameLabel = makeLabel("EL CHEF", size: 17, color: Palette.red, maxWidth: 300)
         bossNameLabel.zPosition = 4
         bossBarNode.addChild(bossNameLabel)
         bossBarNode.isHidden = true
@@ -2332,18 +2382,27 @@ final class GameScene: SKScene {
         let hpX = -w / 2 + 15
         setBar(hpBack, hpFill, x: hpX, y: top - 34, width: hpBarWidth)
         place(hpLabel, at: CGPoint(x: hpX + hpBarWidth / 2, y: top - 34))
-        place(levelLabel, at: CGPoint(x: hpX + 1, y: top - 60))
+        // Nivel centrado bajo la barra de vida (antes pegado a la izquierda).
+        layout52Fit(levelLabel, maxWidth: hpBarWidth)
+        place(levelLabel, at: CGPoint(x: hpX + hpBarWidth / 2, y: top - 60))
 
         timerLabel.fontSize = resolvedFontSize(w < 360 ? 26 : 30, font: Fonts.heavy)
         timerPill.position = CGPoint(x: 0, y: top - 35)
         place(timerLabel, at: CGPoint(x: 0, y: top - 35))
 
         pauseButton.position = CGPoint(x: w / 2 - 34, y: top - 35)
-        place(killsLabel, at: CGPoint(x: w / 2 - 15, y: top - 74))
-        killsIcon.position = CGPoint(x: w / 2 - 15 - killsLabel.frame.width - 20,
+        // Icono + número como un solo bloque centrado en su zona.
+        layout52Fit(killsLabel, maxWidth: 72)
+        let killsGroupW = 30 + 6 + killsLabel.frame.width
+        let killsCenterX = w / 2 - 15 - killsGroupW / 2
+        killsIcon.position = CGPoint(x: killsCenterX - killsGroupW / 2 + 15,
                                      y: top - 74)
+        place(killsLabel, at: CGPoint(
+            x: killsCenterX - killsGroupW / 2 + 36 + killsLabel.frame.width / 2,
+            y: top - 74))
 
         bossBarWidth = max(40, w - 56)
+        layout52Fit(bossNameLabel, maxWidth: bossBarWidth)
         // Sin botón de dash la barra baja: libre de los iconos de armas
         // (bottom+24, techo ~+39) y sin comerse media pantalla de pelea.
         bossBarNode.position = CGPoint(x: 0, y: bottom + 92)
@@ -2391,9 +2450,7 @@ final class GameScene: SKScene {
         if kills != lastHUDKills {
             lastHUDKills = kills
             killsLabel.text = "\(kills)"
-            // El zorrito se pega al número aunque crezca a 4 cifras, a su
-            // misma altura óptica.
-            killsIcon.position.x = size.width / 2 - 15 - killsLabel.frame.width - 20
+            layoutHUD()   // recentra icono+número como bloque
         }
 
         // Una sola barra de jefe (abajo, sobre los slots, lejos del safe
@@ -2497,6 +2554,8 @@ final class GameScene: SKScene {
         place(bannerSubLabel, at: CGPoint(x: 0, y: size.height * 0.20 - 38))
         bannerLabel.fontColor = color
         bannerSubLabel.text = sub
+        layout52Fit(bannerSubLabel, maxWidth: size.width - 36)
+        place(bannerSubLabel, at: CGPoint(x: 0, y: size.height * 0.20 - 38))
         bannerLabel.alpha = 1
         bannerSubLabel.alpha = 1
         bannerLabel.setScale(1.35)
@@ -2583,11 +2642,11 @@ final class GameScene: SKScene {
         // Sombra cálida desplazada: legible sobre la madera sin halo duro.
         func splashLabel(_ text: String, size: CGFloat, color: SKColor,
                          font: String = Fonts.heavy, y: CGFloat) {
-            let shadow = makeLabel(text, size: size * u, color: SKColor(red: 0.16, green: 0.07, blue: 0.02, alpha: 0.85), font: font)
+            let shadow = makeLabel(text, size: size * u, color: SKColor(red: 0.16, green: 0.07, blue: 0.02, alpha: 0.85), font: font, maxWidth: signInnerWidth)
             shadow.zPosition = -1
             place(shadow, at: CGPoint(x: 0, y: (y - 2.2) * u))
             group.addChild(shadow)
-            let label = makeLabel(text, size: size * u, color: color, font: font)
+            let label = makeLabel(text, size: size * u, color: color, font: font, maxWidth: signInnerWidth)
             place(label, at: CGPoint(x: 0, y: y * u))
             group.addChild(label)
         }
@@ -2834,7 +2893,7 @@ final class GameScene: SKScene {
         mute.zPosition = 3
         overlayNode.addChild(mute)
 
-        let version = makeLabel("Alpha 5.1 · 0.5.1 · Vankonig Studios", size: 13,
+        let version = makeLabel("Alpha 5.2 · 0.5.2 · Vankonig Studios", size: 13,
                                 color: Palette.dimText, font: Fonts.demi)
         place(version, at: CGPoint(x: 0, y: base + 12))
         overlayNode.addChild(version)
@@ -2850,7 +2909,7 @@ final class GameScene: SKScene {
         let w = size.width
         let h = size.height
 
-        let title = makeLabel("CÓMO JUGAR", size: 34, color: Palette.gold)
+        let title = makeLabel("CÓMO JUGAR", size: 34, color: Palette.gold, maxWidth: w - 36)
         place(title, at: CGPoint(x: 0, y: h / 2 - max(safeTop, 18) - 44))
         title.zPosition = 1
         overlayNode.addChild(title)
@@ -2858,7 +2917,7 @@ final class GameScene: SKScene {
         let lines: [(String, String)] = [
             ("chicken1", "Elige defensor: pollo, vaca, caballo\ny una guardiana secreta. Cada uno\ntiene su arma propia."),
             ("cow1", "CO-OP: P1 usa la mitad izquierda y\nP2 la derecha. Arsenal compartido;\nsi uno cae, el otro lo revive."),
-            ("fox1", "Zorros, ratas, murciélagos y mapaches\ntambién disparan de lejos. La línea\nroja avisa: muévete y esquiva."),
+            ("fox1", "Solo algunos enemigos llevan arma:\nrombo rojo = tirador. Pausa al disparar\ny recargar: persíguelo y alcánzalo."),
             ("star", "Muévete con el joystick: las armas\ndisparan solas. Arma al máximo +\npasiva correcta = EVOLUCIÓN."),
             ("hay", "Brújula arriba a la derecha: jefes,\ncofres y eventos. Tormenta, fuego,\nluna llena y toros cambian la noche."),
             ("chef1", "30 min: evento cada 5, mini-jefe\n10:00 y 20:00, jefe final 30:00.\nLUNA ROJA: más dura, más monedas.")
@@ -2870,10 +2929,11 @@ final class GameScene: SKScene {
             icon.position = CGPoint(x: -w / 2 + 52, y: y)
             icon.zPosition = 1
             overlayNode.addChild(icon)
+            let textWidth = w - 92 - 22
             let text = makeTextBlock(line.1, size: 15.5, color: Palette.cream,
-                                     font: Fonts.demi, align: .left,
-                                     maxWidth: w - 92 - 22, maxHeight: step - 8)
-            text.position = CGPoint(x: -w / 2 + 92, y: y)
+                                     font: Fonts.demi,
+                                     maxWidth: textWidth, maxHeight: step - 8)
+            text.position = CGPoint(x: -w / 2 + 92 + textWidth / 2, y: y)
             text.zPosition = 1
             overlayNode.addChild(text)
             y -= step
@@ -2910,7 +2970,8 @@ final class GameScene: SKScene {
         overlayNode.addChild(title)
 
         let stats = makeLabel("\(a4Coop ? "CO-OP · " : "")\(a4P1Character.name)\(a4Coop ? " + " + a4P2Character.name : "") · \(isBloodRun ? "Luna" : "Noche")  ·  \(formatTime(elapsed))  ·  Nv \(level)  ·  \(kills) derrotados",
-                              size: 14.5, color: Palette.dimText, font: Fonts.demi)
+                              size: 14.5, color: Palette.dimText, font: Fonts.demi,
+                              maxWidth: min(336, w - 40) - 28)
         place(stats, at: CGPoint(x: 0, y: 80))
         stats.zPosition = 1
         overlayNode.addChild(stats)
@@ -2918,7 +2979,8 @@ final class GameScene: SKScene {
         let weaponCount = WeaponID.allCases.filter { weaponLevel($0) > 0 }.count
         let passiveCount = PassiveID.allCases.filter { passiveLevel($0) > 0 }.count
         let slots = makeLabel("Armas \(weaponCount)/\(Balance.maxWeapons)  ·  Pasivas \(passiveCount)/\(Balance.maxPassives)  ·  Otra mano x\(rerollsLeft)",
-                              size: 13.5, color: Palette.gold, font: Fonts.demi)
+                              size: 13.5, color: Palette.gold, font: Fonts.demi,
+                              maxWidth: min(336, w - 40) - 28)
         place(slots, at: CGPoint(x: 0, y: 58))
         slots.zPosition = 1
         overlayNode.addChild(slots)
@@ -2968,7 +3030,7 @@ final class GameScene: SKScene {
         corn.zPosition = 1
         overlayNode.addChild(corn)
 
-        let title = makeLabel(chestChoiceActive ? "¡COFRE!" : "¡NIVEL \(choiceLevelShown)!", size: 38, color: Palette.gold)
+        let title = makeLabel(chestChoiceActive ? "¡COFRE!" : "¡NIVEL \(choiceLevelShown)!", size: 38, color: Palette.gold, maxWidth: w - 120)
         place(title, at: CGPoint(x: 0, y: headerY - 48))
         title.zPosition = 1
         overlayNode.addChild(title)
@@ -2978,7 +3040,8 @@ final class GameScene: SKScene {
                                 : (pendingLevels > 0
                                     ? "Elige una mejora (quedan \(pendingLevels + 1))"
                                     : "Elige una mejora, campeón"),
-                            size: 16, color: Palette.cream, font: Fonts.demi)
+                            size: 16, color: Palette.cream, font: Fonts.demi,
+                            maxWidth: w - 36)
         place(sub, at: CGPoint(x: 0, y: headerY - 80))
         sub.zPosition = 1
         overlayNode.addChild(sub)
@@ -2994,6 +3057,7 @@ final class GameScene: SKScene {
 
         for (index, choice) in choices.enumerated() {
             let card = SKNode()
+            card.name = "layout52-card\(index)"
             card.position = CGPoint(x: 0, y: y)
             card.zPosition = 2
 
@@ -3002,60 +3066,91 @@ final class GameScene: SKScene {
                                  radius: 20, lineWidth: 2.5)
             card.addChild(body)
 
-            let ring = SKShapeNode(circleOfRadius: 34)
+            // Alpha 5.2: columna de icono a la izquierda y TODO el texto
+            // centrado ópticamente en la columna restante. La banda
+            // inferior (receta + Ver receta) se reserva antes de maquetar
+            // la descripción: nunca la tapa ni se sale de la carta.
+            let recipeButtonW: CGFloat = 104
+            let recipeW = min(218, cardWidth - 24 - recipeButtonW - 8)
+            let hint = sys51CardHintNode(for: choice, maxWidth: recipeW)
+            let hasRecipe = hint != nil
+            let bandH: CGFloat = hasRecipe ? 36 : 0
+            let bandCenterY = -cardHeight / 2 + 8 + bandH / 2
+            let contentBottom = hasRecipe ? bandCenterY + bandH / 2 + 4
+                                          : -cardHeight / 2 + 10
+            let iconCenterY = hasRecipe ? 18 : 0
+            let ring = SKShapeNode(circleOfRadius: 30)
             ring.fillColor = SKColor(red: 0.05, green: 0.07, blue: 0.14, alpha: 0.9)
             ring.strokeColor = Palette.goldDark
             ring.lineWidth = 2
-            ring.position = CGPoint(x: -cardWidth / 2 + 48, y: 0)
+            ring.position = CGPoint(x: -cardWidth / 2 + 44, y: iconCenterY)
             ring.zPosition = 1
             card.addChild(ring)
-
-            let icon = makeSprite(choice.icon, size: 54)
+            let icon = makeSprite(choice.icon, size: 48)
             icon.position = ring.position
             icon.zPosition = 2
             card.addChild(icon)
 
-            // Columna de texto con márgenes fijos: etiqueta, nombre y detalle
-            // comparten el mismo borde izquierdo de TINTA y el detalle cuelga
-            // de un tope conocido, con tope de altura (Alpha 2.2).
-            let textX = -cardWidth / 2 + 94
-            let textWidth = cardWidth - 94 - 18
-            let tag = makeLabel(choice.tag, size: 12.5, color: Palette.xpCyan,
-                                font: Fonts.bold, align: .left)
-            if tag.frame.width > textWidth && tag.frame.width > 0 {
-                tag.fontSize *= textWidth / tag.frame.width
-            }
-            place(tag, at: CGPoint(x: textX, y: cardHeight / 2 - 21))
+            let textLeft = -cardWidth / 2 + 86
+            let textRight = cardWidth / 2 - 14
+            let textWidth = textRight - textLeft
+            let textCenterX = (textLeft + textRight) / 2
+            let tagY = cardHeight / 2 - 13
+            let nameY = tagY - 19
+            let tag = layout52CenteredLabel(
+                choice.tag, size: 12.5, color: Palette.xpCyan,
+                font: Fonts.bold, maxWidth: textWidth,
+                at: CGPoint(x: textCenterX, y: tagY),
+                name: "layout52-cardTag\(index)")
             tag.zPosition = 2
             card.addChild(tag)
-
-            let name = makeLabel(choice.title, size: 19, color: Palette.cream, align: .left)
-            if name.frame.width > textWidth && name.frame.width > 0 {
-                name.fontSize *= textWidth / name.frame.width
-            }
-            place(name, at: CGPoint(x: textX, y: cardHeight / 2 - 45))
+            let name = layout52CenteredLabel(
+                choice.title, size: 18, color: Palette.cream,
+                maxWidth: textWidth,
+                at: CGPoint(x: textCenterX, y: nameY),
+                name: "layout52-cardName\(index)")
             name.zPosition = 2
             card.addChild(name)
-
-            let detail = makeTextBlock(choice.detail, size: 13.5, color: Palette.dimText,
-                                       font: Fonts.medium, align: .left,
+            // Descripción corta (5.2), centrada en el hueco real entre el
+            // nombre y la banda reservada, con wrap/shrink.
+            let detailTop = nameY - 13
+            let detailHeight = max(18, detailTop - contentBottom)
+            let detail = makeTextBlock(choice.detail, size: 14,
+                                       color: Palette.dimText,
+                                       font: Fonts.medium,
                                        maxWidth: textWidth,
-                                       maxHeight: cardHeight - 68, topAnchored: true)
-            detail.position = CGPoint(x: textX, y: cardHeight / 2 - 60)
+                                       maxHeight: detailHeight)
+            detail.name = "layout52-cardDetail\(index)"
+            detail.position = CGPoint(
+                x: textCenterX, y: (detailTop + contentBottom) / 2)
             detail.zPosition = 2
             card.addChild(detail)
 
-            // Recetario en la carta: [ingrediente]+[ingrediente]→[resultado]
-            if let hint = sys51CardHintNode(for: choice) {
-                hint.position = CGPoint(x: cardWidth / 2 - 124,
-                                        y: -cardHeight / 2 + 24)
-                hint.zPosition = 3
-                hint.setScale(min(1.0, (cardWidth - 110) / 232))
-                card.addChild(hint)
-            }
-
             overlayNode.addChild(card)
             buttons.append((id: "card\(index)", node: card))
+
+            if let hint {
+                // Receta + botón como un grupo centrado en la carta.
+                let groupW = recipeW + 8 + recipeButtonW
+                hint.name = "layout52-cardRecipe\(index)"
+                hint.position = CGPoint(x: -groupW / 2 + recipeW / 2,
+                                        y: bandCenterY)
+                hint.zPosition = 3
+                card.addChild(hint)
+                let recipeButton = makeButton(
+                    id: "sys51CardRecipe\(index)", text: "📖 Ver receta",
+                    width: recipeButtonW, height: bandH,
+                    fill: Palette.wood, fontSize: 13.5,
+                    textColor: Palette.gold)
+                recipeButton.name = "layout52-cardRecipeButton\(index)"
+                recipeButton.position = CGPoint(
+                    x: groupW / 2 - recipeButtonW / 2, y: bandCenterY)
+                recipeButton.zPosition = 4
+                card.addChild(recipeButton)
+                // makeButton ya lo registró DESPUÉS de la carta: en
+                // handleButtonTap (orden inverso) el botón manda sobre
+                // la selección de la carta.
+            }
 
             // Entrada con un saltito, escalonada.
             card.setScale(0.92)
@@ -3090,7 +3185,8 @@ final class GameScene: SKScene {
         overlayNode.addChild(reroll)
 
         let hint = makeLabel("Tiempo \(formatTime(elapsed))  ·  Vida \(max(0, Int(ceil(hp))))/\(Int(maxHP))  ·  \(kills) derrotados",
-                             size: 13.5, color: Palette.dimText, font: Fonts.demi)
+                             size: 13.5, color: Palette.dimText, font: Fonts.demi,
+                             maxWidth: w - 28)
         place(hint, at: CGPoint(x: 0, y: bottom + 13))
         overlayNode.addChild(hint)
         sys51CardsHook()   // 📖 recetario sin salir de las cartas
@@ -3109,10 +3205,16 @@ final class GameScene: SKScene {
         }
         let w = size.width
         let h = size.height
-
+        // Alpha 5.2: pila centrada anclada al safe area. En SE todo se
+        // compacta; antes panel/botones/historial se pisaban abajo.
+        let safeTopY = h / 2 - max(safeTop, 12)
+        let safeBottomY = -h / 2 + max(safeBottom, 12)
+        let compact = (safeTopY - safeBottomY) < 700
+        let heroSize: CGFloat = compact ? 86 : 118
+        let heroY = safeTopY - heroSize / 2 - 6
         let hero = makeSprite(endedInVictory ? a4P1Character.prefix + "1" : "chef1",
-                              size: endedInVictory ? 120 : 150)
-        hero.position = CGPoint(x: 0, y: h * 0.30)
+                              size: heroSize)
+        hero.position = CGPoint(x: 0, y: heroY)
         hero.zPosition = 1
         overlayNode.addChild(hero)
         if endedInVictory {
@@ -3127,8 +3229,10 @@ final class GameScene: SKScene {
                                   ? (isBloodRun ? "¡LA LUNA CAYÓ!" : "¡AMANECIÓ!")
                                   : "TE HICIERON SOPA",
                               size: min(40, w * 0.105),
-                              color: endedInVictory && !isBloodRun ? Palette.gold : Palette.red)
-        place(title, at: CGPoint(x: 0, y: h * 0.30 - 86))
+                              color: endedInVictory && !isBloodRun ? Palette.gold : Palette.red,
+                              maxWidth: w - 36)
+        let titleY = heroY - heroSize / 2 - 24
+        place(title, at: CGPoint(x: 0, y: titleY))
         title.zPosition = 1
         overlayNode.addChild(title)
 
@@ -3140,27 +3244,29 @@ final class GameScene: SKScene {
                                         ? "★ LUNA DE SANGRE ★  La luna ganó esta vez... casi nadie la pasa."
                                         : "La noche ganó esta vez... pero el corral no se rinde."),
                                 size: 15, color: Palette.cream, font: Fonts.demi,
-                                maxWidth: w - 60)
-        sub.position = CGPoint(x: 0, y: h * 0.30 - 124)
+                                maxWidth: w - 60, maxHeight: 42)
+        let subY = titleY - 34
+        sub.position = CGPoint(x: 0, y: subY)
         sub.zPosition = 1
         overlayNode.addChild(sub)
 
         if !a4UnlockNotice.isEmpty {
-            let badge = makeLabel("★ \(a4UnlockNotice) ★", size: 16, color: Palette.gold)
-            place(badge, at: CGPoint(x: 0, y: h * 0.30 - 158))
+            let badge = makeLabel("★ \(a4UnlockNotice) ★", size: 16, color: Palette.gold, maxWidth: w - 36)
+            place(badge, at: CGPoint(x: 0, y: subY - 30))
             badge.zPosition = 1
             overlayNode.addChild(badge)
         } else if newRecord {
             let badge = makeLabel(isBloodRun ? "★ ¡RÉCORD DE LUNA! ★" : "★ ¡NUEVO RÉCORD! ★",
-                                  size: 17, color: Palette.gold)
-            place(badge, at: CGPoint(x: 0, y: h * 0.30 - 158))
+                                  size: 17, color: Palette.gold, maxWidth: w - 36)
+            place(badge, at: CGPoint(x: 0, y: subY - 30))
             badge.zPosition = 1
             overlayNode.addChild(badge)
         }
 
         let panelWidth = min(320, w - 52)
-        let panelY = h * 0.30 - 262
-        let panel = makePanel(width: panelWidth, height: 216)
+        let panelHeight: CGFloat = compact ? 196 : 216
+        let panelY = subY - 30 - 18 - panelHeight / 2
+        let panel = makePanel(width: panelWidth, height: panelHeight)
         panel.position = CGPoint(x: 0, y: panelY)
         overlayNode.addChild(panel)
 
@@ -3180,32 +3286,35 @@ final class GameScene: SKScene {
              "\(formatTime(records.time)) · \(records.kills)")
         ]
         for (index, row) in rows.enumerated() {
-            let y = panelY + 88 - CGFloat(index) * 29
+            let rowStep = (panelHeight - 28) / 7
+            let y = panelY + panelHeight / 2 - 24 - CGFloat(index) * rowStep
             let name = makeLabel(row.0, size: 15, color: Palette.dimText,
-                                 font: Fonts.demi, align: .left)
+                                 font: Fonts.demi, align: .left,
+                                 maxWidth: panelWidth / 2 - 28)
             place(name, at: CGPoint(x: -panelWidth / 2 + 22, y: y))
             name.zPosition = 1
             overlayNode.addChild(name)
             let value = makeLabel(row.1, size: 17, color: Palette.cream,
-                                  font: Fonts.bold, align: .right)
+                                  font: Fonts.bold, align: .right,
+                                  maxWidth: panelWidth / 2 - 28)
             place(value, at: CGPoint(x: panelWidth / 2 - 22, y: y))
             value.zPosition = 1
             overlayNode.addChild(value)
         }
 
         let again = makeButton(id: "play", text: "JUGAR OTRA VEZ",
-                               width: min(272, w - 80), height: 64,
+                               width: min(272, w - 80), height: compact ? 52 : 60,
                                fill: Palette.buttonGreen, fontSize: 21)
-        again.position = CGPoint(x: 0, y: panelY - 138)
+        again.position = CGPoint(x: 0, y: panelY - panelHeight / 2 - 36)
         again.zPosition = 2
         overlayNode.addChild(again)
 
         let menu = makeButton(id: "menu", text: "Menú principal",
-                              width: min(272, w - 80), height: 52, fontSize: 17)
-        menu.position = CGPoint(x: 0, y: panelY - 204)
+                              width: min(272, w - 80), height: 48, fontSize: 17)
+        menu.position = CGPoint(x: 0, y: again.position.y - 56)
         menu.zPosition = 2
         overlayNode.addChild(menu)
-        a5EndOverlayHook()
+        a5EndOverlayHook(belowY: menu.position.y - 24)
     }
 
     // MARK: Récords
@@ -3534,7 +3643,7 @@ final class GameScene: SKScene {
             }
             // Sin dash, el joystick nace en TODA la pantalla (salvo pausa).
             // La pausa manda sobre el joystick, con margen extra de dedo.
-            let pauseFrame = pauseButton.calculateAccumulatedFrame()
+            let pauseFrame = layout52FrameInCamera(pauseButton)
                 .insetBy(dx: -14, dy: -14)
             if pauseFrame.contains(point) {
                 sound.play("tap", minInterval: 0)
@@ -3602,7 +3711,7 @@ final class GameScene: SKScene {
     func handleButtonTap(at point: CGPoint) -> Bool {
         for button in buttons.reversed() {
             // Margen de dedo: los botones pequeños no deben exigir puntería.
-            if button.node.calculateAccumulatedFrame().insetBy(dx: -8, dy: -8).contains(point) {
+            if layout52FrameInCamera(button.node).insetBy(dx: -8, dy: -8).contains(point) {
                 activate(button.id)
                 return true
             }
@@ -4051,30 +4160,28 @@ final class GameScene: SKScene {
     }
 
     func pickEnemyKind() -> EnemyKind {
-        // Desbloqueo progresivo: ratas y zorros → murciélagos (1:00) →
-        // mapaches tanque (2:00), y la mezcla se endurece con la noche.
+        // Alpha 5.2: mayoría melee siempre. Rata/murciélago (melee)
+        // dominan; zorro/mapache solo a veces llevan arma (ver
+        // a52ShouldArm), así el ranged real queda ~1 de cada 5.
         let minute = currentMinute
         let roll = Double.random(in: 0...1)
-        // Alpha 3 (rata/zorro/murciélago/mapache): el tanque baja del 22 %
-        // al 16 % tardío —uno de cada cinco era una pared, no un rol— y
-        // suben los rápidos, que son los que te obligan a moverte.
-        if minute == 0 {                    // 72/28
-            return roll < 0.72 ? .rat : .fox
-        } else if minute == 1 {             // 52/28/20
-            if roll < 0.52 { return .rat }
+        if minute == 0 {                    // 76/24
+            return roll < 0.76 ? .rat : .fox
+        } else if minute == 1 {             // 56/24/20
+            if roll < 0.56 { return .rat }
             return roll < 0.80 ? .fox : .bat
-        } else if minute <= 3 {             // 44/25/20/11
-            if roll < 0.44 { return .rat }
-            if roll < 0.69 { return .fox }
-            return roll < 0.89 ? .bat : .raccoon
-        } else if minute <= 6 {             // 38/26/22/14
+        } else if minute <= 3 {             // 48/22/20/10
+            if roll < 0.48 { return .rat }
+            if roll < 0.70 { return .fox }
+            return roll < 0.90 ? .bat : .raccoon
+        } else if minute <= 6 {             // 42/24/22/12
+            if roll < 0.42 { return .rat }
+            if roll < 0.66 { return .fox }
+            return roll < 0.88 ? .bat : .raccoon
+        } else {                            // 38/25/23/14
             if roll < 0.38 { return .rat }
-            if roll < 0.64 { return .fox }
+            if roll < 0.63 { return .fox }
             return roll < 0.86 ? .bat : .raccoon
-        } else {                            // 34/27/23/16
-            if roll < 0.34 { return .rat }
-            if roll < 0.61 { return .fox }
-            return roll < 0.84 ? .bat : .raccoon
         }
     }
 
@@ -6334,13 +6441,13 @@ final class GameScene: SKScene {
         let extras: [LevelChoice] = [
             LevelChoice(kind: .heal, icon: "heart", tag: "BANQUETE DEL CORRAL",
                         title: "Sancocho de maíz",
-                        detail: "Recupera \(Int(sancochoHealNow)) de vida al instante. Como nuevo."),
+                        detail: "Recupera \(Int(sancochoHealNow)) de vida"),
             LevelChoice(kind: .vacuum, icon: "magnet", tag: "IMÁN TOTAL",
                         title: "¡Todo el maíz!",
-                        detail: "Cada grano del campo vuela directo a tu pico."),
+                        detail: "Todo el maíz vuela a ti"),
             LevelChoice(kind: .score, icon: "goldenegg", tag: "GLORIA",
                         title: "Leyenda de la granja",
-                        detail: "+1.000 puntos. Pura fama de corral.")
+                        detail: "+1.000 puntos")
         ]
         var extraIndex = 0
         while picked.count < 3 && extraIndex < extras.count {
@@ -6434,131 +6541,21 @@ final class GameScene: SKScene {
 
     func passiveIcon(_ id: PassiveID) -> String {
         switch id {
-        case .patas:   return "chicken2"
-        case .corazon: return "heart"
-        case .iman:    return "magnet"
-        case .cascara: return "shield"
-        case .suerte:  return "star"
-        }
-    }
-
-    func weaponChoice(_ id: WeaponID) -> LevelChoice {
-        let current = weaponLevel(id)
-        let next = current + 1
-        let tag = current == 0 ? (id.isGun ? "★ ARMA DE FUEGO" : "★ ARMA NUEVA") : "ARMA · NIVEL \(current) → \(next)"
-        let name: String
-        let detail: String
-
-        switch id {
-        case .picotazo:
-            name = "Picotazo Relámpago"
-            detail = "Pica a \(tableInt(Balance.peckTargets, next)) "
-                + (tableInt(Balance.peckTargets, next) == 1 ? "enemigo" : "enemigos")
-                + " por \(Int(tableValue(Balance.peckDamage, next))) de daño cada "
-                + "\(String(format: "%.2f", tableValue(Balance.peckCooldown, next))) s. "
-                + "Cuerpo a cuerpo: los tienes en la cara."
-        case .huevos:
-            name = "Huevos Explosivos"
-            let bounces = tableInt(Balance.eggBounces, next)
-            detail = "\(tableInt(Balance.eggCount, next)) "
-                + (tableInt(Balance.eggCount, next) == 1 ? "huevo guiado" : "huevos guiados")
-                + " de \(Int(tableValue(Balance.eggDamage, next))) en área, alcance "
-                + "medio (\(Int(tableValue(Balance.eggRange, next))))"
-                + (bounces == 0 ? ", sin rebote todavía."
-                   : bounces == 1 ? " y rebota una vez, más flojo."
-                   : " y rebota \(bounces) veces, cada vez más flojo.")
-        case .plumas:
-            name = "Plumas Boomerang"
-            detail = "\(tableInt(Balance.featherCount, next)) plumas cortas "
-                + "(\(Int(tableValue(Balance.featherRange, next)))) de "
-                + "\(Int(tableValue(Balance.featherDamage, next))) de daño: atraviesan "
-                + "hasta \(tableInt(Balance.featherMaxHits, next)) por trayecto y regresan."
-        case .cacareo:
-            name = "Cacareo Sónico"
-            detail = "¡CO-CO-RO-CÓ! Empujón defensivo de "
-                + "\(Int(tableValue(Balance.cluckDamage, next))) de daño a "
-                + "\(Int(tableValue(Balance.cluckRadius, next))) pasos: te quita el "
-                + "mordisco de encima y te da un segundo."
-        case .pollitos:
-            name = "Pollitos Valientes"
-            detail = "\(tableInt(Balance.chickCount, next)) "
-                + (tableInt(Balance.chickCount, next) == 1 ? "pollito patrulla" : "pollitos patrullan")
-                + " tu círculo y disparan maíz de "
-                + "\(Int(tableValue(Balance.chickDamage, next))) de cerca. "
-                + "A lo que corre de lado le fallan alguna."
-        case .tornado:
-            name = "Tornado de Plumas"
-            detail = "\(tableInt(Balance.tornadoCount, next)) "
-                + (tableInt(Balance.tornadoCount, next) == 1 ? "tornado barre" : "tornados barren")
-                + " CERCA de ti: \(Int(tableValue(Balance.tornadoDPS, next))) de daño "
-                + "por segundo y una succión suave."
-        case .escopeta:
-            name = "Escopeta de Maíz"
-            detail = "\(tableInt(Balance.shotgunPellets, next)) perdigones de "
-                + "\(Int(tableValue(Balance.shotgunDamage, next))) en abanico ancho. "
-                + "DE CERCA O NADA: \(Int(tableValue(Balance.shotgunRange, next))) pasos "
-                + "y al final pega menos de la mitad."
-        case .rifle:
-            name = "Rifle de Huevos"
-            detail = "El ÚNICO que llega lejos "
-                + "(\(Int(tableValue(Balance.rifleRange, next)))): "
-                + "\(Int(tableValue(Balance.rifleDamage, next))) de daño, un tiro cada "
-                + "\(String(format: "%.2f", tableValue(Balance.rifleCooldown, next))) s"
-                + (tableInt(Balance.riflePierce, next) > 0
-                    ? " y atraviesa \(tableInt(Balance.riflePierce, next)) más, cada vez más flojo."
-                    : ". Lento y preciso, de cerrojo.")
-        case .minigun:
-            name = "Minigun de Plumas"
-            detail = "Manguera de media distancia "
-                + "(\(Int(tableValue(Balance.minigunRange, next)))): "
-                + "\(Int((1.0 / tableValue(Balance.minigunCooldown, next)).rounded())) tiros/s de "
-                + "\(String(format: "%.0f", tableValue(Balance.minigunDamage, next))) "
-                + "con dispersión. A la horda sí; a una rata suelta, a veces."
-        case .lanzahuevos:
-            name = "Lanzahuevos"
-            detail = "\(tableInt(Balance.launcherCount, next)) "
-                + (tableInt(Balance.launcherCount, next) == 1 ? "granada en arco" : "granadas en arco")
-                + " de \(Int(tableValue(Balance.launcherDamage, next))) en área, de "
-                + "\(Int(Balance.launcherMinRange)) a "
-                + "\(Int(tableValue(Balance.launcherRange, next))). "
-                + "NO pega a lo que tienes encima: punto ciego."
-        case .leche, .campana, .lazo, .herradura, .macana, .raices, .manzana, .cuerno, .silbato, .lengua, .charco, .chispa, .bobina, .agua, .lanza, .hielo, .nieve:
-            let info = a4WeaponInfo(id, next: next)
-            name = info.name
-            detail = info.detail
-        }
-        return LevelChoice(kind: .weapon(id), icon: weaponIcon(id),
-                           tag: tag, title: name, detail: detail)
-    }
-
-    func passiveChoice(_ id: PassiveID) -> LevelChoice {
-        let current = passiveLevel(id)
-        let next = current + 1
-        let tag = current == 0 ? "PASIVA NUEVA" : "PASIVA · NIVEL \(current) → \(next)"
-        let name: String
-        let detail: String
-
-        switch id {
         case .patas:
             name = "Patas Ligeras"
-            detail = "+8 % de velocidad (total +\(next * 8) %). "
-                + "Un pollo rápido es un pollo vivo."
+            detail = "+8 % velocidad · total +\(next * 8) %"
         case .corazon:
             name = "Corazón de Gallina"
-            detail = "+18 de vida máxima y te curas 22 ahora mismo. "
-                + "Pechuga con aguante."
+            detail = "+18 vida máxima · cura 22"
         case .iman:
             name = "Imán de Maíz"
-            detail = "El maíz vuela a tu pico desde mucho más lejos "
-                + "(\(Int(95 + next * 52)) pasos de pollo)."
+            detail = "Maíz desde \(Int(95 + next * 52)) pasos"
         case .cascara:
             name = "Cáscara Dura"
-            detail = "Cada golpe enemigo duele \(String(format: "%.1f", Double(next) * 1.5)) menos. "
-                + "Naciste en una cáscara; úsala."
+            detail = "Cada golpe duele \(String(format: "%.1f", Double(next) * 1.5)) menos"
         case .suerte:
             name = "Trébol del Corral"
-            detail = "Críticos de daño doble al \(5 + next * 6) % "
-                + "y caen más corazones que curan."
+            detail = "Crítico x2 al \(5 + next * 6) % · más corazones"
         }
         return LevelChoice(kind: .passive(id), icon: passiveIcon(id),
                            tag: tag, title: name, detail: detail)
@@ -8056,6 +8053,7 @@ extension GameScene {
         a5SmokeExercise()
         sys51SmokeExercise()
         a51SmokeExercise()
+        layout52SmokeExercise()
         smokePhase = 0
         beginSmokePhase(legacy: true)
     }

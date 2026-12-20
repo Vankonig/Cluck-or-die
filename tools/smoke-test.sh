@@ -124,7 +124,7 @@ print("----- CONSOLA DE LA APP -----")
 print((console or "(sin salida)")[-5000:])
 print("----- FIN CONSOLA -----")
 perf = [l for l in (console or "").splitlines()
-        if any(k in l for k in ("CLUCK_PERF", "CLUCK_ATLAS", "CLUCK_SAFE", "SMOKE-APP", "CLUCK_A4", "CLUCK_A5", "CLUCK_NOPET", "CLUCK_RANGED", "CLUCK_LEVELS", "CLUCK_NOSPECIAL", "CLUCK_SYS51", "CLUCK_NUTRIA", "CLUCK_PINGUINO", "CLUCK_BAL51", "CLUCK_HAPTIC"))]
+        if any(k in l for k in ("CLUCK_PERF", "CLUCK_ATLAS", "CLUCK_SAFE", "SMOKE-APP", "CLUCK_A4", "CLUCK_A5", "CLUCK_NOPET", "CLUCK_RANGED", "CLUCK_LEVELS", "CLUCK_NOSPECIAL", "CLUCK_SYS51", "CLUCK_NUTRIA", "CLUCK_PINGUINO", "CLUCK_BAL51", "CLUCK_HAPTIC", "CLUCK_LAYOUT52", "CLUCK_RANGED52"))]
 perf.insert(0, f"simulador: {name} ({runtime})")
 # Avisos que no tumban el build pero hay que ver en el informe: atlas caido
 # a texturas sueltas, reloj bajo la isla, o una fase que no llego a medir.
@@ -172,6 +172,11 @@ bal51_fallos = [l for l in perf if "CLUCK_BAL51" in l and "FALLO" in l]
 # Vibracion suave 5.1: danio/cofre/evolucion + ajuste on/off.
 haptic_faltan = [] if any("CLUCK_HAPTIC_ok" in l for l in perf) else ["CLUCK_HAPTIC_ok"]
 haptic_fallos = [l for l in perf if "CLUCK_HAPTIC" in l and "FALLO" in l]
+# Layout 5.2: bounds SE/Isla/Max, Ver receta carta+pausa, ranged justo.
+layout52_faltan = [] if any("CLUCK_LAYOUT52_ok" in l for l in perf) else ["CLUCK_LAYOUT52_ok"]
+layout52_fallos = [l for l in perf if "CLUCK_LAYOUT52" in l and "FALLO" in l]
+ranged52_faltan = [] if any("CLUCK_RANGED52_ok" in l for l in perf) else ["CLUCK_RANGED52_ok"]
+ranged52_fallos = [l for l in perf if "CLUCK_RANGED52" in l and "FALLO" in l]
 for m in a4_faltan:
     perf.append(f"SMOKE FALLO A4: falta el marcador '{m}'")
 for l in a4_fallos:
@@ -216,6 +221,14 @@ for m in haptic_faltan:
     perf.append(f"SMOKE FALLO HAPTIC: falta el marcador '{m}'")
 for l in haptic_fallos:
     perf.append(f"SMOKE FALLO HAPTIC: {l}")
+for m in layout52_faltan:
+    perf.append(f"SMOKE FALLO LAYOUT52: falta el marcador '{m}'")
+for l in layout52_fallos:
+    perf.append(f"SMOKE FALLO LAYOUT52: {l}")
+for m in ranged52_faltan:
+    perf.append(f"SMOKE FALLO RANGED52: falta el marcador '{m}'")
+for l in ranged52_fallos:
+    perf.append(f"SMOKE FALLO RANGED52: {l}")
 for m in a31_faltan:
     perf.append(f"SMOKE FALLO A31: falta el marcador '{m}'")
 for l in a31_fallos:
@@ -250,8 +263,8 @@ if recent:
             print("no se pudo leer:", e)
         print("----- FIN CRASH REPORT -----")
 
-if a31_faltan or a31_fallos or a4_faltan or a4_fallos or a5_faltan or a5_fallos or nopet_faltan or nopet_fallos or ranged_faltan or ranged_fallos or levels_faltan or levels_fallos or sys51_faltan or sys51_fallos or nospecial_faltan or nospecial_fallos or nutria_faltan or nutria_fallos or pinguino_faltan or pinguino_fallos or bal51_faltan or bal51_fallos or haptic_faltan or haptic_fallos:
-    print("SMOKE RESULTADO: FALLO ALPHA 5.1 (marcadores, ver arriba)")
+if a31_faltan or a31_fallos or a4_faltan or a4_fallos or a5_faltan or a5_fallos or nopet_faltan or nopet_fallos or ranged_faltan or ranged_fallos or levels_faltan or levels_fallos or sys51_faltan or sys51_fallos or nospecial_faltan or nospecial_fallos or nutria_faltan or nutria_fallos or pinguino_faltan or pinguino_fallos or bal51_faltan or bal51_fallos or haptic_faltan or haptic_fallos or layout52_faltan or layout52_fallos or ranged52_faltan or ranged52_fallos:
+    print("SMOKE RESULTADO: FALLO ALPHA 5.2 (marcadores, ver arriba)")
     sys.exit(1)
 
 if crashed:

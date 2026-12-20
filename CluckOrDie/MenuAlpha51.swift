@@ -147,7 +147,8 @@ extension GameScene {
         // Monedas: píldora con icono real + cantidad + "+" (abre Mejoras).
         let coinText = "\(a5Coins)"
         let coinLabel = makeLabel(coinText, size: 23, color: Palette.cream,
-                                  font: Fonts.demi, align: .left)
+                                  font: Fonts.demi, align: .left,
+                                  maxWidth: 92)
         let coinTextW = max(20, coinLabel.frame.width)
         let coinPillW = 12 + 27 + 6 + coinTextW + 20 + 10
         let coinPill = SKNode()
@@ -182,8 +183,9 @@ extension GameScene {
             ? "\(formatTime(best.time)) · \(best.kills)" : "—"
         let recordLabel = makeLabel(recordValue, size: 20,
                                     color: blood ? Palette.red : Palette.cream,
-                                    font: Fonts.demi)
-        let recordPillW = max(96, 34 + recordLabel.frame.width + 14)
+                                    font: Fonts.demi, maxWidth: 104)
+        let recordPillW = min(max(96, 34 + recordLabel.frame.width + 14),
+                              max(96, w - 28 - gearSize - coinPillW - 16))
         let recordPill = SKNode()
         recordPill.addChild(makePanel(width: recordPillW, height: 40,
                                       fill: Menu51.pillFill, stroke: Palette.goldDark,
@@ -336,10 +338,7 @@ extension GameScene {
             card.icon.zPosition = 1
             node.addChild(card.icon)
             let label = makeLabel(card.label, size: 14.5, color: Palette.cream,
-                                  font: Fonts.demi)
-            if label.frame.width > cardW - 10 && label.frame.width > 0 {
-                label.fontSize *= (cardW - 10) / label.frame.width
-            }
+                                  font: Fonts.demi, maxWidth: cardW - 10)
             place(label, at: CGPoint(x: 0, y: -cardH * 0.34))
             label.zPosition = 1
             node.addChild(label)
@@ -398,7 +397,7 @@ extension GameScene {
         weapons.position = CGPoint(x: 0, y: top - 580 * k)
         weapons.zPosition = 4
         overlayNode.addChild(weapons)
-        let version = makeLabel("Alpha 5.1 · 0.5.1 · Vankonig Studios", size: 13,
+        let version = makeLabel("Alpha 5.2 · 0.5.2 · Vankonig Studios", size: 13,
                                 color: Palette.dimText, font: Fonts.demi)
         place(version, at: CGPoint(x: 0, y: bottom + 14))
         version.zPosition = 3
@@ -434,10 +433,8 @@ extension GameScene {
         node.addChild(makePanel(width: width, height: height, fill: fill,
                                 stroke: active ? Palette.gold : Palette.goldDark,
                                 radius: height / 2, lineWidth: active ? 2.2 : 1.6))
-        let label = makeLabel(text, size: 16, color: textColor, font: Fonts.demi)
-        if label.frame.width > width - 58 && label.frame.width > 0 {
-            label.fontSize *= (width - 58) / label.frame.width
-        }
+        let label = makeLabel(text, size: 16, color: textColor,
+                              font: Fonts.demi, maxWidth: width - 58)
         let groupW = 26 + 8 + label.frame.width
         icon.position = CGPoint(x: -groupW / 2 + 13, y: 0)
         icon.zPosition = 1
