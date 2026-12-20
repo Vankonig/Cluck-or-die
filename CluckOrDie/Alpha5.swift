@@ -3011,14 +3011,17 @@ extension GameScene {
             return enemy.ranged && enemy.rangedWeapon == weapon
                 && shot.telegraph && shot.mark && shot.fired && shot.attackFrame
         }
+        a52SpawnSeenByKind = [:]
         let ratArmed = armedShot(spawnEnemy(
             kind: .rat, at: CGPoint(x: playerNode.position.x,
                                     y: playerNode.position.y + 220)), .slingshot)
         smokeCleanField(); elapsed = 0
+        a52SpawnSeenByKind = [:]
         let foxArmed = armedShot(spawnEnemy(
             kind: .fox, at: CGPoint(x: playerNode.position.x,
                                     y: playerNode.position.y + 260)), .rifle)
         smokeCleanField(); elapsed = 0
+        a52SpawnSeenByKind = [:]
         let raccoonArmed = armedShot(spawnEnemy(
             kind: .raccoon, at: CGPoint(x: playerNode.position.x,
                                         y: playerNode.position.y + 250)), .bomb)
@@ -3060,6 +3063,7 @@ extension GameScene {
         let offscreenOK = offscreenFox.rangedShotsFired == 0
             && offscreenFox.rangedTelegraph == 0
         smokeCleanField(); elapsed = 0
+        a52SpawnSeenByKind = [:]
         let closeRat = spawnEnemy(
             kind: .rat, at: CGPoint(x: playerNode.position.x,
                                     y: playerNode.position.y + 110))

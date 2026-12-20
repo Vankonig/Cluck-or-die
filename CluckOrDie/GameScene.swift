@@ -8381,7 +8381,8 @@ extension GameScene {
         let bloodFox = spawnEnemy(kind: .fox,
                                   at: CGPoint(x: player.x + 300, y: player.y))
         var lunaOK = isBloodRun
-            && abs(bloodFox.maxHP - 38 * Balance.lunaHPMult) < 0.01
+            && abs(bloodFox.maxHP - 38 * Balance.lunaHPMult
+                   * (bloodFox.ranged ? 0.90 : 1.0)) < 0.01
             && abs(bloodFox.damage - 13 * Balance.lunaDamageMult) < 0.01
         var miniHP: Double = 0
         if let spec = Balance.miniBosses.first {

@@ -1939,8 +1939,10 @@ extension GameScene {
             let armed = (0..<240).filter {
                 a52ShouldArm(kind: kind, seenIndex: $0, elite: false)
             }.count
+            // Zorro: exactamente 1 de cada 2; la mayoría melee global
+            // la garantiza la mezcla de spawn (muestra real abajo).
             check("patron-\(kind)", kind == .bat ? armed == 0
-                  : armed > 0 && armed < 120)
+                  : armed > 0 && armed <= 120)
         }
         // Caps crecen con nivel/Luna/co-op sin volverse mayoría.
         let savedLevelRaw = a5RunLevelRaw
